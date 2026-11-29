@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repobox Hero Concepts IV</title>
+<style>
+@font-face{font-family:Boska;src:url(assets/fonts/boska-300.woff2);font-weight:300}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-400.woff2);font-weight:400}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-300i.woff2);font-weight:300;font-style:italic}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-400i.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-400-normal.ttf);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-500-normal.ttf);font-weight:500}
+@font-face{font-family:"Geist Mono";src:url(assets/fonts/geist-mono-400-normal.ttf)}
+:root{--night:#1f4d33;--moon:#f6f1e4;--coral:#ffd166;--pink:#ffc6dd;--ground:#245a32;--ink:#111112;--spring:cubic-bezier(.3,1.6,.5,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--night);color:var(--moon);overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ================= page (C2 look) ================= */
+canvas.pollen{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none;image-rendering:pixelated;z-index:1}
+canvas.g{position:absolute;left:50%;width:100vw;margin-left:-50vw;image-rendering:pixelated;pointer-events:none}
+canvas.gb{bottom:-44px;height:440px;z-index:0}canvas.gf{bottom:-44px;height:84px;z-index:3}
+.scaler{z-index:2}
+.stars i{position:absolute;width:3px;height:3px;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+.nav{position:relative;display:flex;align-items:center;gap:28px;padding:24px 40px;font-size:15px;z-index:5}
+.nav .wm{font:italic 400 27px/1 Boska,serif;display:flex;gap:9px;align-items:center}.nav .sp{flex:1}
+.nav a.b{border-radius:999px;padding:8px 16px;font-weight:500;background:var(--moon);color:var(--night)}
+h1{font:400 clamp(40px,4.8vw,80px)/.95 Boska,Georgia,serif;letter-spacing:-.03em;text-align:center;margin-top:4vh;position:relative;z-index:5}
+h1 i{font-style:italic;font-weight:300;color:var(--pink)}
+.under{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:28px;position:relative;z-index:5}
+.under span{font-size:15px;opacity:.8}
+.cta{display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 26px;border-radius:999px;font-weight:500;background:var(--coral);color:var(--ink);transition:transform .4s var(--spring)}
+.cta:hover{transform:scale(1.05)}.cta:active{transform:scale(.95)}
+.cta svg{width:17px;height:17px}
+.stage{position:relative;margin:44px auto 0;z-index:5}
+.ground{background:var(--ground);position:relative;z-index:4}
+.scaler{position:absolute;left:0;top:0;width:1180px;height:740px;transform-origin:0 0}
+.foot{text-align:center;padding:74px 20px 70px;font-size:14px;opacity:.75;position:relative;z-index:5}
+.foot button{text-decoration:underline;text-underline-offset:3px}
+.foot kbd{font:12px "Geist Mono",monospace;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:1px 6px}
+
+/* ================= the app window (twin of the real GPUI app) ================= */
+.win{--bg:#fff;--card:#fff;--soft:#f5f5f3;--soft2:#ededea;--hi:#ececea;--seg:rgba(14,14,15,.055);--ink:#111112;--ink2:#4f4f55;--ink3:#8a8a90;--ink4:#c4c4c7;--line:#ebebe8;--line2:#dfdfdb;--live:#2ea56a;--amber:#9a5c17;--warn:#fbf0e1;
+  position:absolute;inset:0;color:var(--ink);font-size:13.5px;line-height:1.4;border-radius:14px;user-select:none}
+.win.dark{--bg:#000;--card:#000;--soft:#202024;--soft2:#2a2a2f;--hi:#232327;--seg:rgba(255,255,255,.06);--ink:#f2f2f3;--ink2:#b5b5bb;--ink3:#7f7f87;--ink4:#4b4b52;--line:#24242a;--line2:#313138;--amber:#e3a55c;--warn:#33261a}
+.win .frame{position:absolute;inset:0;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.win .body{position:absolute;inset:0;display:flex;border-radius:14px;overflow:hidden}
+.ic{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.lg{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.lg.claude{--m:url(assets/img/claude.svg);color:#d97757}.lg.codex{--m:url(assets/img/codex.svg)}.lg.opencode{--m:url(assets/img/opencode.svg)}
+.mono{font-family:"Geist Mono",monospace}
+.c3{color:var(--ink3)}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* sidebar */
+.sb{width:215px;flex:none;border-right:1px solid var(--line);padding:14px 10px 12px;display:flex;flex-direction:column;background:var(--bg)}
+.lights{display:flex;gap:8px;padding:4px 6px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.logo{display:flex;align-items:center;gap:9px;margin:22px 6px 14px;font:italic 400 24px/1 Boska,serif}
+.logo img{width:24px}
+.sfield{display:flex;align-items:center;gap:8px;height:32px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;color:var(--ink3);margin-bottom:12px;width:100%}
+.sfield span{flex:1;text-align:left}.sfield kbd{font:10.5px "Geist Mono",monospace}
+.ni{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;width:100%;text-align:left}
+.ni:hover{background:var(--soft)}.ni.on{background:var(--hi);font-weight:500}
+.ni span{flex:1}.ni em{font-style:normal;font-size:12px;color:var(--ink3)}
+.ni .ic,.ni .lg{color:var(--ink2)}.ni .lg.claude{color:#d97757}.ni.on .ic{color:var(--ink)}
+.sbh{font:10.5px "Geist Mono",monospace;color:var(--ink3);padding:18px 10px 6px}
+.sbstat{font-size:11.5px;color:var(--ink3);padding:8px 10px 0;display:flex;align-items:center;gap:7px}
+.sbstat i{width:6px;height:6px;border-radius:50%;background:var(--live)}
+
+/* main */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:28px 28px 96px;scrollbar-width:thin;scroll-behavior:smooth}
+.screen{animation:in .45s cubic-bezier(.3,.9,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.banner{position:relative;height:230px;background:#333 center 60%/cover;color:#fff;padding:0 28px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 70%)}
+.banner>*{position:relative}
+.banner h2{font:italic 400 42px/1 Boska,serif;letter-spacing:-.01em;margin-top:16px}
+.banner p{font-size:14.5px;margin:12px 0 14px}
+.banner .stat{display:flex;align-items:center;gap:12px;height:30px;width:355px;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.08)}
+.banner .stat b{width:1px;height:14px;background:rgba(255,255,255,.5)}
+.banner small{position:absolute;right:16px;bottom:12px;font-size:11px;opacity:.9}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.tile{display:flex;align-items:center;gap:11px;border:1px solid var(--line2);border-radius:14px;padding:12px;cursor:pointer;transition:transform .4s var(--spring),border-color .2s}
+.tile:hover{border-color:var(--ink4)}.tile:active{transform:scale(.98)}
+.mark{position:relative;width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none}
+.mark .lg{width:16px;height:16px}
+.tile .t{flex:1;min-width:0}.tile .t p{font-size:14px;font-weight:500}.tile .t small{font-size:12px;color:var(--ink3)}
+.tbtn{width:36px;height:30px;border:1px solid var(--line2);border-radius:9px;display:grid;place-items:center;flex:none;background:var(--card);transition:transform .35s var(--spring)}
+.tbtn:hover{background:var(--soft)}.tbtn:active,.tbtn.press{transform:scale(.9);background:var(--soft2)}
+.ph{display:flex;align-items:center;gap:12px;margin:30px 0 14px}
+.ph h3{font-size:19px;font-weight:500;flex:1}
+.pinput{display:flex;align-items:center;gap:8px;width:260px;height:34px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;color:var(--ink3)}
+.pinput input{flex:1;border:0;outline:0;background:none;font:inherit;color:var(--ink);min-width:0}
+.pinput kbd{font:10.5px "Geist Mono",monospace}
+.seg{display:inline-flex;background:var(--seg);border-radius:10px;padding:3px;gap:2px}
+.seg button{height:28px;padding:0 12px;border-radius:8px;color:var(--ink3);font-size:13px;display:flex;align-items:center;transition:background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.seg.ic3 button{padding:0 9px}
+.seg.sm button{height:24px;padding:0 10px;font-size:12px}
+.frow{display:flex;justify-content:space-between;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid.compact{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line2);border-radius:14px;cursor:pointer;transition:transform .4s var(--spring),border-color .2s;background:var(--card)}
+.card:hover{border-color:var(--ink4)}.card:active{transform:scale(.985)}
+.card .top{display:grid;grid-template-columns:44px 1fr auto;gap:0 13px;padding:16px}
+.card .av{width:44px;height:44px;border-radius:11px;grid-row:span 3}
+.card .nm{font-size:17px;line-height:1.2}
+.card .when{font-size:12px;color:var(--ink3)}
+.card .path{font:11.5px "Geist Mono",monospace;color:var(--ink3);grid-column:2/4;margin-top:3px}
+.card .pills{grid-column:2/4;display:flex;gap:6px;margin-top:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:7px;background:var(--soft);font-size:12px;color:var(--ink2)}
+.pill.warn{background:var(--warn);color:var(--amber);font-weight:500}
+.pill .ic{width:12px;height:12px}
+.stk{margin-left:auto;display:flex;gap:6px}.stk .ic{width:15px;height:15px}
+.card .bot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 16px;font-size:12.5px;color:var(--ink3)}
+.card .bot em{margin-left:auto;font:italic 400 14px Boska,serif}
+.ed{position:relative;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;background:var(--card);transition:transform .4s var(--spring)}
+.ed:hover{transform:scale(1.12)}.ed .ic{width:14px;height:14px}
+.ed::after{content:"";position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:var(--live);border:1.5px solid var(--bg)}
+.grid.compact .card .top{grid-template-columns:34px 1fr auto;padding:13px}.grid.compact .card .av{width:34px;height:34px;border-radius:9px}
+.grid.compact .card .nm{font-size:14.5px}.grid.compact .card .bot{display:none}
+.lrow{display:grid;grid-template-columns:28px 1.2fr 1.4fr 1fr 70px 60px;gap:12px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}
+.lrow:hover{background:var(--soft)}.lrow img{width:28px;height:28px;border-radius:8px}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
+
+/* sessions */
+.sh{display:flex;align-items:flex-end;gap:10px;margin-top:20px}
+.sh h2{font-size:30px;font-weight:400;line-height:1}.sh .meta{font-size:13px;color:var(--ink3);padding-bottom:3px;flex:1}
+.glabel{font:10.5px "Geist Mono",monospace;color:var(--ink3);padding:18px 0 6px}
+.srow{display:flex;align-items:center;gap:13px;padding:12px 4px;border-top:1px solid var(--line)}
+.srow .t{flex:1;min-width:0}.srow .t p{font-size:14px;font-weight:500}.srow .t small{display:block;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.srow .sp{max-width:180px;cursor:pointer}.srow .sp img{width:14px;height:14px;border-radius:4px}.srow .sp:hover{background:var(--soft2)}
+.srow .n{width:76px;text-align:right;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.srow .a{width:36px;text-align:right;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.gel{height:26px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);font-size:12px;font-weight:500;background:var(--card);opacity:0;transition:opacity .15s,transform .35s var(--spring)}
+.srow:hover .gel,.gel.press{opacity:1}.gel:active,.gel.press{transform:scale(.92)}
+.srow.flash{animation:flash 1.2s}@keyframes flash{30%{background:var(--hi)}}
+
+/* project */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12.5px}.back:hover{color:var(--ink)}
+.back .ic{transform:rotate(180deg);width:13px;height:13px}
+.phd{display:flex;gap:16px;align-items:center;margin-top:18px}
+.phd img{width:58px;height:58px;border-radius:14px}
+.phd h2{font-size:30px;font-weight:400;line-height:1.1}
+.acts{display:flex;gap:8px;margin-left:auto;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:9px;font-size:12.5px;background:var(--card);transition:transform .35s var(--spring)}
+.btn:hover{background:var(--soft)}.btn:active{transform:scale(.94)}
+.pcols{display:grid;grid-template-columns:1fr 250px;gap:28px;margin-top:24px}
+.side h4{font-size:12.5px;color:var(--ink3);font-weight:400;margin:0 0 8px}
+.side .box{border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:12px;font-size:12.5px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:44px;margin-top:12px}
+.bars i{flex:1;background:var(--ink);border-radius:2px;min-height:3px}.bars i.z{background:var(--line2)}
+
+/* settings */
+.set{max-width:640px}
+.sg{margin-top:26px}.sg h4{font:10.5px "Geist Mono",monospace;color:var(--ink3);margin-bottom:6px;font-weight:400;text-transform:uppercase}
+.sr{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.sr>div{flex:1}.sr p{font-weight:500}.sr small{color:var(--ink3);font-size:12px}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.55}
+
+/* palette */
+.scrim{position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.18);opacity:0;pointer-events:none}
+.pal{position:absolute;left:270px;top:110px;width:640px;background:var(--card);border:1px solid var(--line2);border-radius:14px;display:none;transform-origin:50% 0;color:var(--ink)}
+.win.palon .pal{display:block}.win.palon .scrim{pointer-events:auto}
+.pal .q{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--line)}
+.pal .q input{flex:1;border:0;outline:0;font:15px "Instrument Sans";background:none;color:var(--ink)}
+.pal .q input::placeholder{color:var(--ink3)}
+.pal .hits{padding:6px;max-height:420px;overflow:auto}
+.hit{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:8px;cursor:pointer}
+.hit.on{background:var(--hi)}.hit img{width:22px;height:22px;border-radius:6px}
+.hit .x{flex:1;min-width:0}.hit .m{font:11.5px "Geist Mono",monospace;color:var(--ink3)}.hit .s{font-size:11.5px;color:var(--ink3);max-width:150px}
+.hit .w{width:30px;font-size:11.5px;color:var(--ink3)}
+.pal .ft{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font:11px "Geist Mono",monospace;color:var(--ink3)}
+
+/* the box rides on the palette during the intro */
+.boxhold{position:absolute;left:806px;top:24px;width:84px;height:84px;z-index:8;pointer-events:none}
+.boxw{position:absolute;inset:0;perspective:900px}
+.box3d{position:absolute;inset:0;transform-style:preserve-3d}
+.bf{position:absolute;inset:0;border:2px solid var(--ink);border-radius:12%;background:#d84f3f;backface-visibility:hidden;overflow:hidden}
+.bf.f{transform:translateZ(42px)}.bf.k{transform:rotateY(180deg) translateZ(42px)}
+.bf.r{transform:rotateY(90deg) translateZ(42px);background:#c34232}.bf.l{transform:rotateY(-90deg) translateZ(42px);background:#c34232}
+.bf.d{transform:rotateX(-90deg) translateZ(42px);background:#9e3427}
+.bf.in{background:#5a1e17;border-color:#5a1e17;transform:rotateX(90deg) translateZ(39px);border-radius:10%}
+.bf.lid{background:#ef7867;backface-visibility:visible}
+.bf.f img{width:100%;height:100%;display:block}
+
+/* Terminal.app window opened by Resume */
+.term{position:absolute;right:26px;bottom:84px;width:540px;background:#1d1d1f;color:#e8e8ea;border-radius:11px;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.35);font:12.5px/1.7 "Geist Mono",monospace;display:none;z-index:9;overflow:hidden}
+.term .tb{display:flex;align-items:center;height:30px;padding:0 12px;background:#2a2a2c;font:12px "Instrument Sans";color:#a5a5ab}
+.term .tb .lights{padding:0;gap:7px}.term .tb .lights i{width:11px;height:11px}.term .tb .lights i:first-child{cursor:pointer}
+.term .tb span{flex:1;text-align:center;margin-right:50px}
+.term pre{padding:12px 16px 16px;font:inherit;white-space:pre-wrap;min-height:130px}
+.term .p{color:#8a8a90}.term .g{color:#7fd18f}.term .car{display:inline-block;width:8px;height:15px;background:#e8e8ea;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+.hint{position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:var(--coral);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:10}
+.hint::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--coral)}
+</style>
+</head>
+<body>
+<canvas class="pollen" id="pollen"></canvas>
+<nav class="nav"><span class="wm"><img src="assets/img/repobox-mascot.svg" width="26" alt="">repobox</span><span class="sp"></span><a href="#">How it works</a><a href="#">Privacy</a><a href="#">Pricing</a><a class="b" href="https://github.com/codebyNJ/repobox/releases/latest">Download</a></nav>
+<h1 id="h1">Ask the box<br><i>for any chat you've lost.</i></h1>
+<div class="under" id="under"><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a><span>$15 once · 15 days free · nothing leaves your Mac</span></div>
+
+<div class="stage" id="stage"><canvas class="g gb" id="gb"></canvas><canvas class="g gf" id="gf"></canvas><div class="hint" id="hint">Your turn. Everything in here works.</div>
+ <div class="scaler" id="scaler">
+  <div class="win" id="win">
+   <div class="frame"></div>
+   <div class="body"><aside class="sb" id="sb"></aside><main class="main" id="main"></main></div>
+   <div class="scrim" id="scrim"></div>
+   <div class="pal" id="pal"><div class="q"><i class="ic c3" style="--m:url(assets/app/search.svg)"></i><input id="pq" placeholder="Search projects and sessions" autocomplete="off" spellcheck="false"></div><div class="hits" id="hits"></div><div class="ft"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div></div>
+   <div class="boxhold" id="boxhold"><div class="boxw" id="boxw"></div></div>
+   <div class="term" id="term"><div class="tb"><span class="lights"><i id="tclose"></i><i></i><i></i></span><span id="ttitle">zsh</span></div><pre id="tpre"></pre></div>
+  </div>
+ </div>
+</div>
+<div class="ground"><p class="foot">This is the real Repobox, rebuilt for the web with made-up projects. Click anything, or press <kbd>⌘K</kbd>. <button id="replay">Watch again</button></p></div>
+
+<script src="assets/js/gsap.min.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const H=60,D=1440,NOW=Date.now(),A=m=>NOW-m*60000;
+/* ---------- the demo Mac (same data as packaging/demo-home.py) ---------- */
+const P=[
+ {n:"tidepool",st:["typescript"],br:"main",dirty:4,last:12,msg:"Move session check after setSession()"},
+ {n:"lumen-api",st:["go"],br:"rate-limit",dirty:3,last:H,msg:"Token bucket per API key"},
+ {n:"harbor-sync",st:["rust"],br:"main",dirty:0,last:D,msg:"Write sync queue to IndexedDB first"},
+ {n:"moss-ui",st:["javascript","vite"],br:"main",dirty:0,last:3*D,msg:"301 old /blog URLs to /notes"},
+ {n:"sparrow-mail",st:["javascript"],br:"inbox-v2",dirty:2,last:D,msg:"j and k move between threads"},
+ {n:"quill-cli",st:["rust"],br:"main",dirty:0,last:5*D,msg:"Release notes for 0.4"}];
+const S=[
+ {t:"Fix login redirect loop",a:"claude",r:"tidepool",m:3,n:2,lp:"the cookie is set but /dashboard still bounces back",id:"8f3c2e1a-62b4-5d0e-9a71-3c5e1f0b9d24"},
+ {t:"Plan the rate limiter",a:"codex",r:"lumen-api",m:H,n:2,lp:"use a token bucket per API key, not per IP",id:"019a6c4e-7b21-4f0a-a3d9-2e8c41b07f55"},
+ {t:"Release notes for 0.4",a:"claude",r:"quill-cli",m:4*H,n:2,lp:"group the changelog by breaking changes vs fixes",id:"c2e4a771-0d3f-5b8e-8c12-94f6a2d1e037"},
+ {t:"offline-cache-v1",a:"opencode",r:"harbor-sync",m:D,n:2,lp:"write the sync queue to IndexedDB first",id:"ses_9k2xq4b7m1aw"},
+ {t:"Inbox keyboard shortcuts",a:"claude",r:"sparrow-mail",m:D+2*H,n:2,lp:"j and k should move between threads",id:"b71d09fe-3a5c-5e6b-b04d-7f1e28c9a613"},
+ {t:"Redirect old /blog URLs",a:"codex",r:"moss-ui",m:D+5*H,n:2,lp:"301 every /blog/:slug to /notes/:slug",id:"019a41b2-c8e7-4d63-91f0-5ab3e7d2c108"},
+ {t:"Onboarding checklist",a:"claude",r:"tidepool",m:2*D,n:2,lp:"persist progress per workspace",id:"4d8e1f20-9b6a-5c37-a2e5-81f0c3d7b946"},
+ {t:"Scratch: regex for semver",a:"claude",r:null,m:3*D,n:1,lp:"",id:"e91c3b5d-27f8-5a04-bd63-0c9e4a1f8257"},
+ {t:"Audit the auth middleware",a:"codex",r:"tidepool",m:4*D,n:1,lp:"",id:"019a2f7d-1e5b-4c98-8a06-d3b7f4e2a691"},
+ {t:"Dark mode tokens",a:"opencode",r:"moss-ui",m:6*D,n:2,lp:"map every gray to a semantic token",id:"ses_3mf8pq0zt6ec"},
+ {t:"Flaky upload test",a:"claude",r:"harbor-sync",m:12*D,n:2,lp:"it only fails when two chunks finish together",id:"5a90de13-b4c2-5f71-9e8d-26a0f3c7b415"},
+ {t:"Retry webhooks with backoff",a:"claude",r:"lumen-api",m:20*D,n:2,lp:"cap it at five tries, then park it in a dead-letter table",id:"e6b1f204-5d9a-5b3c-8f47-1a2e6c0d9b38"}];
+S.forEach(s=>s.u=A(s.m));
+P.forEach(p=>{p.ss=S.filter(s=>s.r==p.n);p.u=Math.max(A(p.last),...p.ss.map(s=>s.u))});
+const AG={claude:"Claude Code",opencode:"OpenCode",codex:"Codex"},AGS=["claude","opencode","codex"];
+const STK={rust:["Rust","#ce422b"],go:["Go","#00add8"],javascript:["JavaScript","#d9b400"],typescript:["TypeScript","#3178c6"],vite:["Vite","#646cff"]};
+const ED={"VS Code":"vscode",Cursor:"cursor",Zed:"zed"};
+const ART={Monet:["wheat-summer","Claude Monet, Stacks of Wheat (End of Summer), 1890–91"],Seurat:["jatte","Georges Seurat, A Sunday on La Grande Jatte, 1884–86"],Inness:["farm","George Inness, The Lonely Farm, Nantucket, 1892"],Day:["wheat-day","Claude Monet, Stacks of Wheat (End of Day, Autumn), 1890–91"]};
+const ago=u=>{const m=Math.max(0,(Date.now()-u)/60000|0);return m<1?"now":m<60?m+"m":m<D?(m/60|0)+"h":m<7*D?(m/D|0)+"d":(m/(7*D)|0)+"w"};
+const dayGroup=u=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(u);b.setHours(0,0,0,0);const d=Math.round((a-b)/864e5);return d<=0?"Today":d==1?"Yesterday":d<=6?"This week":"Earlier"};
+const ic=n=>`<i class="ic" style="--m:url(assets/app/${n}.svg)"></i>`;
+const lg=a=>`<i class="lg ${a}"></i>`;
+const av=n=>`assets/av/${n}.svg`;
+const cwd=s=>s.r?`~/codes/${s.r}`:"~/Desktop";
+const sub=s=>s.lp&&s.lp!=s.t?`› ${s.lp}`:`${AG[s.a]} · ${cwd(s)}`;
+const resumeCmd=s=>s.a=="claude"?`claude --resume ${s.id}`:s.a=="codex"?`codex resume ${s.id}`:`opencode --session ${s.id}`;
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const st={screen:"home",scope:"all",af:0,proj:null,filter:"All",sort:"Recent",layout:"cards",q:"",theme:"Light",painting:"Auto",editor:"VS Code",terminal:"Terminal",pal:false,pi:0};
+
+/* ---------- sidebar ---------- */
+function sidebar(){
+  const on=(s,sc)=>st.screen==s&&(!sc||st.scope==sc)?" on":"";
+  const cnt=a=>S.filter(s=>s.a==a).length;
+  $("#sb").innerHTML=`<div class="lights"><i></i><i></i><i></i></div>
+  <div class="logo"><img src="assets/img/repobox-mascot.svg" alt="">repobox</div>
+  <button class="sfield" data-go="palette">${ic("search")}<span>Search</span><kbd>⌘K</kbd></button>
+  <button class="ni${on("home")}" data-go="home">${ic("house")}<span>Home</span><em>${P.length}</em></button>
+  <button class="ni${on("sessions","all")}" data-go="sessions:all">${ic("layers")}<span>Sessions</span><em>${S.length}</em></button>
+  <button class="ni${on("sessions","loose")}" data-go="sessions:loose">${ic("circle-dot")}<span>Loose sessions</span><em>${S.filter(s=>!s.r).length}</em></button>
+  <div class="sbh">AGENTS</div>
+  ${AGS.map(a=>`<button class="ni${on("sessions",a)}" data-go="sessions:${a}">${lg(a)}<span>${AG[a]}</span><em>${cnt(a)}</em></button>`).join("")}
+  <div style="flex:1"></div>
+  <button class="ni${on("settings")}" data-go="settings">${ic("settings")}<span>Settings</span></button>
+  <div class="sbstat"><i></i>${P.length} projects · ${S.length} sessions</div>`;
+}
+
+/* ---------- home ---------- */
+function home(){
+  const h=new Date().getHours();
+  const greet=h>=5&&h<=11?"Good morning":h>=12&&h<=16?"Good afternoon":"Good evening";
+  const [art,credit]=st.painting!="Auto"?ART[st.painting]:h>=5&&h<=11?ART.Day:h>=12&&h<=16?ART.Seurat:h>=17&&h<=20?ART.Monet:ART.Inness;
+  const dirty=P.reduce((a,p)=>a+p.dirty,0);
+  const recent=[...S].sort((a,b)=>b.u-a.u).slice(0,3);
+  const stacks=["All",...new Set(P.flatMap(p=>p.st))];
+  let list=P.filter(p=>(st.filter=="All"||p.st.some(x=>STK[x][0]==st.filter))&&(!st.q||(p.n+" ~/codes/"+p.n+" "+p.br).toLowerCase().includes(st.q.toLowerCase())));
+  list.sort(st.sort=="Recent"?(a,b)=>b.u-a.u:st.sort=="A–Z"?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.ss.length-a.ss.length||b.u-a.u);
+  const pills=p=>`<span class="pill">${ic("git-branch")}${p.br}</span>${p.dirty?`<span class="pill warn">${p.dirty} uncommitted</span>`:`<span class="pill">clean</span>`}`;
+  const stk=p=>`<span class="stk">${p.st.map(x=>`<i class="ic" title="${STK[x][0]}" style="--m:url(assets/app/st-${x}.svg);color:${STK[x][1]}"></i>`).join("")}</span>`;
+  const nses=p=>p.ss.length==0?"No sessions yet":p.ss.length==1?"1 session · open to continue":`${p.ss.length} sessions · open to continue`;
+  const cards=st.layout=="list"
+    ? list.map(p=>`<div class="lrow" data-proj="${p.n}"><img src="${av(p.n)}" alt=""><b style="font-weight:500">${p.n}</b><span class="mono c3 trunc" style="font-size:11.5px">~/codes/${p.n}</span><span style="display:flex;gap:6px">${pills(p)}</span><span class="c3" style="font-size:12px">${p.ss.length==1?"1 session":p.ss.length+" sessions"}</span><span class="c3" style="font-size:12px;text-align:right">${ago(p.u)}</span></div>`).join("")
+    : `<div class="grid${st.layout=="compact"?" compact":""}">${list.map(p=>`<div class="card" data-proj="${p.n}"><div class="top"><img class="av" src="${av(p.n)}" alt=""><span class="nm">${p.n}</span><span class="when">${ago(p.u)}</span><span class="path">~/codes/${p.n}</span><span class="pills">${pills(p)}${stk(p)}</span></div><div class="bot">Open with <button class="ed" data-ed="${p.n}" title="Open in ${st.editor}"><i class="ic" style="--m:url(assets/app/${ED[st.editor]}.svg);color:var(--ink)"></i></button><em>${nses(p)}</em></div></div>`).join("")}</div>`;
+  return `<div class="banner" style="background-image:url(assets/img/${art}.jpg)"><h2>${greet}.</h2><p>${dirty?`${dirty} files are waiting to be committed across your projects.`:"Everything is committed and quiet."}</p><div class="stat">${P.length} projects<b></b>${S.length} conversations</div><small>${credit}</small></div>
+  <div class="tiles">${recent.map(s=>`<div class="tile" data-resume="${s.id}"><span class="mark">${lg(s.a)}</span><span class="t"><p class="trunc">${s.t}</p><small>${s.r||"~/Desktop"} · ${ago(s.u)}</small></span><button class="tbtn" data-resume="${s.id}" title="Resume in ${st.terminal}">${ic("terminal")}</button></div>`).join("")}</div>
+  <div class="ph"><h3>Projects</h3><label class="pinput">${ic("search")}<input id="pin" placeholder="Search projects" value="${esc(st.q)}"><kbd>⌘F</kbd></label><div class="seg ic3">${[["cards","columns-2"],["compact","layout-grid"],["list","list"]].map(([k,i])=>`<button class="${st.layout==k?"on":""}" data-layout="${k}" title="${k}">${ic(i)}</button>`).join("")}</div></div>
+  <div class="frow"><div class="seg">${stacks.map(x=>{const l=x=="All"?x:STK[x][0];return`<button class="${st.filter==l?"on":""}" data-filter="${l}">${l}</button>`}).join("")}</div><div class="seg">${["Recent","A–Z","Most chats"].map(x=>`<button class="${st.sort==x?"on":""}" data-sort="${x}">${x}</button>`).join("")}</div></div>
+  ${list.length?cards:`<div class="empty">Nothing matches “${esc(st.q)}”.<br><small>Search looks at project names, paths and branches. Esc clears it.</small></div>`}`;
+}
+
+/* ---------- sessions ---------- */
+function srow(s,pill=true){
+  return `<div class="srow" data-sid="${s.id}"><span class="mark">${lg(s.a)}</span><span class="t"><p class="trunc">${s.t}</p><small class="trunc">${esc(sub(s))}</small></span>
+  ${pill?`<span class="pill sp trunc" ${s.r?`data-proj="${s.r}"`:""}>${s.r?`<img src="${av(s.r)}" alt="">${s.r}`:"~/Desktop"}</span>`:""}
+  <span class="n">${s.n==1?"1 prompt":s.n+" prompts"}</span><span class="a">${ago(s.u)}</span><button class="gel" data-resume="${s.id}">Resume</button></div>`;
+}
+function groups(list,pill){let out="",g="";[...list].sort((a,b)=>b.u-a.u).forEach(s=>{const d=dayGroup(s.u);if(d!=g){g=d;out+=`<div class="glabel">${d.toUpperCase()}</div>`}out+=srow(s,pill)});return out}
+function sessions(){
+  const sc=st.scope,inScope=S.filter(s=>sc=="all"||(sc=="loose"?!s.r:s.a==sc));
+  const ags=AGS.filter(a=>inScope.some(s=>s.a==a)),pick=Math.min(st.af,ags.length);
+  const shown=inScope.filter(s=>!pick||s.a==ags[pick-1]);
+  const projs=new Set(inScope.filter(s=>s.r).map(s=>s.r)).size;
+  const title=sc=="all"?"Sessions":sc=="loose"?"Loose sessions":AG[sc];
+  const meta=sc=="loose"?`${inScope.length} outside any project`:`${inScope.length} across ${projs} ${projs==1?"project":"projects"}`;
+  return `<div class="sh"><h2>${title}</h2><span class="meta">${meta}</span>${ags.length>1?`<div class="seg sm">${["All",...ags.map(a=>AG[a])].map((l,i)=>`<button class="${i==pick?"on":""}" data-af="${i}">${l}</button>`).join("")}</div>`:""}</div>${groups(shown,true)}`;
+}
+
+/* ---------- project ---------- */
+function project(){
+  const p=P.find(x=>x.n==st.proj),ags=AGS.filter(a=>p.ss.some(s=>s.a==a));
+  // commits per day, last 14 days: the same rule demo-home.py used to write the history
+  const bars=Array.from({length:14},(_,k)=>{const i=14-k;return i==1?1:(i*7+p.n.length)%3?1:0});bars[13-Math.min(13,Math.floor(p.last/D))]+=1;
+  const total=bars.reduce((a,b)=>a+b,0),mx=Math.max(...bars);
+  return `<button class="back" data-go="home">${ic("chevron-right")}Back to Home</button>
+  <div class="phd"><img src="${av(p.n)}" alt=""><div><h2>${p.n}</h2><span class="mono c3" style="font-size:12px">~/codes/${p.n}</span></div>
+  <div class="acts"><button class="btn" data-term="${p.n}">${ic("terminal")}Terminal</button><button class="btn" data-finder>${ic("folder")}Finder</button><button class="ed" data-ed="${p.n}" title="Open in ${st.editor}"><i class="ic" style="--m:url(assets/app/${ED[st.editor]}.svg);color:var(--ink)"></i></button></div></div>
+  <div style="display:flex;gap:6px;margin-top:16px"><span class="pill">${ic("git-branch")}${p.br}</span>${p.dirty?`<span class="pill warn">${p.dirty} uncommitted</span>`:`<span class="pill">clean</span>`}<span class="pill">${total} commits · 2 weeks</span></div>
+  <div class="pcols"><div><div class="ph" style="margin:0 0 4px"><h3>Sessions</h3></div>${p.ss.length?groups(p.ss,false):`<div class="empty">No agent sessions in this project yet.</div>`}</div>
+  <div class="side"><div class="box"><h4>Git</h4>Last commit “${p.msg}”, ${ago(A(p.last))} ago on ${p.br}.<div class="bars">${bars.map(b=>`<i class="${b?"":"z"}" style="height:${b?Math.round(b/mx*100):8}%"></i>`).join("")}</div><small class="c3" style="font-size:11px">Commits per day, last 14 days</small></div>
+  <div class="box"><h4>Used here</h4>${ags.map(a=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0">${lg(a)}${AG[a]}<span class="c3" style="margin-left:auto">${p.ss.filter(s=>s.a==a).length}</span></div>`).join("")||`<span class="c3">No agents yet</span>`}
+  <h4 style="margin-top:12px">Stack</h4>${p.st.map(x=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><i class="ic" style="--m:url(assets/app/st-${x}.svg);color:${STK[x][1]}"></i>${STK[x][0]}</div>`).join("")}</div></div></div>`;
+}
+
+/* ---------- settings ---------- */
+function settings(){
+  const seg=(k,opts)=>`<div class="seg sm">${opts.map(o=>`<button class="${st[k]==o?"on":""}" data-set="${k}" data-v="${o}">${o}</button>`).join("")}</div>`;
+  const dir={claude:".claude/projects",opencode:".local/share/opencode",codex:".codex/sessions"};
+  return `<div class="set"><div class="sh"><h2>Settings</h2></div>
+  <div class="sg"><h4>Appearance</h4><div class="sr"><div><p>Theme</p><small>Light is the default; dark is built in.</small></div>${seg("theme",["Light","Dark"])}</div>
+  <div class="sr"><div><p>Home painting</p><small>Public-domain art from the Art Institute of Chicago. Auto follows the time of day.</small></div>${seg("painting",["Auto","Monet","Seurat","Inness"])}</div></div>
+  <div class="sg"><h4>Apps</h4><div class="sr"><div><p>Open projects in</p><small>Used by every Open button. Marked with the green dot.</small></div>${seg("editor",["Cursor","VS Code","Zed"])}</div>
+  <div class="sr"><div><p>Resume conversations in</p><small>Opens a new window in the session's folder.</small></div>${seg("terminal",["Terminal","iTerm","Ghostty","Warp"])}</div></div>
+  <div class="sg"><h4>Agents</h4>${AGS.map(a=>`<div class="sr">${lg(a)}<div><p>${AG[a]}</p><small class="mono">~/${dir[a]} · ${S.filter(s=>s.a==a).length} conversations</small></div></div>`).join("")}</div>
+  <div class="sg"><h4>Folders</h4><div class="sr">${ic("folder")}<div><p>~/codes</p><small>${P.length} projects</small></div></div></div>
+  <div class="sg"><h4>Shortcuts</h4>${[["Jump to a project or session","⌘K"],["Search projects","⌘F"],["Home","⌘1"],["Settings","⌘,"],["Light / dark","⇧⌘L"]].map(([l,k])=>`<div class="sr"><div><p style="font-weight:400">${l}</p></div><span class="mono c3">${k}</span></div>`).join("")}</div>
+  <div class="sg"><h4>Privacy</h4><p class="note"><b>Repobox only reads.</b> It never moves, edits or uploads your code or your conversations. There is no account and no analytics. Only project names leave this Mac, as avatar seeds for DiceBear.</p></div></div>`;
+}
+
+/* ---------- render ---------- */
+function render(keepScroll){
+  sidebar();
+  const m=$("#main"),y=m.scrollTop;
+  m.innerHTML=`<div class="screen">${({home,sessions,project,settings})[st.screen]()}</div>`;
+  if(keepScroll){m.scrollTop=y;$(".screen",m).style.animation="none"}else m.scrollTop=0;
+  $("#win").classList.toggle("dark",st.theme=="Dark");
+}
+function go(where){
+  if(where=="palette")return openPal();
+  const [s,sc]=where.split(":");st.screen=s;if(sc){st.scope=sc;st.af=0}render();
+}
+
+/* ---------- palette (same rules as palette.rs: 4 projects, 8 sessions, substring) ---------- */
+function hits(){
+  const q=$("#pq").value.trim().toLowerCase(),has=x=>!q||x.toLowerCase().includes(q);
+  const ps=P.filter(p=>has(p.n)||has("~/codes/"+p.n)).slice(0,4).map(p=>({p}));
+  const ss=[...S].sort((a,b)=>b.u-a.u).filter(s=>has(s.t)||has(s.r||"~/Desktop")).slice(0,8).map(s=>({s}));
+  return [...ps,...ss];
+}
+function drawPal(){
+  const hs=hits();st.pi=Math.min(st.pi,Math.max(0,hs.length-1));
+  $("#hits").innerHTML=hs.length?hs.map((h,i)=>h.p
+    ?`<div class="hit${i==st.pi?" on":""}" data-i="${i}"><img src="${av(h.p.n)}" alt=""><span>${h.p.n}</span><span class="x trunc m">~/codes/${h.p.n}</span><span class="s">Open</span></div>`
+    :`<div class="hit${i==st.pi?" on":""}" data-i="${i}">${lg(h.s.a)}<span class="x trunc">${h.s.t}</span><span class="s trunc">${h.s.r||"~/Desktop"}</span><span class="w">${ago(h.s.u)}</span></div>`).join("")
+    :`<div style="padding:14px;color:var(--ink3)">No projects or sessions match.</div>`;
+}
+function openPal(){if(st.pal)return closePal();st.pal=true;st.pi=0;$("#pq").value="";$("#win").classList.add("palon");gsap.fromTo("#pal",{opacity:0,y:-6,scale:.98},{opacity:1,y:0,scale:1,duration:.3,ease:"back.out(2)"});gsap.to("#scrim",{opacity:1,duration:.2});drawPal();$("#pq").focus({preventScroll:true})}
+function closePal(){st.pal=false;$("#win").classList.remove("palon");gsap.to("#scrim",{opacity:0,duration:.2});$("#pq").blur()}
+function pick(i){const h=hits()[i];if(!h)return;closePal();if(h.p){st.screen="project";st.proj=h.p.n;render()}else resume(h.s)}
+
+/* ---------- Resume: what the real app does is open your terminal in the folder ---------- */
+let typing=0;
+function resume(s,btn){
+  if(btn){btn.classList.add("press");setTimeout(()=>btn.classList.remove("press"),260)}
+  const t=$("#term"),pre=$("#tpre"),id=++typing;
+  $("#ttitle").textContent=`${s.r||"Desktop"} — ${st.terminal}`;
+  t.style.display="block";gsap.fromTo(t,{y:30,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.5,ease:"back.out(1.6)"});
+  const head=`<span class="p">Last login: ${new Date().toDateString().slice(0,10)} on ttys004</span>\n<span class="p">${cwd(s)}</span> <span class="g">❯</span> `;
+  const c=resumeCmd(s);let k=0;pre.innerHTML=head+'<i class="car"></i>';
+  (function step(){if(id!=typing)return;k++;pre.innerHTML=head+esc(c.slice(0,k))+'<i class="car"></i>';
+    if(k<c.length)setTimeout(step,18);else setTimeout(()=>{if(id==typing)pre.innerHTML=head+esc(c)+`\n\n<span class="p">Resuming “${esc(s.t)}” in ${AG[s.a]} · ${s.n==1?"1 prompt":s.n+" prompts"} so far</span>\n<i class="car"></i>`},350)})();
+}
+function closeTerm(){typing++;gsap.to("#term",{y:20,opacity:0,duration:.25,onComplete:()=>$("#term").style.display="none"})}
+$("#tclose").onclick=closeTerm;
+
+/* ---------- one listener for the whole window ---------- */
+$("#win").addEventListener("click",e=>{
+  const t=e.target.closest("[data-go],[data-resume],[data-proj],[data-layout],[data-filter],[data-sort],[data-af],[data-set],[data-ed],[data-term],[data-finder],.hit,#scrim");
+  if(!t)return;const d=t.dataset;
+  if(t.id=="scrim")return closePal();
+  if(t.classList.contains("hit"))return pick(+d.i);
+  if(d.go)return go(d.go);
+  if(d.resume){e.stopPropagation();return resume(S.find(s=>s.id==d.resume),t.closest("button")||t.querySelector(".tbtn"))}
+  if(d.ed)return toast(`Opening ${d.ed} in ${st.editor}`,t);
+  if(d.term)return resume({t:"a new shell",a:"claude",r:d.term,n:0,id:""},t),termShell(d.term);
+  if(d.finder!==undefined)return toast("Opening ~/codes/"+st.proj+" in Finder",t);
+  if(d.proj){st.screen="project";st.proj=d.proj;return render()}
+  if(d.layout)st.layout=d.layout;if(d.filter)st.filter=d.filter;if(d.sort)st.sort=d.sort;if(d.af)st.af=+d.af;if(d.set)st[d.set]=d.v;
+  render(true);
+});
+function termShell(n){typing++;$("#tpre").innerHTML=`<span class="p">~/codes/${n}</span> <span class="g">❯</span> <i class="car"></i>`}
+function toast(msg,el){el.animate([{transform:"scale(1)"},{transform:"scale(.9)"},{transform:"scale(1)"}],{duration:300});const h=$("#hint");h.textContent=msg;gsap.fromTo(h,{opacity:0,y:6},{opacity:1,y:0,duration:.3});gsap.to(h,{opacity:0,delay:1.8,duration:.3})}
+$("#win").addEventListener("input",e=>{if(e.target.id=="pin"){st.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$("#pin");i.focus();i.setSelectionRange(pos,pos)}});
+$("#pq").addEventListener("input",()=>{st.pi=0;drawPal()});
+$("#pq").addEventListener("keydown",e=>{const n=hits().length;
+  if(e.key=="ArrowDown"){st.pi=(st.pi+1)%n;drawPal();e.preventDefault()}
+  if(e.key=="ArrowUp"){st.pi=(st.pi-1+n)%n;drawPal();e.preventDefault()}
+  if(e.key=="Enter")pick(st.pi);if(e.key=="Escape")closePal()});
+document.addEventListener("keydown",e=>{
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()=="k"){e.preventDefault();endIntro();openPal()}
+  else if(mod&&e.key.toLowerCase()=="f"&&st.screen=="home"&&!intro){e.preventDefault();$("#pin").focus()}
+  else if(mod&&e.key=="1"&&!intro){e.preventDefault();go("home")}
+  else if(mod&&e.key==","&&!intro){e.preventDefault();go("settings")}
+  else if(mod&&e.shiftKey&&e.key.toLowerCase()=="l"&&!intro){e.preventDefault();st.theme=st.theme=="Light"?"Dark":"Light";render(true)}
+  else if(e.key=="Escape"&&e.target.id=="pin"){st.q="";render(true)}
+});
+
+/* ---------- the box (from concepts-2, sized for the palette) ---------- */
+function makeBox(w){
+  w.innerHTML=`<div class="box3d"><div class="bf k"></div><div class="bf l"></div><div class="bf d"></div><div class="bf in"></div><div class="bf r"></div><div class="bf f"><img src="assets/img/repobox-mascot.svg" alt=""></div><div class="bf lid"></div></div>`;
+  const b=$(".box3d",w),lid=$(".lid",w),o={a:-90,ry:-34};
+  const set=()=>{lid.style.transform=`translate3d(0,-42px,-42px) rotateX(${o.a}deg) translateY(-42px)`;b.style.transform=`rotateX(-20deg) rotateY(${o.ry}deg)`};
+  set();gsap.to(o,{ry:-26,duration:3.2,ease:"sine.inOut",yoyo:true,repeat:-1,onUpdate:set});
+  return{open:(tl,at)=>tl.to(o,{a:-24,duration:.6,ease:"back.out(2.2)",onUpdate:set},at),close:(tl,at)=>tl.to(o,{a:-90,duration:.4,ease:"power3.in",onUpdate:set},at)};
+}
+const box=makeBox($("#boxw"));
+
+/* ---------- fit the 1180×740 window to the screen ---------- */
+function fit(){const s=Math.min(1,(innerWidth-40)/1180);$("#scaler").style.transform=`scale(${s})`;Object.assign($("#stage").style,{width:1180*s+"px",height:740*s+"px"})}
+addEventListener("resize",fit);fit();
+/* ---------- the meadow: pixel grass that sways, parts under the cursor and takes a gust ---------- */
+const WIND={g:0};let MX=-1e4,MY=-1e4;addEventListener("mousemove",e=>{MX=e.clientX;MY=e.clientY});
+function meadow(cv,{cols,per,hmin,hmax,rows,seed,tip}){
+  const P=4,ctx=cv.getContext("2d");let W,H,bl=[],t=0,sd=seed;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const build=()=>{sd=seed;W=Math.ceil(cv.clientWidth/P);H=Math.ceil(cv.clientHeight/P);cv.width=W;cv.height=H;
+    const cl=Array.from({length:Math.round(W/8)},()=>({x:rnd()*W,s:.65+rnd()*.45}));bl=Array.from({length:Math.round(W*per)},()=>{const c=cl[Math.floor(rnd()*cl.length)];return{x:Math.round(c.x+(rnd()-.5)*26),h:Math.round(H*(hmin+Math.pow(rnd(),1.3)*(hmax-hmin))*c.s),l:(rnd()-.5)*3,c:cols[1+Math.floor(rnd()*(cols.length-1))],ph:rnd()*6,
+      f:rnd()<.05?["#ffc6dd","#ffd166","#ffffff","#ff8fab"][Math.floor(rnd()*4)]:0}}).sort((a,b)=>b.h-a.h)};
+  new ResizeObserver(build).observe(cv);let last=0;
+  (function loop(ts){requestAnimationFrame(loop);if(ts-last<40)return;last=ts;t++;
+    const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const mx=(MX-r.left)/P,near=MY>r.top-60&&MY<r.bottom+20;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=cols[0];ctx.fillRect(0,H-rows,W,rows);
+    for(const b of bl){let sw=b.l+Math.sin(t*.025+b.x*.06+b.ph)*1.1+Math.sin(t*.006)*.8+WIND.g*(1+Math.sin(t*.2+b.x*.1)*.3);
+      const dx=b.x-mx;if(near&&Math.abs(dx)<14)sw+=Math.sign(dx||1)*(14-Math.abs(dx))*.35;
+      for(let k=0;k<b.h;k++){ctx.fillStyle=k>b.h-3?tip:b.c;ctx.fillRect(b.x+Math.round(sw*Math.pow(k/b.h,1.6)),H-rows-k,1,1)}
+      if(b.f){ctx.fillStyle=b.f;const fx=b.x+Math.round(sw)-1,fy=H-rows-b.h-1;ctx.fillRect(fx,fy,2,2)}}})(0);
+}
+meadow($("#gb"),{cols:["#245a32","#2f7440","#3f8a4f","#2a6a3a","#58a35f","#4a9655"],per:9,hmin:.2,hmax:1,rows:11,seed:3,tip:"#6cb86a"});
+meadow($("#gf"),{cols:["#245a32","#3f8a4f","#58a35f","#2f7440"],per:3.4,hmin:.3,hmax:1,rows:11,seed:11,tip:"#8fd472"});
+/* pollen drifting up through the hero */
+(function(){const cv=$("#pollen"),P=3,ctx=cv.getContext("2d");let W,H,ps=[];
+  const build=()=>{W=Math.ceil(cv.clientWidth/P);H=Math.ceil(cv.clientHeight/P);cv.width=W;cv.height=H;
+    ps=Array.from({length:46},(_,i)=>({x:(i*97)%W,y:(i*53)%H,v:.08+(i%5)*.03,ph:i,c:["#ffd166","#ffc6dd","#f6f1e4"][i%3],a:.35+(i%4)*.15}))};
+  new ResizeObserver(build).observe(cv);let t=0,last=0;
+  (function loop(ts){requestAnimationFrame(loop);if(ts-last<50||scrollY>innerHeight)return;last=ts;t++;ctx.clearRect(0,0,W,H);
+    for(const p of ps){p.y-=p.v;p.x+=Math.sin(t*.02+p.ph)*.15+WIND.g*.25;if(p.y<0){p.y=H;p.x=(p.x+137)%W}if(p.x>W)p.x=0;
+      ctx.globalAlpha=p.a*(.6+.4*Math.sin(t*.05+p.ph));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1)}})(0)})();
+
+/* ---------- the intro: the hero's search IS the app's ⌘K, and the app grows around it ---------- */
+let intro=null;
+const chrome=["#win .frame","#sb","#main"],FULL="inset(0px 0px 0px 0px round 14px)",PALR="inset(110px 270px 456px 270px round 14px)";
+function playIntro(){
+  if(intro)intro.kill();closeTerm();st.screen="home";st.scope="all";render();
+  st.pal=true;st.pi=0;$("#pq").value="";$("#win").classList.add("palon");drawPal();
+  gsap.set(chrome,{opacity:0});gsap.set(["#win .frame","#win .body"],{clipPath:PALR});gsap.set("#sb",{x:-24});gsap.set("#main",{y:24});gsap.set("#scrim",{opacity:0});
+  gsap.set("#pal",{opacity:0,y:20,scale:1.12});gsap.set("#boxhold",{opacity:1,left:806,top:24,scale:1});gsap.set("#hint",{opacity:0});
+  const tl=intro=gsap.timeline({onComplete:()=>intro=null});
+  tl.from(["#h1","#under"],{opacity:0,y:18,duration:.8,ease:"power3.out",stagger:.1},0);
+  tl.to("#pal",{opacity:1,y:0,duration:.8,ease:"power3.out"},.4);
+  tl.from("#boxhold",{y:30,opacity:0,duration:.7,ease:"back.out(1.8)"},.7);
+  const q="redirect";
+  [...q].forEach((c,i)=>tl.call(()=>{$("#pq").value=q.slice(0,i+1);st.pi=0;drawPal()},null,1.6+i*.13));
+  box.open(tl,2.9);
+  // merge: the window paints in behind the search, the search settles into place
+  tl.set("#win .frame",{opacity:1},3.5);tl.to(["#win .frame","#win .body"],{clipPath:FULL,duration:1.2,ease:"power3.inOut"},3.5);
+  tl.to("#sb",{opacity:1,x:0,duration:1,ease:"power3.out"},3.6);
+  tl.to("#main",{opacity:1,y:0,duration:1,ease:"power3.out"},3.7);
+  tl.to("#pal",{scale:1,duration:1,ease:"power3.inOut"},3.5);
+  tl.to("#scrim",{opacity:1,duration:.6},3.9);
+  box.close(tl,3.6);
+  tl.to(WIND,{g:4.5,duration:.7,ease:"power2.out"},3.5).to(WIND,{g:0,duration:2.4,ease:"sine.inOut"},4.2);
+  tl.to("#boxhold",{left:12,top:40,scale:.32,duration:.9,ease:"power3.inOut"},4);
+  tl.to("#boxhold",{opacity:0,duration:.25},4.75);
+  // ↵ on the first hit: the real app resumes it straight away
+  tl.call(()=>{const h=$(".hit.on");h&&h.animate([{transform:"scale(1)"},{transform:"scale(.97)"},{transform:"scale(1)"}],{duration:250})},null,5.4);
+  tl.call(()=>{closePal();resume(S[0])},null,5.7);tl.call(closeTerm,null,11.5);
+  tl.to("#hint",{opacity:1,y:0,duration:.4,ease:"back.out(2)"},8.4);
+  tl.to("#hint",{opacity:0,duration:.4},12);
+}
+function endIntro(){if(!intro)return;intro.kill();intro=null;
+  gsap.set(chrome,{opacity:1,x:0,y:0});gsap.set(["#win .frame","#win .body"],{clipPath:FULL});gsap.set("#boxhold",{opacity:0});gsap.set(["#h1","#under"],{opacity:1,y:0});gsap.set("#pal",{scale:1,opacity:1,y:0});
+  if(st.pal&&$("#pq").value)closePal()}
+$("#win").addEventListener("pointerdown",endIntro,true);
+$("#replay").onclick=()=>{scrollTo({top:0,behavior:"smooth"});playIntro()};
+document.fonts.ready.then(playIntro);
+</script>
+</body>
+</html>
