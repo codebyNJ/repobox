@@ -12,9 +12,9 @@
 @font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-400-normal.ttf);font-weight:400}
 @font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-500-normal.ttf);font-weight:500}
 @font-face{font-family:"Geist Mono";src:url(assets/fonts/geist-mono-400-normal.ttf)}
-:root{--paper:#f3eee2;--paper2:#ebe4d3;--ink:#16211b;--ink2:#56625a;--leaf:#1f4a2c;--poppy:#d24a2f;--sun:#f2c14e;--spring:cubic-bezier(.3,1.6,.5,1)}
+:root{--paper:#f3eee2;--paper2:#ebe4d3;--ink:#16211b;--ink2:#56625a;--leaf:#1f4a2c;--poppy:#d24a2f;--sun:#f2c14e;--spring:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:auto}
+html{scroll-behavior:smooth}
 body{font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);color:var(--ink);overflow-x:hidden}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
@@ -26,7 +26,7 @@ canvas.paint{position:absolute;left:0;top:0;width:100%;height:100%;display:block
 .hero{position:relative;padding-bottom:10px}
 .hero .bg{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:0}
 .hero .haze{position:absolute;inset:0 0 auto;height:620px;background:linear-gradient(rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 55%,rgba(255,255,255,0));pointer-events:none}
-.hero .bg .credit{right:28px;top:420px}
+.hero .bg .credit{right:24px;top:84px}
 .nav{position:relative;display:flex;align-items:center;gap:28px;padding:22px 40px;font-size:15px;z-index:5}
 .nav .wm{font:italic 400 28px/1 Boska,serif;display:flex;gap:9px;align-items:center}.nav .sp{flex:1}
 .nav a:not(.b):hover{text-decoration:underline;text-underline-offset:4px}
@@ -336,15 +336,11 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 .credit{background:rgba(255,255,255,.92);color:#111413;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pic::before{filter:saturate(.9) brightness(1.03)}
 .endbar .credit{background:none;box-shadow:none;padding:0;color:var(--ink2)}
-/* ================= hero experience: pinned, scroll walks you into the field ================= */
-.hero{height:100vh;min-height:640px;overflow:hidden;padding-bottom:0}
-.hero .bg{height:100%!important;will-change:transform}
-.hero .bg::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+/* ================= hero: natural scroll, the painting drifts slower than the page ================= */
+.hero .bg::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
 .hero .haze{display:none}
-.hero>.credit{top:auto;bottom:22px;right:24px;z-index:6}
+.hero .bg canvas{will-change:transform}
 #copy{position:relative;z-index:5;will-change:transform,opacity}
-.stage{will-change:transform}
-.hero .foot{position:absolute;left:0;right:0;bottom:24px;padding:0;opacity:0}
 </style>
 </head>
 <body>
@@ -418,7 +414,7 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 </footer>
 <div class="endbar"><span>© 2026 Repobox</span><a href="#privacy">Privacy</a><a href="https://github.com/codebyNJ/repobox">GitHub</a><span class="sp"></span><span class="credit">Vincent van Gogh, Wheat Field with Cypresses, 1889</span></div>
 
-<script src="assets/js/gsap.min.js"></script><script src="assets/js/ScrollTrigger.min.js"></script><script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/gsap.min.js"></script><script src="assets/js/ScrollTrigger.min.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const H=60,D=1440,NOW=Date.now(),A=m=>NOW-m*60000;
@@ -684,30 +680,27 @@ function living(cv){
 $$("canvas.paint").forEach(living);
 
 /* the hero painting stops a little way down the window, so the app straddles painting and paper */
-function sizeHero(){}
+function sizeHero(){const st=$("#stage");$("#herobg").style.height=st.offsetTop+st.offsetHeight*.62+"px"}
 addEventListener("resize",sizeHero);sizeHero();
 
 
-/* ---------- smooth scroll + the hero walk-in ---------- */
+/* ---------- native scroll (the Mac's own momentum), scrubbed with no lag ---------- */
 gsap.registerPlugin(ScrollTrigger);
-const lenis=CALM?null:new Lenis({lerp:.085,wheelMultiplier:.9});
-if(lenis){
-  lenis.on("scroll",ScrollTrigger.update);
-  lenis.on("scroll",({velocity})=>{SG=Math.max(SG,Math.min(.9,Math.abs(velocity)/45))}); // the grass feels your scroll
-  gsap.ticker.add(t=>{lenis.raf(t*1000);SG*=.94});gsap.ticker.lagSmoothing(0);
-  $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();lenis.scrollTo(a.getAttribute("href"))}));
+const lenis=null;
+if(!CALM){
+  const hc=$("#herobg canvas");
+  // parallax: the painting drifts down at a fraction of the page speed, the headline lifts and fades
+  gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:true}})
+    .fromTo(hc,{yPercent:0,scale:1.04},{yPercent:16,scale:1.1,ease:"none"},0)
+    .to("#copy",{y:-70,opacity:0,ease:"none",duration:.5},0);
+  // the grass feels how fast you scroll
+  ScrollTrigger.create({onUpdate:t=>{SG=Math.max(SG,Math.min(.9,Math.abs(t.getVelocity())/2600))}});
+  gsap.ticker.add(()=>{SG*=.95});
+  // the painting leans a touch toward the cursor
+  if(hc){const qx=gsap.quickTo(hc,"x",{duration:1.6,ease:"power3"}),qy=gsap.quickTo(hc,"y",{duration:1.6,ease:"power3"});
+    addEventListener("pointermove",e=>{qx((e.clientX/innerWidth-.5)*-16);qy((e.clientY/innerHeight-.5)*-8)})}
+  document.fonts.ready.then(()=>ScrollTrigger.refresh());
 }
-function heroEnd(){const st=$("#stage"),vh=innerHeight,h=st.offsetHeight,room=vh-160,k=Math.min(1,room/h);return{k,y:84+(room-h*k)/2-st.offsetTop}}
-gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:()=>"+="+innerHeight*1.1,pin:true,scrub:.5,invalidateOnRefresh:true}})
-  .to("#copy",{y:-90,opacity:0,ease:"power1.in",duration:.45},0)
-  .to("#stage",{y:()=>heroEnd().y,scale:()=>heroEnd().k,transformOrigin:"50% 0",ease:"power2.inOut",duration:1},0)
-  .to("#herobg",{scale:1.16,transformOrigin:"50% 72%",ease:"none",duration:1},0)
-  .to(".hero .credit",{opacity:0,duration:.2},.6)
-  .to(".hero .foot",{opacity:1,duration:.2},.8);
-/* the painting leans a touch toward the cursor */
-$(".hero").append($("#herobg .credit"));const hc=$("#herobg canvas");if(hc&&!CALM){gsap.set(hc,{scale:1.04});const qx=gsap.quickTo(hc,"x",{duration:1.4,ease:"power3"}),qy=gsap.quickTo(hc,"y",{duration:1.4,ease:"power3"});
-  addEventListener("pointermove",e=>{qx((e.clientX/innerWidth-.5)*-18);qy((e.clientY/innerHeight-.5)*-10)})}
-document.fonts.ready.then(()=>ScrollTrigger.refresh());
 /* sections play their small app moments as they arrive */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.35});
 $$(".row").forEach(r=>io.observe(r));
