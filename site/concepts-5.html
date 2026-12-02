@@ -14,18 +14,18 @@
 @font-face{font-family:"Geist Mono";src:url(assets/fonts/geist-mono-400-normal.ttf)}
 :root{--paper:#f3eee2;--paper2:#ebe4d3;--ink:#16211b;--ink2:#56625a;--leaf:#1f4a2c;--poppy:#d24a2f;--sun:#f2c14e;--spring:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);color:var(--ink);overflow-x:hidden}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ================= living paintings ================= */
 canvas.paint{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.credit{position:absolute;z-index:3;font:italic 400 14px/1.3 Boska,serif;color:#fffdf6;text-shadow:0 1px 8px rgba(0,0,0,.45);pointer-events:none}
+.credit{position:absolute;z-index:3;font:italic 400 14px/1.3 Boska,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45);pointer-events:none}
 
 /* ================= hero ================= */
 .hero{position:relative;padding-bottom:10px}
 .hero .bg{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:0}
-.hero .haze{position:absolute;inset:0 0 auto;height:620px;background:linear-gradient(rgba(243,238,226,.5) 0%,rgba(243,238,226,.22) 55%,rgba(243,238,226,0));pointer-events:none}
+.hero .haze{position:absolute;inset:0 0 auto;height:620px;background:linear-gradient(rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 55%,rgba(255,255,255,0));pointer-events:none}
 .hero .bg .credit{right:28px;top:420px}
 .nav{position:relative;display:flex;align-items:center;gap:28px;padding:22px 40px;font-size:15px;z-index:5}
 .nav .wm{font:italic 400 28px/1 Boska,serif;display:flex;gap:9px;align-items:center}.nav .sp{flex:1}
@@ -34,7 +34,7 @@ canvas.paint{position:absolute;left:0;top:0;width:100%;height:100%;display:block
 h1{font:400 clamp(44px,5.6vw,92px)/.92 Boska,Georgia,serif;letter-spacing:-.035em;text-align:center;margin-top:5vh;position:relative;z-index:5}
 h1 i{font-style:italic;font-weight:300;color:var(--leaf)}
 .under{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:30px;position:relative;z-index:5;flex-wrap:wrap}
-.under .ags{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink);background:rgba(243,238,226,.82);padding:9px 16px;border-radius:999px}.under .ags .lg{margin-left:6px}.under .ags .lg:first-child{margin-left:0}
+.under .ags{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink);background:rgba(255,255,255,.82);padding:9px 16px;border-radius:999px}.under .ags .lg{margin-left:6px}.under .ags .lg:first-child{margin-left:0}
 .cta{display:inline-flex;align-items:center;gap:9px;height:54px;padding:0 28px;border-radius:999px;font-weight:500;background:var(--ink);color:var(--paper);transition:transform .4s var(--spring)}
 .cta:hover{transform:scale(1.05)}.cta:active{transform:scale(.95)}
 .cta svg{width:17px;height:17px}
@@ -118,8 +118,8 @@ h2 i{font-style:italic;font-weight:300;color:var(--leaf)}
 
 /* price */
 .price{padding:160px 0 60px;text-align:center}
-.ticket{display:grid;grid-template-columns:1fr 210px;max-width:780px;margin:56px auto 0;text-align:left;filter:drop-shadow(0 30px 40px rgba(40,50,30,.14))}
-.ticket>div{background:#fffdf7;padding:38px 40px}
+.ticket{border:1px solid #e6e8e6;border-radius:23px;display:grid;grid-template-columns:1fr 210px;max-width:780px;margin:56px auto 0;text-align:left;filter:drop-shadow(0 30px 40px rgba(0,0,0,.08))}
+.ticket>div{background:#fff;padding:38px 40px}
 .ticket .main-t{border-radius:22px 0 0 22px;border-right:2px dashed var(--paper2)}
 .ticket .stub{border-radius:0 22px 22px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:var(--leaf);color:var(--paper)}
 .ticket .stub img{width:58px}
@@ -137,12 +137,12 @@ h2 i{font-style:italic;font-weight:300;color:var(--leaf)}
 .faq p{color:var(--ink2);margin-top:12px;max-width:640px;line-height:1.6}
 
 /* footer in the golden field */
-.end{position:relative;height:min(92vh,860px);overflow:hidden;margin-top:120px;color:#fffdf6}
+.end{position:relative;height:min(92vh,860px);overflow:hidden;margin-top:120px;color:#fff}
 .end .bg{position:absolute;inset:0}
 .end .top{position:relative;z-index:2;text-align:center;padding-top:110px}
 .end .top h2{color:var(--ink)}.end .top h2 i{color:var(--leaf)}
 .end .top .cta{margin-top:30px}
-.big{position:absolute;left:0;right:0;bottom:-.2em;z-index:2;text-align:center;font:italic 400 clamp(120px,24vw,380px)/1 Boska,serif;letter-spacing:-.04em;color:#fffdf6;text-shadow:0 4px 40px rgba(60,40,0,.25);pointer-events:none}
+.big{position:absolute;left:0;right:0;bottom:-.2em;z-index:2;text-align:center;font:italic 400 clamp(120px,24vw,380px)/1 Boska,serif;letter-spacing:-.04em;color:#fff;text-shadow:0 4px 40px rgba(60,40,0,.25);pointer-events:none}
 .endbar{display:flex;gap:24px;font-size:13.5px;color:var(--ink2);padding:22px 40px 26px}.endbar a:hover{color:var(--ink)}
 .endbar .sp{flex:1}.endbar .credit{position:static;color:var(--ink2);text-shadow:none}
 @media (max-width:860px){.row,.row.rev{grid-template-columns:1fr;gap:36px}.row.rev .txt{order:0}.ticket{grid-template-columns:1fr}.ticket .main-t{border-radius:22px 22px 0 0;border-right:0;border-bottom:2px dashed var(--paper2)}.ticket .stub{border-radius:0 0 22px 22px}.nav a:not(.b){display:none}}
@@ -314,7 +314,7 @@ h1{font-weight:500;line-height:1;letter-spacing:-.025em}
 h1 i,h2 i{font-weight:500}
 h1 i{color:var(--ink)}
 .hero h1::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(1100px,96vw);height:180%;transform:translate(-50%,-50%);
-  background:radial-gradient(closest-side,rgba(243,238,226,.86),rgba(243,238,226,.6) 55%,rgba(243,238,226,0));pointer-events:none}
+  background:radial-gradient(closest-side,rgba(255,255,255,.86),rgba(255,255,255,.6) 55%,rgba(255,255,255,0));pointer-events:none}
 .under .ags{background:var(--paper);font-weight:500}
 .cta,.nav a.b{font-weight:600}
 h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
@@ -327,22 +327,38 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 .ticket ul{font-size:16.5px;color:var(--ink)}
 .ledger{font-size:15px}.ledger td:first-child{font-size:13.5px}.ledger td:last-child{font-size:13px}
 .foot,.endbar{font-size:15px}
-.credit{font:500 12.5px/1.3 "Instrument Sans",sans-serif;text-shadow:none;background:rgba(16,22,18,.62);color:#fffdf6;padding:5px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.credit{font:500 12.5px/1.3 "Instrument Sans",sans-serif;text-shadow:none;background:rgba(16,22,18,.62);color:#fff;padding:5px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .endbar .credit{background:none;padding:0;font-size:13.5px}
 .big{font-weight:500}
+
+/* ================= clean white pass ================= */
+:root{--paper:#fff;--paper2:#f2f3f2;--ink:#111413;--ink2:#474b49}
+.credit{background:rgba(255,255,255,.92);color:#111413;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pic::before{filter:saturate(.9) brightness(1.03)}
+.endbar .credit{background:none;box-shadow:none;padding:0;color:var(--ink2)}
+/* ================= hero experience: pinned, scroll walks you into the field ================= */
+.hero{height:100vh;min-height:640px;overflow:hidden;padding-bottom:0}
+.hero .bg{height:100%!important;will-change:transform}
+.hero .bg::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+.hero .haze{display:none}
+.hero>.credit{top:auto;bottom:22px;right:24px;z-index:6}
+#copy{position:relative;z-index:5;will-change:transform,opacity}
+.stage{will-change:transform}
+.hero .foot{position:absolute;left:0;right:0;bottom:24px;padding:0;opacity:0}
 </style>
 </head>
 <body>
 <header class="hero" id="top">
  <div class="bg" id="herobg"><canvas class="paint" data-src="assets/img/vg-greenwheat.jpg" data-grass=".44" data-sky=".33"></canvas><div class="haze"></div><span class="credit">Vincent van Gogh, Green Wheat Field with Cypress, 1889</span></div>
  <nav class="nav"><span class="wm"><img src="assets/img/repobox-mascot.svg" width="26" alt="">repobox</span><span class="sp"></span><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a class="b" href="https://github.com/codebyNJ/repobox/releases/latest">Download</a></nav>
- <h1 id="h1">Every chat you've had<br><i>with your code, in one box.</i></h1>
+ <div id="copy"><h1 id="h1">Every chat you've had<br><i>with your code, in one box.</i></h1>
  <div class="under" id="under"><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a><span class="ags"><i class="lg claude"></i>Claude Code<i class="lg codex"></i>Codex<i class="lg opencode"></i>OpenCode</span></div>
+</div>
  <div class="stage" id="stage"><div class="hint" id="hint">Your turn. Everything in here works.</div>
  <div class="scaler" id="scaler">
   <div class="win" id="win">
    <div class="frame"></div>
-   <div class="body"><aside class="sb" id="sb"></aside><main class="main" id="main"></main></div>
+   <div class="body"><aside class="sb" id="sb"></aside><main class="main" id="main" data-lenis-prevent></main></div>
    <div class="scrim" id="scrim"></div>
    <div class="pal" id="pal"><div class="q"><i class="ic c3" style="--m:url(assets/app/search.svg)"></i><input id="pq" placeholder="Search projects and sessions" autocomplete="off" spellcheck="false"></div><div class="hits" id="hits"></div><div class="ft"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div></div>
    <div class="boxhold" id="boxhold"><div class="boxw" id="boxw"></div></div>
@@ -402,7 +418,7 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 </footer>
 <div class="endbar"><span>© 2026 Repobox</span><a href="#privacy">Privacy</a><a href="https://github.com/codebyNJ/repobox">GitHub</a><span class="sp"></span><span class="credit">Vincent van Gogh, Wheat Field with Cypresses, 1889</span></div>
 
-<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/gsap.min.js"></script><script src="assets/js/ScrollTrigger.min.js"></script><script src="assets/js/lenis.min.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const H=60,D=1440,NOW=Date.now(),A=m=>NOW-m*60000;
@@ -626,7 +642,7 @@ function fit(){const s=Math.min(1,(innerWidth-40)/1180);$("#scaler").style.trans
 addEventListener("resize",fit);fit();
 /* ---------- living paintings: a WebGL pass that lets the brushstrokes breathe ----------
    grass below data-grass sways, bends away from the cursor and takes the intro's gust; the sky drifts slowly. */
-const GUST={g:0};let MX=-1e4,MY=-1e4;addEventListener("pointermove",e=>{MX=e.clientX;MY=e.clientY});
+const GUST={g:0};let SG=0;let MX=-1e4,MY=-1e4;addEventListener("pointermove",e=>{MX=e.clientX;MY=e.clientY});
 const CALM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function living(cv){
   const gl=cv.getContext("webgl",{premultipliedAlpha:false});
@@ -644,7 +660,7 @@ function living(cv){
    float s=1.-smoothstep(sk*.6,sk,u.y);
    u+=vec2(sin(t*.18+u.y*9.)*.0035,cos(t*.14+u.x*7.)*.0025)*s;
    u.x+=dx;u.y+=abs(dx)*.35;
-   gl_FragColor=texture2D(T,clamp(u,.001,.999));}`));
+   vec3 c=texture2D(T,clamp(u,.001,.999)).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.88)*vec3(.96,1.,1.05);gl_FragColor=vec4(mix(c,vec3(1.),.05),1.);}`));
   gl.linkProgram(pr);gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
@@ -657,10 +673,10 @@ function living(cv){
   img.src=cv.dataset.src;
   new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)requestAnimationFrame(frame)}).observe(cv);
   function frame(ts){
-    if(!ready)return;const dpr=Math.min(devicePixelRatio,1.5),r=cv.getBoundingClientRect(),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+    if(!ready)return;const dpr=Math.min(devicePixelRatio,1)*.8,r=cv.getBoundingClientRect(),W=Math.round(cv.offsetWidth*dpr),H=Math.round(cv.offsetHeight*dpr),q=W/r.width;
     if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H)}
-    mx+=((MX-r.left)*dpr-mx)*.12;my+=((MY-r.top)*dpr-my)*.12;
-    gl.uniform2f(uM,mx,my);gl.uniform1f(uT,CALM?0:ts/1000);gl.uniform1f(uG,GUST.g);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    mx+=((MX-r.left)*q-mx)*.12;my+=((MY-r.top)*q-my)*.12;
+    gl.uniform2f(uM,mx,my);gl.uniform1f(uT,CALM?0:ts/1000);gl.uniform1f(uG,Math.max(GUST.g,SG));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     if(vis&&!CALM)requestAnimationFrame(frame);
   }
   addEventListener("resize",()=>requestAnimationFrame(frame));
@@ -668,9 +684,30 @@ function living(cv){
 $$("canvas.paint").forEach(living);
 
 /* the hero painting stops a little way down the window, so the app straddles painting and paper */
-function sizeHero(){const st=$("#stage");$("#herobg").style.height=st.offsetTop+st.offsetHeight*.6+"px"}
+function sizeHero(){}
 addEventListener("resize",sizeHero);sizeHero();
 
+
+/* ---------- smooth scroll + the hero walk-in ---------- */
+gsap.registerPlugin(ScrollTrigger);
+const lenis=CALM?null:new Lenis({lerp:.085,wheelMultiplier:.9});
+if(lenis){
+  lenis.on("scroll",ScrollTrigger.update);
+  lenis.on("scroll",({velocity})=>{SG=Math.max(SG,Math.min(.9,Math.abs(velocity)/45))}); // the grass feels your scroll
+  gsap.ticker.add(t=>{lenis.raf(t*1000);SG*=.94});gsap.ticker.lagSmoothing(0);
+  $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();lenis.scrollTo(a.getAttribute("href"))}));
+}
+function heroEnd(){const st=$("#stage"),vh=innerHeight,h=st.offsetHeight,room=vh-160,k=Math.min(1,room/h);return{k,y:84+(room-h*k)/2-st.offsetTop}}
+gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:()=>"+="+innerHeight*1.1,pin:true,scrub:.5,invalidateOnRefresh:true}})
+  .to("#copy",{y:-90,opacity:0,ease:"power1.in",duration:.45},0)
+  .to("#stage",{y:()=>heroEnd().y,scale:()=>heroEnd().k,transformOrigin:"50% 0",ease:"power2.inOut",duration:1},0)
+  .to("#herobg",{scale:1.16,transformOrigin:"50% 72%",ease:"none",duration:1},0)
+  .to(".hero .credit",{opacity:0,duration:.2},.6)
+  .to(".hero .foot",{opacity:1,duration:.2},.8);
+/* the painting leans a touch toward the cursor */
+$(".hero").append($("#herobg .credit"));const hc=$("#herobg canvas");if(hc&&!CALM){gsap.set(hc,{scale:1.04});const qx=gsap.quickTo(hc,"x",{duration:1.4,ease:"power3"}),qy=gsap.quickTo(hc,"y",{duration:1.4,ease:"power3"});
+  addEventListener("pointermove",e=>{qx((e.clientX/innerWidth-.5)*-18);qy((e.clientY/innerHeight-.5)*-10)})}
+document.fonts.ready.then(()=>ScrollTrigger.refresh());
 /* sections play their small app moments as they arrive */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.35});
 $$(".row").forEach(r=>io.observe(r));
@@ -710,7 +747,7 @@ function endIntro(){if(!intro)return;intro.kill();intro=null;
   gsap.set(chrome,{opacity:1,x:0,y:0});gsap.set(["#win .frame","#win .body"],{clipPath:FULL});gsap.set("#boxhold",{opacity:0});gsap.set(["#h1","#under"],{opacity:1,y:0});gsap.set("#pal",{scale:1,opacity:1,y:0});
   if(st.pal&&$("#pq").value)closePal()}
 $("#win").addEventListener("pointerdown",endIntro,true);
-$("#replay").onclick=()=>{scrollTo({top:0,behavior:"smooth"});playIntro()};
+$("#replay").onclick=()=>{lenis?lenis.scrollTo(0):scrollTo({top:0,behavior:"smooth"});playIntro()};
 addEventListener("resize",sizeHero);
 document.fonts.ready.then(playIntro);
 </script>
