@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repobox Concept V</title>
+<title>Repobox: find and resume your Claude Code, Codex and OpenCode chats on Mac</title>
+<meta name="description" content="Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Repobox: all your AI coding chats, in one box">
+<meta property="og:description" content="Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/repobox-mascot.svg">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Repobox", "operatingSystem": "macOS", "applicationCategory": "DeveloperApplication", "description": "Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.", "offers": {"@type": "Offer", "price": "15", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Repobox?", "acceptedAnswer": {"@type": "Answer", "text": "Repobox is a Mac app that collects your Claude Code, Codex and OpenCode chats in one place, sorted by project, so you can find and resume any of them."}}, {"@type": "Question", "name": "How do I find an old Claude Code chat?", "acceptedAnswer": {"@type": "Answer", "text": "Open Repobox and press Command-K. Type a few words you remember from the chat and press Return. It reopens in your terminal, in the right folder."}}, {"@type": "Question", "name": "Does it work with Codex and OpenCode?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Repobox reads the history that Claude Code, Codex and OpenCode save on your Mac. Chats that started outside a project appear under Loose sessions."}}, {"@type": "Question", "name": "Does Repobox upload my code or chats?", "acceptedAnswer": {"@type": "Answer", "text": "No. Repobox only reads files on your Mac. The one thing it sends is project names, to api.dicebear.com, to draw the project avatars."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Download it, choose your code folders, and it works. There is nothing to sign in to."}}, {"@type": "Question", "name": "How much does Repobox cost?", "acceptedAnswer": {"@type": "Answer", "text": "Repobox is free for 15 days, with no card needed. After that it is a one-time payment of $15, with no subscription."}}]}]</script>
 <style>
 @font-face{font-family:Boska;src:url(assets/fonts/boska-300.woff2);font-weight:300}
 @font-face{font-family:Boska;src:url(assets/fonts/boska-400.woff2);font-weight:400}
@@ -341,14 +348,32 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 .hero .haze{display:none}
 .hero .bg canvas{will-change:transform}
 #copy{position:relative;z-index:5;will-change:transform,opacity}
+
+/* ================= simpler copy + agent logos ================= */
+.ag{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;font-weight:500;color:var(--ink)}
+.ag .lg{width:1em;height:1em}
+.lede{max-width:640px;margin:22px auto 0;text-align:center;font-size:20px;line-height:1.55;color:var(--ink);position:relative;z-index:5}
+#copy::before{content:"";position:absolute;z-index:-1;left:50%;top:48%;width:min(1100px,96vw);height:150%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(255,255,255,.88),rgba(255,255,255,.62) 55%,rgba(255,255,255,0));pointer-events:none}
+.hero h1::before{display:none}
+.free{font-size:15px;font-weight:500;color:var(--ink)}
+.ticket li .lg{width:16px;height:16px;margin-right:3px;vertical-align:-2px}
+.fqh{font-size:34px;margin:0 0 8px;text-align:left}
+.ledger .ag{font-weight:400;color:var(--ink2)}
+.agrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:15px;color:var(--ink2)}
+.agrow .ag{background:#fff;border:1px solid #e3e5e3;border-radius:999px;padding:6px 12px;font-size:15px}
+.txt .agrow>span:first-child{display:none}
+.lede2{text-align:center;position:relative;z-index:5}.lede2 .agrow{margin-top:14px}
 </style>
 </head>
 <body>
 <header class="hero" id="top">
  <div class="bg" id="herobg"><canvas class="paint" data-src="assets/img/vg-greenwheat.jpg" data-grass=".44" data-sky=".33"></canvas><div class="haze"></div><span class="credit">Vincent van Gogh, Green Wheat Field with Cypress, 1889</span></div>
- <nav class="nav"><span class="wm"><img src="assets/img/repobox-mascot.svg" width="26" alt="">repobox</span><span class="sp"></span><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a class="b" href="https://github.com/codebyNJ/repobox/releases/latest">Download</a></nav>
- <div id="copy"><h1 id="h1">Every chat you've had<br><i>with your code, in one box.</i></h1>
- <div class="under" id="under"><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a><span class="ags"><i class="lg claude"></i>Claude Code<i class="lg codex"></i>Codex<i class="lg opencode"></i>OpenCode</span></div>
+ <nav class="nav"><span class="wm"><img src="assets/img/repobox-mascot.svg" width="26" alt="Repobox">repobox</span><span class="sp"></span><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a class="b" href="https://github.com/codebyNJ/repobox/releases/latest">Download</a></nav>
+ <div id="copy"><h1 id="h1">All your AI coding chats.<br><i>In one box.</i></h1>
+ <p class="lede">A Mac app that sorts your AI coding chats by project and reopens any of them in one keystroke.</p>
+ <p class="lede2"><span class="agrow"><span>Works with</span><b class="ag"><i class="lg claude"></i>Claude Code</b><b class="ag"><i class="lg codex"></i>Codex</b><b class="ag"><i class="lg opencode"></i>OpenCode</b></span></p>
+ <div class="under" id="under"><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a><span class="free">Free for 15 days · macOS</span></div>
 </div>
  <div class="stage" id="stage"><div class="hint" id="hint">Your turn. Everything in here works.</div>
  <div class="scaler" id="scaler">
@@ -362,19 +387,20 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
   </div>
  </div>
 </div>
- <p class="foot">This is the real Repobox, rebuilt for the web with made-up projects. Click anything, or press <kbd>⌘K</kbd>. <button id="replay">Watch again</button></p>
+ <p class="foot">Go on, click around. This is the real app with made-up projects. <button id="replay">Watch again</button></p>
 </header>
 
+<main>
 <section class="how" id="how"><div class="wrap">
- <div class="shd"><span class="kick">How it works</span><h2>Three small things,<br><i>done quietly.</i></h2></div>
+ <div class="shd"><span class="kick">How it works</span><h2>Three steps.<br><i>No setup.</i></h2></div>
 
- <article class="row"><div class="txt"><span class="n">i.</span><h3>It finds every project you have.</h3><p>Point it at the folders where your code lives. Repobox reads each repo's stack, branch and uncommitted files, and keeps the list fresh as you work.</p><div class="chips"><span>git status</span><span>Cargo.toml</span><span>package.json</span><span>go.mod</span></div></div>
+ <article class="row"><div class="txt"><span class="n">i.</span><h3>It finds every project.</h3><p>Choose your code folders once. Repobox shows each repo with its language, branch and uncommitted changes.</p></div>
   <figure class="pic" style="--img:url(assets/img/monet-pourville.jpg)"><div class="ui"><div class="hd"><i class="ic" style="--m:url(assets/app/folder.svg)"></i>~/codes<span class="c3">6 projects</span></div><div class="bar"><i></i></div><div class="rw" style="--i:0"><img class="av" src="assets/av/tidepool.svg" alt=""><span class="x"><b>tidepool</b><small>~/codes/tidepool</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-typescript.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span><span class="dirty">4 uncommitted</span></div><div class="rw" style="--i:1"><img class="av" src="assets/av/lumen-api.svg" alt=""><span class="x"><b>lumen-api</b><small>~/codes/lumen-api</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-go.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>rate-limit</span><span class="dirty">3 uncommitted</span></div><div class="rw" style="--i:2"><img class="av" src="assets/av/sparrow-mail.svg" alt=""><span class="x"><b>sparrow-mail</b><small>~/codes/sparrow-mail</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-svelte.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>inbox-v2</span><span class="dirty">2 uncommitted</span></div><div class="rw" style="--i:3"><img class="av" src="assets/av/harbor-sync.svg" alt=""><span class="x"><b>harbor-sync</b><small>~/codes/harbor-sync</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-rust.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span></div><div class="rw" style="--i:4"><img class="av" src="assets/av/moss-ui.svg" alt=""><span class="x"><b>moss-ui</b><small>~/codes/moss-ui</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-vite.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span></div></div><span class="credit">Claude Monet, Path in the Wheat Fields at Pourville, 1882</span></figure></article>
 
- <article class="row rev"><div class="txt"><span class="n">ii.</span><h3>It knows which chat goes where.</h3><p>Claude Code, Codex and OpenCode each keep their history in a different place and format. Repobox reads all three and files every conversation under the project it happened in.</p><div class="chips"><span>~/.claude</span><span>~/.codex</span><span>opencode.db</span></div></div>
+ <article class="row rev"><div class="txt"><span class="n">ii.</span><h3>It sorts every chat.</h3><p>Repobox reads the history each agent saves on your Mac and files every chat under the project it belongs to.</p><span class="agrow"><span>Works with</span><b class="ag"><i class="lg claude"></i>Claude Code</b><b class="ag"><i class="lg codex"></i>Codex</b><b class="ag"><i class="lg opencode"></i>OpenCode</b></span></div>
   <figure class="pic" style="--img:url(assets/img/monet-poppy.jpg)"><div class="ui"><div class="hd"><i class="ic" style="--m:url(assets/app/layers.svg)"></i>Sessions<span class="c3">newest first</span></div><div class="rw" style="--i:0"><i class="lg claude" style="width:20px;height:20px"></i><span class="x"><b>Fix login redirect loop</b><small>› the cookie is set but /dashboard still bounces back</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/tidepool.svg" alt="">tidepool</span></span></div><div class="rw" style="--i:1"><i class="lg codex" style="width:20px;height:20px"></i><span class="x"><b>Plan the rate limiter</b><small>› use a token bucket per API key, not per IP</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/lumen-api.svg" alt="">lumen-api</span></span></div><div class="rw" style="--i:2"><i class="lg opencode" style="width:20px;height:20px"></i><span class="x"><b>offline-cache-v1</b><small>› write the sync queue to IndexedDB first</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/harbor-sync.svg" alt="">harbor-sync</span></span></div><div class="rw" style="--i:3"><i class="lg claude" style="width:20px;height:20px"></i><span class="x"><b>Inbox keyboard shortcuts</b><small>› j and k should move between threads</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/sparrow-mail.svg" alt="">sparrow-mail</span></span></div><div class="rw" style="--i:4"><i class="lg codex" style="width:20px;height:20px"></i><span class="x"><b>Redirect old /blog URLs</b><small>› 301 every /blog/:slug to /notes/:slug</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/moss-ui.svg" alt="">moss-ui</span></span></div></div><span class="credit">Claude Monet, Poppy Field, 1873</span></figure></article>
 
- <article class="row"><div class="txt"><span class="n">iii.</span><h3>You're back where you left off.</h3><p>Press <span class="k">⌘K</span>, type a few letters of what you were doing, hit return. Your terminal opens in the right folder with the agent's own resume command.</p><div class="chips"><span>⌘K</span><span>↵ resume</span><span>Terminal · iTerm · Ghostty</span></div></div>
+ <article class="row"><div class="txt"><span class="n">iii.</span><h3>Resume in one keystroke.</h3><p>Press <span class="k">⌘K</span>, type a few words, hit return. Your terminal opens in the right folder and the agent picks up where you stopped.</p></div>
   <figure class="pic" style="--img:url(assets/img/vg-cypress.jpg)"><div class="stack"><div class="ui palx"><div class="qx"><i class="ic c3" style="--m:url(assets/app/search.svg)"></i>rate lim<i class="car"></i></div><div class="hx">
    <div class="rw on" style="--i:0"><i class="lg codex"></i><span class="x"><b>Plan the rate limiter</b></span><span class="m">lumen-api · 1h</span></div>
    <div class="rw" style="--i:1"><img class="av" style="width:22px;height:22px;border-radius:6px" src="assets/av/lumen-api.svg" alt=""><span class="x"><b>lumen-api</b></span><span class="m">rate-limit</span></div></div></div>
@@ -382,12 +408,12 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 </div></section>
 
 <section class="priv" id="privacy"><div class="bg"><canvas class="paint" data-src="assets/img/monet-poppy.jpg" data-grass=".5" data-sky=".3"></canvas><span class="credit">Claude Monet, Poppy Field, 1873</span></div>
- <div class="placard"><span class="kick">Privacy</span><h2>It reads.<br><i>It never sends your work.</i></h2>
-  <p class="l">No account, no analytics, no uploads. Repobox opens files on your Mac and shows you what's in them. That's the whole job.</p>
+ <div class="placard"><span class="kick">Privacy</span><h2>Your code stays<br><i>on your Mac.</i></h2>
+  <p class="l">No account. No analytics. No uploads. Here is everything Repobox touches:</p>
   <table class="ledger">
-   <tr><td>~/.claude/projects</td><td>Claude Code chats</td><td class="r">reads</td></tr>
-   <tr><td>~/.codex/sessions</td><td>Codex chats</td><td class="r">reads</td></tr>
-   <tr><td>opencode.db</td><td>OpenCode chats</td><td class="r">reads</td></tr>
+   <tr><td>~/.claude/projects</td><td><span class="ag"><i class="lg claude"></i>Claude Code chats</span></td><td class="r">reads</td></tr>
+   <tr><td>~/.codex/sessions</td><td><span class="ag"><i class="lg codex"></i>Codex chats</span></td><td class="r">reads</td></tr>
+   <tr><td>opencode.db</td><td><span class="ag"><i class="lg opencode"></i>OpenCode chats</span></td><td class="r">reads</td></tr>
    <tr><td>your code folders</td><td>git status and stack files</td><td class="r">reads</td></tr>
    <tr><td>Repobox/settings.json</td><td>your own preferences</td><td class="w">writes</td></tr>
    <tr><td>api.dicebear.com</td><td>project names only, to draw avatars</td><td class="o">sends</td></tr>
@@ -397,17 +423,20 @@ h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
 <section class="price" id="pricing"><div class="wrap">
  <span class="kick">Pricing</span><h2>Pay once.<br><i>Keep it.</i></h2>
  <div class="ticket"><div class="main-t"><span class="kick">Repobox for Mac</span><div class="amt" data-price>$15<small>once</small></div>
-  <ul><li>15 days free, no card</li><li>Every update to version 1</li><li>Claude Code, Codex and OpenCode</li></ul>
+  <ul><li>15 days free, no card</li><li>Every update to version 1</li><li>Works with <i class="lg claude"></i><i class="lg codex"></i><i class="lg opencode"></i> all three agents</li></ul>
   <a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a></div>
   <div class="stub"><img src="assets/img/repobox-mascot.svg" alt=""><small>Admit one Mac</small></div></div>
- <div class="faq">
-  <details open><summary>Does it change my code or my chats?</summary><p>No. Repobox only reads. When you ask it to, it opens your editor or terminal in the right folder, and the agent takes it from there.</p></details>
-  <details><summary>Which agents does it understand?</summary><p>Claude Code, Codex and OpenCode, in the formats they write to disk today. Chats that started outside a project show up under Loose sessions.</p></details>
-  <details><summary>Do I need an account?</summary><p>No. Download it, point it at your code folders, and it works. There's nothing to sign in to.</p></details>
-  <details><summary>What happens after 15 days?</summary><p>Pay once to keep using it. There's no subscription.</p></details>
+ <div class="faq"><h2 class="fqh">Questions</h2>
+  <details open><summary>What is Repobox?</summary><p>Repobox is a Mac app that collects your Claude Code, Codex and OpenCode chats in one place, sorted by project, so you can find and resume any of them.</p></details>
+  <details><summary>How do I find an old Claude Code chat?</summary><p>Open Repobox and press Command-K. Type a few words you remember from the chat and press Return. It reopens in your terminal, in the right folder.</p></details>
+  <details><summary>Does it work with Codex and OpenCode?</summary><p>Yes. Repobox reads the history that <b class="ag"><i class="lg claude"></i>Claude Code</b>, <b class="ag"><i class="lg codex"></i>Codex</b> and <b class="ag"><i class="lg opencode"></i>OpenCode</b> save on your Mac. Chats that started outside a project appear under Loose sessions.</p></details>
+  <details><summary>Does Repobox upload my code or chats?</summary><p>No. Repobox only reads files on your Mac. The one thing it sends is project names, to api.dicebear.com, to draw the project avatars.</p></details>
+  <details><summary>Do I need an account?</summary><p>No. Download it, choose your code folders, and it works. There is nothing to sign in to.</p></details>
+  <details><summary>How much does Repobox cost?</summary><p>Repobox is free for 15 days, with no card needed. After that it is a one-time payment of $15, with no subscription.</p></details>
  </div>
 </div></section>
 
+</main>
 <footer class="end"><div class="bg"><canvas class="paint" data-src="assets/img/vg-cypress.jpg" data-grass=".55" data-sky=".38" data-anchor=".8"></canvas></div>
  <div class="top"><h2>Find the chat.<br><i>Pick up the thread.</i></h2><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a></div>
  <div class="big">repobox</div>
