@@ -303,6 +303,33 @@ h2 i{font-style:italic;font-weight:300;color:var(--leaf)}
 
 .hint{position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:10}
 .hint::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+
+/* ================= legibility pass ================= */
+@font-face{font-family:Boska;src:url(assets/fonts/boska-500.woff2);font-weight:500}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-500-italic.ttf);font-weight:500;font-style:italic}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-600-normal.ttf);font-weight:600}
+:root{--ink2:#3d4841}
+body{font-size:17px;text-rendering:optimizeLegibility}
+h1{font-weight:500;line-height:1;letter-spacing:-.025em}
+h1 i,h2 i{font-weight:500}
+h1 i{color:var(--ink)}
+.hero h1::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(1100px,96vw);height:180%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(243,238,226,.86),rgba(243,238,226,.6) 55%,rgba(243,238,226,0));pointer-events:none}
+.under .ags{background:var(--paper);font-weight:500}
+.cta,.nav a.b{font-weight:600}
+h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
+.txt h3{font-weight:500}
+.txt .n{font-weight:500}
+.txt p,.placard p.l,.faq p{font-size:18px;color:var(--ink2)}
+.kick{font-size:13px;color:var(--ink)}
+.txt .chips span{font-size:13px}
+.faq summary{font-weight:500}
+.ticket ul{font-size:16.5px;color:var(--ink)}
+.ledger{font-size:15px}.ledger td:first-child{font-size:13.5px}.ledger td:last-child{font-size:13px}
+.foot,.endbar{font-size:15px}
+.credit{font:500 12.5px/1.3 "Instrument Sans",sans-serif;text-shadow:none;background:rgba(16,22,18,.62);color:#fffdf6;padding:5px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.endbar .credit{background:none;padding:0;font-size:13.5px}
+.big{font-weight:500}
 </style>
 </head>
 <body>
