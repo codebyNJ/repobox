@@ -1,0 +1,27 @@
+name: Bug
+description: Something in Repobox or the website doesn't work.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Mac app, Website]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Repobox\n2. Press ⌘K\n3. …"
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Repobox version, macOS version, and which agents you use (Claude Code, Codex, OpenCode) with their versions.

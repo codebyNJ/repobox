@@ -1,4 +1,5 @@
-//! Single-line text input, adapted from GPUI's own `examples/input.rs` (Apache-2.0):
+//! Single-line text input, adapted from GPUI's own `examples/input.rs`
+//! (Copyright 2022-2025 Zed Industries, Inc., Apache-2.0; see `LICENSES/GPUI-Apache-2.0.txt`):
 //! IME, selection, clipboard and mouse selection come from there; styling and the
 //! change event are ours. Bind keys once with [`bind_keys`].
 
