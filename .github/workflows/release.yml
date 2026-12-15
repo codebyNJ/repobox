@@ -1,0 +1,22 @@
+name: Release
+
+# Push a tag like v0.1.0 to build Repobox.app and attach it to a draft release.
+# ponytail: ad-hoc signed only; add Developer ID signing + notarizing here once the cert exists.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: ./app/packaging/bundle.sh
+      - run: ditto -c -k --keepParent app/target/release/Repobox.app "Repobox-$GITHUB_REF_NAME.zip"
+      - run: gh release create "$GITHUB_REF_NAME" "Repobox-$GITHUB_REF_NAME.zip" --draft --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
