@@ -36,7 +36,10 @@ pub mod prelude {
 pub(crate) type Handler<T> = std::rc::Rc<dyn Fn(&T, &mut gpui_kit::Window, &mut gpui_kit::App)>;
 
 /// A stable child id under `parent`, for springs and keyed state.
-pub fn child_id(parent: &gpui_kit::ElementId, name: impl Into<gpui_kit::SharedString>) -> gpui_kit::ElementId {
+pub fn child_id(
+    parent: &gpui_kit::ElementId,
+    name: impl Into<gpui_kit::SharedString>,
+) -> gpui_kit::ElementId {
     gpui_kit::ElementId::NamedChild(std::sync::Arc::new(parent.clone()), name.into())
 }
 
@@ -54,12 +57,19 @@ impl AssetSource for Assets {
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        Ok(Self::iter().filter(|p| p.starts_with(path)).map(SharedString::from).collect())
+        Ok(Self::iter()
+            .filter(|p| p.starts_with(path))
+            .map(SharedString::from)
+            .collect())
     }
 }
 
 /// Fonts and the theme global. Call once, after `gpui_kit::init`.
 pub fn init(dark: bool, cx: &mut App) {
     typography::load_fonts(cx);
-    cx.set_global(if dark { theme::Theme::dark() } else { theme::Theme::light() });
+    cx.set_global(if dark {
+        theme::Theme::dark()
+    } else {
+        theme::Theme::light()
+    });
 }

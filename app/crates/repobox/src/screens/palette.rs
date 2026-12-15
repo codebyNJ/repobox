@@ -37,7 +37,10 @@ impl Shell {
             .iter()
             .filter(|p| has(&p.name) || has(&p.root.to_string_lossy()))
             .take(PROJECTS)
-            .map(|p| Hit::Project { root: p.root.clone(), name: p.name.clone() });
+            .map(|p| Hit::Project {
+                root: p.root.clone(),
+                name: p.name.clone(),
+            });
 
         let mut sessions: Vec<(&Session, String)> = snapshot
             .projects
@@ -49,7 +52,15 @@ impl Shell {
         sessions.sort_by_key(|(s, _)| std::cmp::Reverse(s.updated_ms));
 
         projects
-            .chain(sessions.into_iter().take(SESSIONS).map(|(s, project)| Hit::Session { session: s.clone(), project }))
+            .chain(
+                sessions
+                    .into_iter()
+                    .take(SESSIONS)
+                    .map(|(s, project)| Hit::Session {
+                        session: s.clone(),
+                        project,
+                    }),
+            )
             .collect()
     }
 
@@ -59,7 +70,8 @@ impl Shell {
         }
         self.palette = true;
         self.palette_index = 0;
-        self.palette_input.update(cx, |input, cx| input.reset(window, cx));
+        self.palette_input
+            .update(cx, |input, cx| input.reset(window, cx));
         let handle = self.palette_input.read(cx).focus_handle(cx);
         window.focus(&handle, cx);
         cx.notify();
@@ -67,7 +79,8 @@ impl Shell {
 
     fn close_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.palette = false;
-        self.palette_input.update(cx, |input, cx| input.reset(window, cx));
+        self.palette_input
+            .update(cx, |input, cx| input.reset(window, cx));
         window.blur(cx);
         cx.notify();
     }
@@ -95,15 +108,53 @@ impl Shell {
                 .when(i == selected, |r| r.bg(theme.hi));
             let row = match &hit {
                 Hit::Project { root, name } => row
-                    .child(Avatar::project(name.clone()).image(avatar::path(name)).size(22.))
+                    .child(
+                        Avatar::project(name.clone())
+                            .image(avatar::path(name))
+                            .size(22.),
+                    )
                     .child(div().text_size(px(13.5)).child(name.clone()))
-                    .child(div().flex_1().min_w_0().truncate().font_family(MONO).text_size(px(11.5)).text_color(theme.ink_3).child(tilde(root)))
-                    .child(div().text_size(px(11.5)).text_color(theme.ink_3).child("Open")),
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .font_family(MONO)
+                            .text_size(px(11.5))
+                            .text_color(theme.ink_3)
+                            .child(tilde(root)),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(11.5))
+                            .text_color(theme.ink_3)
+                            .child("Open"),
+                    ),
                 Hit::Session { session, project } => row
                     .child(super::agent_icon(session.agent, 15., cx))
-                    .child(div().flex_1().min_w_0().truncate().text_size(px(13.5)).child(session.title.clone()))
-                    .child(div().max_w(px(150.)).truncate().text_size(px(11.5)).text_color(theme.ink_3).child(project.clone()))
-                    .child(div().w(px(30.)).text_size(px(11.5)).text_color(theme.ink_3).child(ago(session.updated_ms))),
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_size(px(13.5))
+                            .child(session.title.clone()),
+                    )
+                    .child(
+                        div()
+                            .max_w(px(150.))
+                            .truncate()
+                            .text_size(px(11.5))
+                            .text_color(theme.ink_3)
+                            .child(project.clone()),
+                    )
+                    .child(
+                        div()
+                            .w(px(30.))
+                            .text_size(px(11.5))
+                            .text_color(theme.ink_3)
+                            .child(ago(session.updated_ms)),
+                    ),
             };
             row.on_click(cx.listener(move |this, _, window, cx| this.pick(hit.clone(), window, cx)))
         });
@@ -123,11 +174,25 @@ impl Shell {
                     .gap(px(10.))
                     .border_b_1()
                     .border_color(theme.line)
-                    .child(svg().path("icons/ui/search.svg").size(px(15.)).text_color(theme.ink_3))
-                    .child(div().flex_1().text_size(px(15.)).child(self.palette_input.clone())),
+                    .child(
+                        svg()
+                            .path("icons/ui/search.svg")
+                            .size(px(15.))
+                            .text_color(theme.ink_3),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_size(px(15.))
+                            .child(self.palette_input.clone()),
+                    ),
             )
             .child(if hits.is_empty() {
-                div().p(px(20.)).text_color(theme.ink_3).child("No projects or sessions match.").into_any_element()
+                div()
+                    .p(px(20.))
+                    .text_color(theme.ink_3)
+                    .child("No projects or sessions match.")
+                    .into_any_element()
             } else {
                 v_flex().p(px(6.)).children(rows).into_any_element()
             })
@@ -156,10 +221,16 @@ impl Shell {
             .justify_center()
             .items_start()
             .bg(hsla(0., 0., 0., 0.18))
-            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| this.close_palette(window, cx)))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| this.close_palette(window, cx)),
+            )
             .on_action(cx.listener(|this, _: &Close, window, cx| this.close_palette(window, cx)))
             .on_action(cx.listener(move |this, _: &Up, _, cx| {
-                this.palette_index = this.palette_index.min(count.saturating_sub(1)).saturating_sub(1);
+                this.palette_index = this
+                    .palette_index
+                    .min(count.saturating_sub(1))
+                    .saturating_sub(1);
                 cx.notify();
             }))
             .on_action(cx.listener(move |this, _: &Down, _, cx| {
@@ -168,7 +239,10 @@ impl Shell {
             }))
             .on_action(cx.listener(|this, _: &Confirm, window, cx| {
                 let hits = this.palette_hits(cx);
-                if let Some(hit) = hits.get(this.palette_index.min(hits.len().saturating_sub(1))).cloned() {
+                if let Some(hit) = hits
+                    .get(this.palette_index.min(hits.len().saturating_sub(1)))
+                    .cloned()
+                {
                     this.pick(hit, window, cx);
                 }
             }))

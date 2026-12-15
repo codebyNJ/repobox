@@ -1,7 +1,15 @@
 use std::path::{Path, PathBuf};
 
 /// Folders never worth descending into.
-pub const SKIP: &[&str] = &["node_modules", "target", "dist", "build", "vendor", "Library", "Applications"];
+pub const SKIP: &[&str] = &[
+    "node_modules",
+    "target",
+    "dist",
+    "build",
+    "vendor",
+    "Library",
+    "Applications",
+];
 
 /// Every folder under `roots` that looks like a project. Stops descending at the
 /// first project, so nested packages of a monorepo stay one project.
@@ -23,7 +31,9 @@ fn walk(dir: &Path, depth: usize, found: &mut Vec<PathBuf>) {
     if depth == 0 {
         return;
     }
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
     for entry in entries.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
@@ -37,7 +47,10 @@ fn walk(dir: &Path, depth: usize, found: &mut Vec<PathBuf>) {
 }
 
 pub fn is_project(dir: &Path) -> bool {
-    dir.join(".git").exists() || crate::stack::MARKERS.iter().any(|(file, _)| dir.join(file).exists())
+    dir.join(".git").exists()
+        || crate::stack::MARKERS
+            .iter()
+            .any(|(file, _)| dir.join(file).exists())
 }
 
 #[cfg(test)]

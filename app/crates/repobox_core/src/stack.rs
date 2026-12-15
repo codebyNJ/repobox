@@ -63,6 +63,8 @@ pub fn detect(root: &Path) -> Vec<String> {
 
 fn has_xcodeproj(root: &Path) -> bool {
     std::fs::read_dir(root).is_ok_and(|entries| {
-        entries.flatten().any(|e| e.file_name().to_string_lossy().ends_with(".xcodeproj"))
+        entries
+            .flatten()
+            .any(|e| e.file_name().to_string_lossy().ends_with(".xcodeproj"))
     })
 }

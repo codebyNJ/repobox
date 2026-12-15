@@ -14,8 +14,13 @@ use std::{
 pub fn read(home: &Path) -> anyhow::Result<Read> {
     let projects = home.join(".claude/projects");
     let mut read = Read::default();
-    for folder in std::fs::read_dir(&projects).context("no ~/.claude/projects")?.flatten() {
-        let Ok(files) = std::fs::read_dir(folder.path()) else { continue };
+    for folder in std::fs::read_dir(&projects)
+        .context("no ~/.claude/projects")?
+        .flatten()
+    {
+        let Ok(files) = std::fs::read_dir(folder.path()) else {
+            continue;
+        };
         for file in files.flatten() {
             let path = file.path();
             if path.extension().is_none_or(|e| e != "jsonl") {
@@ -48,7 +53,9 @@ fn read_cached(path: &Path) -> anyhow::Result<Option<Session>> {
     }
     let session = read_session(path)?;
     if let Ok(mut cache) = CACHE.lock() {
-        cache.get_or_insert_default().insert(path.to_path_buf(), (mtime, session.clone()));
+        cache
+            .get_or_insert_default()
+            .insert(path.to_path_buf(), (mtime, session.clone()));
     }
     Ok(session)
 }
@@ -71,10 +78,15 @@ pub fn read_session(path: &Path) -> anyhow::Result<Option<Session>> {
             last_activity = timestamp_ms(&line).or(last_activity);
         }
         // Cheap prefilter: most lines are large tool payloads we don't need.
-        if !(line.contains("\"cwd\"") || line.contains("ai-title") || line.contains("\"type\":\"user\"")) {
+        if !(line.contains("\"cwd\"")
+            || line.contains("ai-title")
+            || line.contains("\"type\":\"user\""))
+        {
             continue;
         }
-        let Ok(value) = serde_json::from_str::<Value>(&line) else { continue };
+        let Ok(value) = serde_json::from_str::<Value>(&line) else {
+            continue;
+        };
         if cwd.is_none() {
             cwd = value["cwd"].as_str().map(Into::into);
         }
@@ -97,12 +109,17 @@ pub fn read_session(path: &Path) -> anyhow::Result<Option<Session>> {
     if prompts == 0 {
         return Ok(None);
     }
-    let id = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let id = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     Ok(Some(Session {
         agent: Agent::Claude,
         id,
         cwd,
-        title: ai_title.or(first_prompt).unwrap_or_else(|| "Untitled session".into()),
+        title: ai_title
+            .or(first_prompt)
+            .unwrap_or_else(|| "Untitled session".into()),
         updated_ms: last_activity.unwrap_or_else(|| mtime_ms(path)),
         prompts,
         last_prompt,
@@ -114,7 +131,10 @@ fn timestamp_ms(line: &str) -> Option<i64> {
     const KEY: &str = "\"timestamp\":\"";
     let start = line.rfind(KEY)? + KEY.len();
     let end = start + line[start..].find('"')?;
-    line[start..end].parse::<jiff::Timestamp>().ok().map(|t| t.as_millisecond())
+    line[start..end]
+        .parse::<jiff::Timestamp>()
+        .ok()
+        .map(|t| t.as_millisecond())
 }
 
 fn prompt_text(content: &Value) -> Option<String> {
@@ -126,7 +146,10 @@ fn prompt_text(content: &Value) -> Option<String> {
     // Skip harness-injected prompts: <command-name>, <local-command-stdout>,
     // and the summary Claude Code writes when it continues a compacted session.
     let lead = text.trim_start();
-    (!lead.starts_with('<') && !lead.starts_with("[Request interrupted") && !lead.starts_with("This session is being continued from a previous conversation")).then_some(text)
+    (!lead.starts_with('<')
+        && !lead.starts_with("[Request interrupted")
+        && !lead.starts_with("This session is being continued from a previous conversation"))
+    .then_some(text)
 }
 
 #[cfg(test)]
@@ -143,8 +166,14 @@ mod tests {
 
     #[test]
     fn skips_injected_prompts() {
-        assert_eq!(prompt_text(&json!("fix the build")).as_deref(), Some("fix the build"));
-        assert_eq!(prompt_text(&json!([{ "type": "text", "text": "hi" }])).as_deref(), Some("hi"));
+        assert_eq!(
+            prompt_text(&json!("fix the build")).as_deref(),
+            Some("fix the build")
+        );
+        assert_eq!(
+            prompt_text(&json!([{ "type": "text", "text": "hi" }])).as_deref(),
+            Some("hi")
+        );
         assert!(prompt_text(&json!("[Request interrupted by user]")).is_none());
         assert!(prompt_text(&json!("<command-name>/clear</command-name>")).is_none());
         assert!(prompt_text(&json!("This session is being continued from a previous conversation that ran out of context.")).is_none());

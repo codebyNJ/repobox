@@ -28,20 +28,26 @@ impl AppState {
     pub fn new(settings: Settings, cx: &mut Context<Self>) -> Self {
         let changed = Arc::new(AtomicBool::new(false));
         let flag = changed.clone();
-        let watcher = watch::watch(settings.watch_paths(), move || flag.store(true, Ordering::Relaxed))
-            .inspect_err(|error| log::warn!("watcher: {error:#}"))
-            .ok();
+        let watcher = watch::watch(settings.watch_paths(), move || {
+            flag.store(true, Ordering::Relaxed)
+        })
+        .inspect_err(|error| log::warn!("watcher: {error:#}"))
+        .ok();
         // FSEvents arrive on another thread; poll the flag here and rescan on the UI side.
-        let poll = cx.spawn(async move |this, cx| loop {
-            cx.background_executor().timer(Duration::from_secs(3)).await;
-            let alive = this.update(cx, |state, cx| {
-                let due = state.last_scan.is_none_or(|at| at.elapsed() >= MIN_RESCAN_GAP);
-                if due && state.changed.swap(false, Ordering::Relaxed) {
-                    state.rescan(cx);
+        let poll = cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(Duration::from_secs(3)).await;
+                let alive = this.update(cx, |state, cx| {
+                    let due = state
+                        .last_scan
+                        .is_none_or(|at| at.elapsed() >= MIN_RESCAN_GAP);
+                    if due && state.changed.swap(false, Ordering::Relaxed) {
+                        state.rescan(cx);
+                    }
+                });
+                if alive.is_err() {
+                    break;
                 }
-            });
-            if alive.is_err() {
-                break;
             }
         });
         let mut state = Self {
@@ -84,7 +90,10 @@ impl AppState {
                 cx.notify();
             })?;
             // Avatars after the cards are up; cards draw a bot until each one lands.
-            cx.background_spawn(async move { repobox_core::avatar::fetch_missing(names.iter().map(String::as_str)) }).await;
+            cx.background_spawn(async move {
+                repobox_core::avatar::fetch_missing(names.iter().map(String::as_str))
+            })
+            .await;
             this.update(cx, |_, cx| cx.notify())
         }));
     }

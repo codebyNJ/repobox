@@ -79,7 +79,11 @@ impl Theme {
     }
 
     pub fn toggle(cx: &mut App) {
-        let next = if cx.global::<Theme>().dark { Self::light() } else { Self::dark() };
+        let next = if cx.global::<Theme>().dark {
+            Self::light()
+        } else {
+            Self::dark()
+        };
         cx.set_global(next);
         cx.refresh_windows();
     }

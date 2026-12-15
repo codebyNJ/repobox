@@ -23,11 +23,18 @@ pub fn scan_all(settings: &Settings) -> Snapshot {
     let roots = scan::find_projects(&settings.roots, settings.depth);
     let read = sources::read_all(&settings.home(), &settings.agents);
     let (projects, loose) = matcher::assign(roots, read.sessions);
-    Snapshot { projects, loose, skipped: read.skipped, scanned_ms: now_ms() }
+    Snapshot {
+        projects,
+        loose,
+        skipped: read.skipped,
+        scanned_ms: now_ms(),
+    }
 }
 
 pub fn now_ms() -> i64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as i64)
 }
 
 pub(crate) fn mtime_ms(path: &std::path::Path) -> i64 {

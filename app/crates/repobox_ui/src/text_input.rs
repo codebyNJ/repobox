@@ -251,11 +251,17 @@ impl TextInput {
     }
 
     fn previous_boundary(&self, offset: usize) -> usize {
-        self.content[..offset].char_indices().next_back().map_or(0, |(idx, _)| idx)
+        self.content[..offset]
+            .char_indices()
+            .next_back()
+            .map_or(0, |(idx, _)| idx)
     }
 
     fn next_boundary(&self, offset: usize) -> usize {
-        self.content[offset..].chars().next().map_or(self.content.len(), |c| offset + c.len_utf8())
+        self.content[offset..]
+            .chars()
+            .next()
+            .map_or(self.content.len(), |c| offset + c.len_utf8())
     }
 
     /// Empty the field (also bound to Escape).
@@ -611,7 +617,9 @@ impl Element for TextElement {
         if let Some(selection) = prepaint.selection.take() {
             window.paint_quad(selection)
         }
-        let Some(line) = prepaint.line.take() else { return };
+        let Some(line) = prepaint.line.take() else {
+            return;
+        };
         let _ = line.paint(
             bounds.origin,
             window.line_height(),

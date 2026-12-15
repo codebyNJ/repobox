@@ -22,7 +22,12 @@ pub fn dirty_count(root: &Path) -> u32 {
         .args(["--no-optional-locks", "status", "--porcelain"])
         .current_dir(root)
         .output()
-        .map(|out| out.stdout.split(|b| *b == b'\n').filter(|l| !l.is_empty()).count() as u32)
+        .map(|out| {
+            out.stdout
+                .split(|b| *b == b'\n')
+                .filter(|l| !l.is_empty())
+                .count() as u32
+        })
         .unwrap_or(0)
 }
 
@@ -39,8 +44,16 @@ pub struct History {
 /// Last commit plus a per-day commit count. Two `git log` calls; run on demand, not per scan.
 pub fn history(root: &Path) -> Option<History> {
     let log = |args: &[&str]| -> Option<String> {
-        let out = Command::new("git").arg("--no-optional-locks").arg("log").args(args).current_dir(root).output().ok()?;
-        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+        let out = Command::new("git")
+            .arg("--no-optional-locks")
+            .arg("log")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .ok()?;
+        out.status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
     };
     let last = log(&["-1", "--format=%ct%x00%s"])?;
     let (stamp, subject) = last.trim_end().split_once('\0')?;
@@ -49,7 +62,10 @@ pub fn history(root: &Path) -> Option<History> {
     Some(History {
         last_subject: subject.to_string(),
         last_ms: stamp.parse::<i64>().ok()? * 1000,
-        per_day: per_day(stamps.lines().filter_map(|l| l.parse::<i64>().ok()), crate::now_ms() / 1000),
+        per_day: per_day(
+            stamps.lines().filter_map(|l| l.parse::<i64>().ok()),
+            crate::now_ms() / 1000,
+        ),
     })
 }
 
@@ -70,7 +86,10 @@ mod tests {
     #[test]
     fn buckets_by_day() {
         let now = 100 * 86_400;
-        let days = super::per_day([now, now - 10, now - 86_400 - 5, now - 50 * 86_400].into_iter(), now);
+        let days = super::per_day(
+            [now, now - 10, now - 86_400 - 5, now - 50 * 86_400].into_iter(),
+            now,
+        );
         assert_eq!(days[super::HISTORY_DAYS - 1], 2);
         assert_eq!(days[super::HISTORY_DAYS - 2], 1);
         assert_eq!(days.iter().sum::<u32>(), 3);

@@ -11,14 +11,28 @@ impl Shell {
         let mut all: Vec<_> = snapshot
             .projects
             .iter()
-            .flat_map(|p| p.sessions.iter().map(|s| (s.clone(), p.name.clone(), Some(p.root.clone()))))
-            .chain(snapshot.loose.iter().map(|s| (s.clone(), tilde(&s.cwd), None)))
+            .flat_map(|p| {
+                p.sessions
+                    .iter()
+                    .map(|s| (s.clone(), p.name.clone(), Some(p.root.clone())))
+            })
+            .chain(
+                snapshot
+                    .loose
+                    .iter()
+                    .map(|s| (s.clone(), tilde(&s.cwd), None)),
+            )
             .collect();
         all.sort_by_key(|(s, _, _)| std::cmp::Reverse(s.updated_ms));
         all
     }
 
-    pub fn render_sessions(&mut self, scope: Scope, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub fn render_sessions(
+        &mut self,
+        scope: Scope,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme().clone();
         let now = now_ms();
         let in_scope: Vec<_> = self
@@ -33,9 +47,15 @@ impl Shell {
             .collect();
 
         // Agent filter: only agents that actually have sessions here.
-        let agents: Vec<_> = AGENTS.into_iter().filter(|a| in_scope.iter().any(|(s, _, _)| s.agent == *a)).collect();
+        let agents: Vec<_> = AGENTS
+            .into_iter()
+            .filter(|a| in_scope.iter().any(|(s, _, _)| s.agent == *a))
+            .collect();
         let pick = self.agent_filter.min(agents.len());
-        let shown: Vec<_> = in_scope.iter().filter(|(s, _, _)| pick == 0 || s.agent == agents[pick - 1]).collect();
+        let shown: Vec<_> = in_scope
+            .iter()
+            .filter(|(s, _, _)| pick == 0 || s.agent == agents[pick - 1])
+            .collect();
         let projects = {
             let mut roots: Vec<_> = in_scope.iter().filter_map(|(_, _, r)| r.as_ref()).collect();
             roots.sort();
@@ -51,23 +71,36 @@ impl Shell {
         };
         let meta = match scope {
             Scope::Loose => format!("{} outside any project", in_scope.len()),
-            _ => format!("{} across {projects} {}", in_scope.len(), if projects == 1 { "project" } else { "projects" }),
+            _ => format!(
+                "{} across {projects} {}",
+                in_scope.len(),
+                if projects == 1 { "project" } else { "projects" }
+            ),
         };
 
         let header = h_flex()
             .gap(px(10.))
             .child(div().text_size(px(30.)).child(title))
-            .child(div().pt(px(8.)).text_size(px(13.)).text_color(theme.ink_3).child(meta))
+            .child(
+                div()
+                    .pt(px(8.))
+                    .text_size(px(13.))
+                    .text_color(theme.ink_3)
+                    .child(meta),
+            )
             .child(div().flex_1())
             .when(agents.len() > 1, |row| {
                 row.child(
-                    Segmented::new("sess-agent", std::iter::once("All").chain(agents.iter().map(|a| a.label())))
-                        .small()
-                        .selected(pick)
-                        .on_select(cx.listener(|this, index, _, cx| {
-                            this.agent_filter = *index;
-                            cx.notify();
-                        })),
+                    Segmented::new(
+                        "sess-agent",
+                        std::iter::once("All").chain(agents.iter().map(|a| a.label())),
+                    )
+                    .small()
+                    .selected(pick)
+                    .on_select(cx.listener(|this, index, _, cx| {
+                        this.agent_filter = *index;
+                        cx.notify();
+                    })),
                 )
             });
 
@@ -86,13 +119,23 @@ impl Shell {
             let groups = by_day(shown, |(s, _, _)| s.updated_ms);
             v_flex()
                 .children(groups.into_iter().map(|(group, list)| {
-                    v_flex().child(group_label(group.to_uppercase(), cx)).children(
-                        list.into_iter().map(|(s, name, root)| self.session_row(s, Some((name.clone(), root.clone())), now, cx)),
-                    )
+                    v_flex()
+                        .child(group_label(group.to_uppercase(), cx))
+                        .children(list.into_iter().map(|(s, name, root)| {
+                            self.session_row(s, Some((name.clone(), root.clone())), now, cx)
+                        }))
                 }))
                 .into_any_element()
         };
 
-        v_flex().w_full().px(px(32.)).pt(px(52.)).pb(px(40.)).gap(px(8.)).child(header).child(body).into_any_element()
+        v_flex()
+            .w_full()
+            .px(px(32.))
+            .pt(px(52.))
+            .pb(px(40.))
+            .gap(px(8.))
+            .child(header)
+            .child(body)
+            .into_any_element()
     }
 }

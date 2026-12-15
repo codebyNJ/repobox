@@ -17,7 +17,12 @@ pub struct Pill {
 
 impl Pill {
     pub fn new(label: impl Into<SharedString>) -> Self {
-        Self { label: label.into(), bold: None, icon: None, tone: Tone::Soft }
+        Self {
+            label: label.into(),
+            bold: None,
+            icon: None,
+            tone: Tone::Soft,
+        }
     }
     pub fn warn(mut self) -> Self {
         self.tone = Tone::Warn;
@@ -50,8 +55,12 @@ impl RenderOnce for Pill {
             .text_color(ink)
             .text_size(px(11.5))
             .whitespace_nowrap()
-            .when_some(self.icon, |pill, icon| pill.child(svg().path(icon).size(px(10.)).text_color(ink)))
-            .when_some(self.bold, |pill, bold| pill.child(div().font_weight(FontWeight::SEMIBOLD).child(bold)))
+            .when_some(self.icon, |pill, icon| {
+                pill.child(svg().path(icon).size(px(10.)).text_color(ink))
+            })
+            .when_some(self.bold, |pill, bold| {
+                pill.child(div().font_weight(FontWeight::SEMIBOLD).child(bold))
+            })
             .child(self.label)
     }
 }
@@ -64,7 +73,9 @@ pub struct Badge {
 
 impl Badge {
     pub fn running() -> Self {
-        Self { label: "Running".into() }
+        Self {
+            label: "Running".into(),
+        }
     }
 }
 
@@ -85,11 +96,17 @@ impl RenderOnce for Badge {
             .text_size(px(11.))
             .font_weight(FontWeight::SEMIBOLD)
             .child(
-                div().size(px(6.)).rounded_full().bg(gpui_kit::white()).with_animation(
-                    "pulse",
-                    Animation::new(std::time::Duration::from_millis(1600)).repeat().with_easing(pulsating_between(0.3, 1.0)),
-                    |dot, t| dot.opacity(t),
-                ),
+                div()
+                    .size(px(6.))
+                    .rounded_full()
+                    .bg(gpui_kit::white())
+                    .with_animation(
+                        "pulse",
+                        Animation::new(std::time::Duration::from_millis(1600))
+                            .repeat()
+                            .with_easing(pulsating_between(0.3, 1.0)),
+                        |dot, t| dot.opacity(t),
+                    ),
             )
             .child(self.label)
     }

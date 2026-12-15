@@ -24,7 +24,12 @@ pub enum Scope {
 /// One sidebar entry, before layout.
 enum Item {
     Header(&'static str),
-    Row { icon: Icon, label: SharedString, count: Option<usize>, screen: Screen },
+    Row {
+        icon: Icon,
+        label: SharedString,
+        count: Option<usize>,
+        screen: Screen,
+    },
 }
 
 enum Icon {
@@ -99,14 +104,35 @@ impl Shell {
         let snapshot = &state.snapshot;
         let now = now_ms();
         let all = snapshot.session_count() + snapshot.loose.len();
-        let running = snapshot.projects.iter().flat_map(|p| &p.sessions).chain(&snapshot.loose).filter(|s| s.is_live(now)).count();
+        let running = snapshot
+            .projects
+            .iter()
+            .flat_map(|p| &p.sessions)
+            .chain(&snapshot.loose)
+            .filter(|s| s.is_live(now))
+            .count();
 
         let mut top = vec![
-            Item::Row { icon: Icon::Path("icons/ui/house.svg"), label: "Home".into(), count: Some(snapshot.projects.len()), screen: Screen::Home(None) },
-            Item::Row { icon: Icon::Path("icons/ui/layers.svg"), label: "Sessions".into(), count: Some(all), screen: Screen::Sessions(Scope::All) },
+            Item::Row {
+                icon: Icon::Path("icons/ui/house.svg"),
+                label: "Home".into(),
+                count: Some(snapshot.projects.len()),
+                screen: Screen::Home(None),
+            },
+            Item::Row {
+                icon: Icon::Path("icons/ui/layers.svg"),
+                label: "Sessions".into(),
+                count: Some(all),
+                screen: Screen::Sessions(Scope::All),
+            },
         ];
         if running > 0 {
-            top.push(Item::Row { icon: Icon::Live, label: "Running now".into(), count: Some(running), screen: Screen::Sessions(Scope::Running) });
+            top.push(Item::Row {
+                icon: Icon::Live,
+                label: "Running now".into(),
+                count: Some(running),
+                screen: Screen::Sessions(Scope::Running),
+            });
         }
         if !snapshot.loose.is_empty() {
             top.push(Item::Row {
@@ -119,22 +145,52 @@ impl Shell {
         if state.settings.roots.len() > 1 {
             top.push(Item::Header("FOLDERS"));
             for root in &state.settings.roots {
-                let count = snapshot.projects.iter().filter(|p| p.root.starts_with(root)).count();
-                top.push(Item::Row { icon: Icon::Path("icons/ui/folder.svg"), label: tilde(root).into(), count: Some(count), screen: Screen::Home(Some(root.clone())) });
+                let count = snapshot
+                    .projects
+                    .iter()
+                    .filter(|p| p.root.starts_with(root))
+                    .count();
+                top.push(Item::Row {
+                    icon: Icon::Path("icons/ui/folder.svg"),
+                    label: tilde(root).into(),
+                    count: Some(count),
+                    screen: Screen::Home(Some(root.clone())),
+                });
             }
         }
         let agents: Vec<(Agent, usize)> = AGENTS
             .into_iter()
-            .map(|a| (a, snapshot.projects.iter().flat_map(|p| &p.sessions).chain(&snapshot.loose).filter(|s| s.agent == a).count()))
+            .map(|a| {
+                (
+                    a,
+                    snapshot
+                        .projects
+                        .iter()
+                        .flat_map(|p| &p.sessions)
+                        .chain(&snapshot.loose)
+                        .filter(|s| s.agent == a)
+                        .count(),
+                )
+            })
             .filter(|(_, n)| *n > 0)
             .collect();
         if !agents.is_empty() {
             top.push(Item::Header("AGENTS"));
             for (agent, count) in agents {
-                top.push(Item::Row { icon: Icon::Agent(agent), label: agent.label().into(), count: Some(count), screen: Screen::Sessions(Scope::Agent(agent)) });
+                top.push(Item::Row {
+                    icon: Icon::Agent(agent),
+                    label: agent.label().into(),
+                    count: Some(count),
+                    screen: Screen::Sessions(Scope::Agent(agent)),
+                });
             }
         }
-        let bottom = vec![Item::Row { icon: Icon::Path("icons/ui/settings.svg"), label: "Settings".into(), count: None, screen: Screen::Settings }];
+        let bottom = vec![Item::Row {
+            icon: Icon::Path("icons/ui/settings.svg"),
+            label: "Settings".into(),
+            count: None,
+            screen: Screen::Settings,
+        }];
         (top, bottom)
     }
 
@@ -153,20 +209,43 @@ impl Shell {
             match item {
                 Item::Header(label) => {
                     children.push(
-                        div().h(px(LABEL)).pt(px(14.)).px(px(10.)).font_family(MONO).text_size(px(10.5)).text_color(theme.ink_3).child(label).into_any_element(),
+                        div()
+                            .h(px(LABEL))
+                            .pt(px(14.))
+                            .px(px(10.))
+                            .font_family(MONO)
+                            .text_size(px(10.5))
+                            .text_color(theme.ink_3)
+                            .child(label)
+                            .into_any_element(),
                     );
                     y += LABEL;
                 }
-                Item::Row { icon, label, count, screen } => {
+                Item::Row {
+                    icon,
+                    label,
+                    count,
+                    screen,
+                } => {
                     let on = screen == current;
                     if on {
                         selected_top = Some(y);
                     }
                     let tint = if on { theme.ink } else { theme.ink_3 };
                     let icon = match icon {
-                        Icon::Path(path) => svg().path(path).size(px(15.)).flex_shrink_0().text_color(tint).into_any_element(),
+                        Icon::Path(path) => svg()
+                            .path(path)
+                            .size(px(15.))
+                            .flex_shrink_0()
+                            .text_color(tint)
+                            .into_any_element(),
                         Icon::Agent(agent) => agent_icon(agent, 14., cx).into_any_element(),
-                        Icon::Live => div().w(px(15.)).flex().justify_center().child(div().size(px(7.)).rounded_full().bg(theme.live)).into_any_element(),
+                        Icon::Live => div()
+                            .w(px(15.))
+                            .flex()
+                            .justify_center()
+                            .child(div().size(px(7.)).rounded_full().bg(theme.live))
+                            .into_any_element(),
                     };
                     children.push(
                         h_flex()
@@ -181,8 +260,18 @@ impl Shell {
                             .when(on, |r| r.font_weight(FontWeight::MEDIUM))
                             .child(icon)
                             .child(div().flex_1().min_w_0().truncate().child(label))
-                            .when_some(count, |r, n| r.child(div().font_family(MONO).text_size(px(11.)).text_color(theme.ink_3).child(n.to_string())))
-                            .on_click(cx.listener(move |this, _, _, cx| this.go(screen.clone(), cx)))
+                            .when_some(count, |r, n| {
+                                r.child(
+                                    div()
+                                        .font_family(MONO)
+                                        .text_size(px(11.))
+                                        .text_color(theme.ink_3)
+                                        .child(n.to_string()),
+                                )
+                            })
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.go(screen.clone(), cx)),
+                            )
                             .into_any_element(),
                     );
                     y += STEP;
@@ -197,12 +286,22 @@ impl Shell {
                 .right_0()
                 .rounded(px(8.))
                 .bg(theme.hi)
-                .with_spring(SharedString::from(format!("{key}-top")), SpringAnimation::new(motion::lead()).to(top), |d, t| d.top(px(t)))
-                .with_spring(SharedString::from(format!("{key}-bottom")), SpringAnimation::new(motion::trail()).to(height - top - ROW), |d, b| {
-                    d.map_element(|d| d.bottom(px(b)))
-                })
+                .with_spring(
+                    SharedString::from(format!("{key}-top")),
+                    SpringAnimation::new(motion::lead()).to(top),
+                    |d, t| d.top(px(t)),
+                )
+                .with_spring(
+                    SharedString::from(format!("{key}-bottom")),
+                    SpringAnimation::new(motion::trail()).to(height - top - ROW),
+                    |d, b| d.map_element(|d| d.bottom(px(b))),
+                )
         });
-        div().relative().h(px(height)).children(highlight).children(children)
+        div()
+            .relative()
+            .h(px(height))
+            .children(highlight)
+            .children(children)
     }
 
     fn render_sidebar(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -221,16 +320,32 @@ impl Shell {
             .bg(theme.card)
             .text_size(px(13.))
             .text_color(theme.ink_3)
-            .child(svg().path("icons/ui/search.svg").size(px(14.)).text_color(theme.ink_3))
+            .child(
+                svg()
+                    .path("icons/ui/search.svg")
+                    .size(px(14.))
+                    .text_color(theme.ink_3),
+            )
             .child(div().flex_1().child("Search"))
-            .child(div().font_family(MONO).text_size(px(11.)).text_color(theme.ink_4).child("⌘K"))
+            .child(
+                div()
+                    .font_family(MONO)
+                    .text_size(px(11.))
+                    .text_color(theme.ink_4)
+                    .child("⌘K"),
+            )
             .on_click(cx.listener(|this, _, window, cx| this.open_palette(window, cx)));
 
         let state = self.state.read(cx);
         let status: SharedString = if state.scanning {
             "Scanning…".into()
         } else {
-            format!("{} projects · {} sessions", state.snapshot.projects.len(), state.snapshot.session_count() + state.snapshot.loose.len()).into()
+            format!(
+                "{} projects · {} sessions",
+                state.snapshot.projects.len(),
+                state.snapshot.session_count() + state.snapshot.loose.len()
+            )
+            .into()
         };
         let scanning = state.scanning;
 
@@ -250,10 +365,23 @@ impl Shell {
                     .pb(px(16.))
                     .gap(px(9.))
                     .child(Avatar::mascot().size(24.))
-                    .child(div().font_family(SERIF).italic().text_size(px(21.)).child("repobox")),
+                    .child(
+                        div()
+                            .font_family(SERIF)
+                            .italic()
+                            .text_size(px(21.))
+                            .child("repobox"),
+                    ),
             )
             .child(find)
-            .child(div().id("side-scroll").flex_1().min_h_0().overflow_y_scroll().child(self.nav_list("side", top, cx)))
+            .child(
+                div()
+                    .id("side-scroll")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .child(self.nav_list("side", top, cx)),
+            )
             .child(div().pt(px(8.)).child(self.nav_list("side-b", bottom, cx)))
             .child(
                 h_flex()
@@ -262,7 +390,11 @@ impl Shell {
                     .gap(px(7.))
                     .text_size(px(11.5))
                     .text_color(theme.ink_3)
-                    .child(div().size(px(6.)).rounded_full().bg(if scanning { theme.amber } else { theme.live }))
+                    .child(div().size(px(6.)).rounded_full().bg(if scanning {
+                        theme.amber
+                    } else {
+                        theme.live
+                    }))
                     .child(status),
             )
     }
@@ -285,7 +417,15 @@ impl Render for Shell {
             .text_color(theme.ink)
             .font_family(SANS)
             .child(self.render_sidebar(cx))
-            .child(div().id("content").flex_1().min_w_0().h_full().overflow_y_scroll().child(content))
+            .child(
+                div()
+                    .id("content")
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .overflow_y_scroll()
+                    .child(content),
+            )
             .children(palette)
     }
 }

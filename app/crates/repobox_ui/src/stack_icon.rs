@@ -30,7 +30,10 @@ pub struct StackIcon {
 
 impl StackIcon {
     pub fn new(slug: impl Into<SharedString>) -> Self {
-        Self { slug: slug.into(), size: 14. }
+        Self {
+            slug: slug.into(),
+            size: 14.,
+        }
     }
     pub fn size(mut self, size: f32) -> Self {
         self.size = size;
@@ -41,6 +44,10 @@ impl StackIcon {
 impl RenderOnce for StackIcon {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let color: Hsla = brand(&self.slug).map_or(cx.theme().ink, |hex| rgb(hex).into());
-        svg().path(format!("icons/stack/{}.svg", self.slug)).size(px(self.size)).flex_shrink_0().text_color(color)
+        svg()
+            .path(format!("icons/stack/{}.svg", self.slug))
+            .size(px(self.size))
+            .flex_shrink_0()
+            .text_color(color)
     }
 }

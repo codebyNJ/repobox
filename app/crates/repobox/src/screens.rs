@@ -18,7 +18,11 @@ pub fn agent_icon(agent: Agent, size: f32, cx: &App) -> Svg {
         Agent::OpenCode => ("icons/agent/opencode.svg", cx.theme().ink),
         Agent::Codex => ("icons/agent/codex.svg", cx.theme().ink),
     };
-    svg().path(path).size(px(size)).flex_shrink_0().text_color(color)
+    svg()
+        .path(path)
+        .size(px(size))
+        .flex_shrink_0()
+        .text_color(color)
 }
 
 /// The prototype's `.gl` tile: the agent logo on a soft square, a green dot when live.
@@ -35,14 +39,26 @@ pub fn agent_mark(agent: Agent, live: bool, cx: &App) -> Div {
         .justify_center()
         .child(agent_icon(agent, 16., cx))
         .when(live, |d| {
-            d.child(div().absolute().right(px(-2.)).top(px(-2.)).size(px(10.)).rounded_full().bg(theme.live).border_2().border_color(theme.bg))
+            d.child(
+                div()
+                    .absolute()
+                    .right(px(-2.))
+                    .top(px(-2.))
+                    .size(px(10.))
+                    .rounded_full()
+                    .bg(theme.live)
+                    .border_2()
+                    .border_color(theme.bg),
+            )
         })
 }
 
 /// Today / Yesterday / This week / Earlier, by local calendar day.
 pub fn day_group(updated_ms: i64) -> &'static str {
     let today = jiff::ZonedDateTime::now().date();
-    let Ok(stamp) = jiff::Timestamp::from_millisecond(updated_ms) else { return "Earlier" };
+    let Ok(stamp) = jiff::Timestamp::from_millisecond(updated_ms) else {
+        return "Earlier";
+    };
     let days = (today - stamp.to_zoned_datetime(jiff::tz::TimeZone::system()).date()).get_days();
     match days {
         ..=0 => "Today",
@@ -53,7 +69,10 @@ pub fn day_group(updated_ms: i64) -> &'static str {
 }
 
 /// Sessions (already newest first) split into consecutive day groups.
-pub fn by_day<T>(items: impl IntoIterator<Item = T>, updated: impl Fn(&T) -> i64) -> Vec<(&'static str, Vec<T>)> {
+pub fn by_day<T>(
+    items: impl IntoIterator<Item = T>,
+    updated: impl Fn(&T) -> i64,
+) -> Vec<(&'static str, Vec<T>)> {
     let mut groups: Vec<(&'static str, Vec<T>)> = Vec::new();
     for item in items {
         let group = day_group(updated(&item));
@@ -66,11 +85,21 @@ pub fn by_day<T>(items: impl IntoIterator<Item = T>, updated: impl Fn(&T) -> i64
 }
 
 pub fn group_label(label: impl Into<SharedString>, cx: &App) -> Div {
-    div().pt(px(18.)).pb(px(6.)).font_family(MONO).text_size(px(10.5)).text_color(cx.theme().ink_3).child(label.into())
+    div()
+        .pt(px(18.))
+        .pb(px(6.))
+        .font_family(MONO)
+        .text_size(px(10.5))
+        .text_color(cx.theme().ink_3)
+        .child(label.into())
 }
 
 pub fn prompts(n: u32) -> String {
-    if n == 1 { "1 prompt".into() } else { format!("{n} prompts") }
+    if n == 1 {
+        "1 prompt".into()
+    } else {
+        format!("{n} prompts")
+    }
 }
 
 /// "now", "4m", "2h", "3d", "5w" — the prototype's short ages.
@@ -98,7 +127,11 @@ fn dirs_home() -> Option<std::path::PathBuf> {
 
 /// Editors that are actually installed: (display name, icon stem).
 pub fn installed_editors() -> Vec<(&'static str, &'static str)> {
-    launch::EDITORS.iter().filter(|(_, app, _)| launch::installed(app)).map(|(name, _, icon)| (*name, *icon)).collect()
+    launch::EDITORS
+        .iter()
+        .filter(|(_, app, _)| launch::installed(app))
+        .map(|(name, _, icon)| (*name, *icon))
+        .collect()
 }
 
 /// The chosen editor if installed, else the first installed one.
@@ -107,7 +140,9 @@ pub fn default_editor(chosen: &str) -> String {
     if installed.iter().any(|(name, _)| *name == chosen) {
         chosen.to_string()
     } else {
-        installed.first().map_or(chosen.to_string(), |(name, _)| name.to_string())
+        installed
+            .first()
+            .map_or(chosen.to_string(), |(name, _)| name.to_string())
     }
 }
 
@@ -141,7 +176,13 @@ impl Shell {
     }
 
     /// The prototype's `.srow`. `project` adds the project pill (Sessions screen).
-    pub fn session_row(&self, session: &Session, project: Option<(String, Option<std::path::PathBuf>)>, now: i64, cx: &mut Context<Self>) -> AnyElement {
+    pub fn session_row(
+        &self,
+        session: &Session,
+        project: Option<(String, Option<std::path::PathBuf>)>,
+        now: i64,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme().clone();
         let live = session.is_live(now);
         let id = SharedString::from(format!("srow-{}", session.id));
@@ -153,7 +194,11 @@ impl Shell {
         };
         let resume = {
             let session = session.clone();
-            let button = GelButton::new(SharedString::from(format!("resume-{}", session.id)), "Resume").small();
+            let button = GelButton::new(
+                SharedString::from(format!("resume-{}", session.id)),
+                "Resume",
+            )
+            .small();
             let button = if live { button } else { button.paper() };
             let this = cx.entity().downgrade();
             button.on_click(move |_, _, cx| {
@@ -177,8 +222,21 @@ impl Shell {
                     .flex_1()
                     .min_w_0()
                     .gap(px(3.))
-                    .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).truncate().child(session.title.clone()))
-                    .child(div().font_family(MONO).text_size(px(11.5)).text_color(theme.ink_3).truncate().child(subtitle)),
+                    .child(
+                        div()
+                            .text_size(px(14.))
+                            .font_weight(FontWeight::MEDIUM)
+                            .truncate()
+                            .child(session.title.clone()),
+                    )
+                    .child(
+                        div()
+                            .font_family(MONO)
+                            .text_size(px(11.5))
+                            .text_color(theme.ink_3)
+                            .truncate()
+                            .child(subtitle),
+                    ),
             )
             .when_some(project, |row, (name, root)| {
                 let pill = h_flex()
@@ -191,7 +249,13 @@ impl Shell {
                     .bg(theme.soft)
                     .text_size(px(11.5))
                     .text_color(theme.ink_2)
-                    .when(root.is_some(), |p| p.child(Avatar::project(name.clone()).image(avatar::path(&name)).size(14.)))
+                    .when(root.is_some(), |p| {
+                        p.child(
+                            Avatar::project(name.clone())
+                                .image(avatar::path(&name))
+                                .size(14.),
+                        )
+                    })
                     .child(div().truncate().child(name));
                 row.child(match root {
                     Some(root) => pill
@@ -204,10 +268,30 @@ impl Shell {
                     None => pill.into_any_element(),
                 })
             })
-            .child(div().w(px(76.)).text_right().font_family(MONO).text_size(px(11.5)).text_color(theme.ink_3).child(prompts(session.prompts)))
-            .child(div().w(px(36.)).text_right().font_family(MONO).text_size(px(11.5)).text_color(theme.ink_3).child(ago(session.updated_ms)))
+            .child(
+                div()
+                    .w(px(76.))
+                    .text_right()
+                    .font_family(MONO)
+                    .text_size(px(11.5))
+                    .text_color(theme.ink_3)
+                    .child(prompts(session.prompts)),
+            )
+            .child(
+                div()
+                    .w(px(36.))
+                    .text_right()
+                    .font_family(MONO)
+                    .text_size(px(11.5))
+                    .text_color(theme.ink_3)
+                    .child(ago(session.updated_ms)),
+            )
             // Shown on hover, always on the running row.
-            .child(div().when(!live, |d| d.opacity(0.).group_hover(id, |d| d.opacity(1.))).child(resume))
+            .child(
+                div()
+                    .when(!live, |d| d.opacity(0.).group_hover(id, |d| d.opacity(1.)))
+                    .child(resume),
+            )
             .into_any_element()
     }
 
@@ -217,18 +301,27 @@ impl Shell {
         let theme = cx.theme().clone();
         h_flex()
             .gap(px(4.))
-            .child(div().mr(px(4.)).text_size(px(11.5)).text_color(theme.ink_3).child("Open with"))
+            .child(
+                div()
+                    .mr(px(4.))
+                    .text_size(px(11.5))
+                    .text_color(theme.ink_3)
+                    .child("Open with"),
+            )
             .children(installed_editors().into_iter().map(|(name, icon)| {
                 let root = root.to_path_buf();
-                EditorButton::new(SharedString::from(format!("ed-{name}-{}", root.display())), icon)
-                    .size(size)
-                    .default_editor(name == default)
-                    .on_click(move |_, _, cx| {
-                        cx.stop_propagation();
-                        if let Err(error) = launch::open_in_editor(name, &root) {
-                            log::warn!("{error:#}");
-                        }
-                    })
+                EditorButton::new(
+                    SharedString::from(format!("ed-{name}-{}", root.display())),
+                    icon,
+                )
+                .size(size)
+                .default_editor(name == default)
+                .on_click(move |_, _, cx| {
+                    cx.stop_propagation();
+                    if let Err(error) = launch::open_in_editor(name, &root) {
+                        log::warn!("{error:#}");
+                    }
+                })
             }))
             .into_any_element()
     }
@@ -243,7 +336,9 @@ impl Shell {
         });
         let state = self.state.clone();
         cx.spawn(async move |_, cx| {
-            let Ok(Ok(Some(paths))) = picked.await else { return };
+            let Ok(Ok(Some(paths))) = picked.await else {
+                return;
+            };
             state.update(cx, |state, cx| {
                 state.update_settings(cx, |s| {
                     for path in paths {
@@ -262,7 +357,11 @@ impl Shell {
         let dark = cx.theme().dark;
         self.state.update(cx, |state, cx| {
             state.update_settings(cx, |s| {
-                s.theme = if dark { repobox_core::settings::Theme::Dark } else { repobox_core::settings::Theme::Light }
+                s.theme = if dark {
+                    repobox_core::settings::Theme::Dark
+                } else {
+                    repobox_core::settings::Theme::Light
+                }
             })
         });
     }

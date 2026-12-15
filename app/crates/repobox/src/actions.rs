@@ -1,7 +1,18 @@
 use crate::shell::{Screen, Shell};
 use repobox_ui::prelude::*;
 
-actions!(repobox, [Quit, Rescan, GoHome, OpenSettings, ToggleTheme, FocusSearch, OpenPalette]);
+actions!(
+    repobox,
+    [
+        Quit,
+        Rescan,
+        GoHome,
+        OpenSettings,
+        ToggleTheme,
+        FocusSearch,
+        OpenPalette
+    ]
+);
 
 /// Keybindings and the native menu bar. Shell handles the view actions.
 pub fn install(cx: &mut App) {
@@ -41,7 +52,9 @@ pub fn route_to(shell: WeakEntity<Shell>, cx: &mut App) {
     let go = |screen: Screen| {
         let shell = shell.clone();
         move |cx: &mut App| {
-            shell.update(cx, |shell, cx| shell.go(screen.clone(), cx)).ok();
+            shell
+                .update(cx, |shell, cx| shell.go(screen.clone(), cx))
+                .ok();
         }
     };
     let home = go(Screen::Home(None));
@@ -50,31 +63,48 @@ pub fn route_to(shell: WeakEntity<Shell>, cx: &mut App) {
     cx.on_action(move |_: &OpenSettings, cx| settings(cx));
     let search = shell.clone();
     cx.on_action(move |_: &FocusSearch, cx| {
-        let Some(input) = search.update(cx, |shell, cx| {
-            shell.go(Screen::Home(None), cx);
-            shell.search.clone()
-        }).ok() else { return };
+        let Some(input) = search
+            .update(cx, |shell, cx| {
+                shell.go(Screen::Home(None), cx);
+                shell.search.clone()
+            })
+            .ok()
+        else {
+            return;
+        };
         let handle = input.read(cx).focus_handle(cx);
-        let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return };
+        let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else {
+            return;
+        };
         // Mid-dispatch the window is busy; focus once it's free.
         cx.defer(move |cx| {
-            window.update(cx, |_, window, cx| window.focus(&handle, cx)).ok();
+            window
+                .update(cx, |_, window, cx| window.focus(&handle, cx))
+                .ok();
         });
     });
     let palette = shell.clone();
     cx.on_action(move |_: &OpenPalette, cx| {
-        let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return };
+        let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else {
+            return;
+        };
         // A key binding fires while the window is mid-dispatch; open once it's free.
         let palette = palette.clone();
         cx.defer(move |cx| {
-            if let Err(error) = window.update(cx, |_, window, cx| palette.update(cx, |shell, cx| shell.open_palette(window, cx))) {
+            if let Err(error) = window.update(cx, |_, window, cx| {
+                palette.update(cx, |shell, cx| shell.open_palette(window, cx))
+            }) {
                 log::warn!("palette: {error:#}");
             }
         });
     });
     let rescan = shell.clone();
     cx.on_action(move |_: &Rescan, cx| {
-        rescan.update(cx, |shell, cx| shell.state.update(cx, |state, cx| state.rescan(cx))).ok();
+        rescan
+            .update(cx, |shell, cx| {
+                shell.state.update(cx, |state, cx| state.rescan(cx))
+            })
+            .ok();
     });
     let theme = shell;
     cx.on_action(move |_: &ToggleTheme, cx| {

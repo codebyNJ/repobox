@@ -13,7 +13,13 @@ pub(crate) struct Touch {
 impl Touch {
     /// Spring target: pressed squashes in, hover swells out, release overshoots (the jelly).
     pub fn target(self) -> f32 {
-        if self.press { 1.0 } else if self.hover { -0.45 } else { 0.0 }
+        if self.press {
+            1.0
+        } else if self.hover {
+            -0.45
+        } else {
+            0.0
+        }
     }
 }
 
@@ -28,10 +34,31 @@ pub(crate) fn touchable(
     let touch = *state.read(cx);
     let (hover, down, up, out) = (state.clone(), state.clone(), state.clone(), state);
     let element = element
-        .on_hover(move |hovered, _, cx| hover.update(cx, |t, cx| { t.hover = *hovered; t.press &= *hovered; cx.notify() }))
-        .on_mouse_down(MouseButton::Left, move |_, _, cx| down.update(cx, |t, cx| { t.press = true; cx.notify() }))
-        .on_mouse_up(MouseButton::Left, move |_, _, cx| up.update(cx, |t, cx| { t.press = false; cx.notify() }))
-        .on_mouse_up_out(MouseButton::Left, move |_, _, cx| out.update(cx, |t, cx| { t.press = false; cx.notify() }));
+        .on_hover(move |hovered, _, cx| {
+            hover.update(cx, |t, cx| {
+                t.hover = *hovered;
+                t.press &= *hovered;
+                cx.notify()
+            })
+        })
+        .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+            down.update(cx, |t, cx| {
+                t.press = true;
+                cx.notify()
+            })
+        })
+        .on_mouse_up(MouseButton::Left, move |_, _, cx| {
+            up.update(cx, |t, cx| {
+                t.press = false;
+                cx.notify()
+            })
+        })
+        .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+            out.update(cx, |t, cx| {
+                t.press = false;
+                cx.notify()
+            })
+        });
     (element, touch)
 }
 
@@ -55,7 +82,14 @@ pub struct GelButton {
 
 impl GelButton {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), label: label.into(), icon: None, tone: Tone::Ink, small: false, on_click: None }
+        Self {
+            id: id.into(),
+            label: label.into(),
+            icon: None,
+            tone: Tone::Ink,
+            small: false,
+            on_click: None,
+        }
     }
     pub fn paper(mut self) -> Self {
         self.tone = Tone::Paper;
@@ -70,7 +104,10 @@ impl GelButton {
         self.icon = Some(path.into());
         self
     }
-    pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_click = Some(Rc::new(handler));
         self
     }
@@ -95,7 +132,13 @@ impl RenderOnce for GelButton {
                 crate::child_id(&self.id, "gel"),
                 SpringAnimation::new(motion::jelly()).to(touch.target()),
                 // Squash more vertically than horizontally, like scale(.94, .88).
-                |layer, v| layer.left(px(3.2 * v)).right(px(3.2 * v)).top(px(2.6 * v)).bottom(px(2.6 * v)),
+                |layer, v| {
+                    layer
+                        .left(px(3.2 * v))
+                        .right(px(3.2 * v))
+                        .top(px(2.6 * v))
+                        .bottom(px(2.6 * v))
+                },
             );
         let on_click = self.on_click;
         button
@@ -112,7 +155,11 @@ impl RenderOnce for GelButton {
             .when_some(self.icon, |button, icon| {
                 button.child(svg().path(icon).size(px(14.)).text_color(ink).relative())
             })
-            .when(!self.label.is_empty(), |button| button.child(div().relative().child(self.label)))
-            .when_some(on_click, |button, handler| button.on_click(move |event, window, cx| handler(event, window, cx)))
+            .when(!self.label.is_empty(), |button| {
+                button.child(div().relative().child(self.label))
+            })
+            .when_some(on_click, |button, handler| {
+                button.on_click(move |event, window, cx| handler(event, window, cx))
+            })
     }
 }

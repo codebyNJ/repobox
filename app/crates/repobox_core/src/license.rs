@@ -5,7 +5,9 @@
 use crate::settings::support_dir;
 
 pub fn load() -> Option<String> {
-    std::fs::read_to_string(support_dir().join("license")).ok().map(|k| k.trim().to_string())
+    std::fs::read_to_string(support_dir().join("license"))
+        .ok()
+        .map(|k| k.trim().to_string())
 }
 
 pub fn save(key: &str) -> anyhow::Result<()> {
@@ -24,6 +26,12 @@ pub fn looks_valid(key: &str) -> bool {
 pub fn masked(key: &str) -> String {
     key.chars()
         .enumerate()
-        .map(|(i, c)| if c != '-' && i > 8 && i + 4 < key.len() { '•' } else { c })
+        .map(|(i, c)| {
+            if c != '-' && i > 8 && i + 4 < key.len() {
+                '•'
+            } else {
+                c
+            }
+        })
         .collect()
 }

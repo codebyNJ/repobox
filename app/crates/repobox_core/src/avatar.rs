@@ -5,7 +5,9 @@ use crate::settings::support_dir;
 use std::{path::PathBuf, process::Command};
 
 pub fn path(name: &str) -> PathBuf {
-    support_dir().join("avatars").join(format!("{}.svg", encode(name)))
+    support_dir()
+        .join("avatars")
+        .join(format!("{}.svg", encode(name)))
 }
 
 /// Downloads any missing avatars. Uses curl: every Mac has it, and it keeps an
@@ -20,7 +22,10 @@ pub fn fetch_missing<'a>(names: impl IntoIterator<Item = &'a str>) {
         if target.exists() {
             continue;
         }
-        let url = format!("https://api.dicebear.com/10.x/bottts-neutral/svg?seed={}&radius=22", encode(name));
+        let url = format!(
+            "https://api.dicebear.com/10.x/bottts-neutral/svg?seed={}&radius=22",
+            encode(name)
+        );
         // Download beside the target and rename when complete: the UI may read
         // the target at any moment, and a half-written SVG gets cached as broken.
         let partial = target.with_extension("part");
@@ -39,6 +44,12 @@ pub fn fetch_missing<'a>(names: impl IntoIterator<Item = &'a str>) {
 
 fn encode(text: &str) -> String {
     text.bytes()
-        .map(|b| if b.is_ascii_alphanumeric() || b"-_.".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-_.".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
         .collect()
 }

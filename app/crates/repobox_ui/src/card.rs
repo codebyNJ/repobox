@@ -11,7 +11,11 @@ pub struct Card {
 
 impl Card {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        Self { id: id.into(), live: false, children: Vec::new() }
+        Self {
+            id: id.into(),
+            live: false,
+            children: Vec::new(),
+        }
     }
     pub fn live(mut self, live: bool) -> Self {
         self.live = live;
@@ -28,7 +32,11 @@ impl ParentElement for Card {
 impl RenderOnce for Card {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        let edge = if self.live { theme.live.blend(theme.line_2.opacity(0.55)) } else { theme.line_2 };
+        let edge = if self.live {
+            theme.live.blend(theme.line_2.opacity(0.55))
+        } else {
+            theme.line_2
+        };
         // GPUI paints a border above its own children, so the badge rides on a
         // sibling layer to sit over the outline instead of under it.
         div()
@@ -43,6 +51,14 @@ impl RenderOnce for Card {
                     .border_color(edge)
                     .children(self.children),
             )
-            .when(self.live, |card| card.child(div().absolute().top(px(-11.)).right(px(16.)).child(Badge::running())))
+            .when(self.live, |card| {
+                card.child(
+                    div()
+                        .absolute()
+                        .top(px(-11.))
+                        .right(px(16.))
+                        .child(Badge::running()),
+                )
+            })
     }
 }

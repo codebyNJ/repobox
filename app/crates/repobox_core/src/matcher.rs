@@ -51,7 +51,10 @@ fn owner(roots: &[PathBuf], cwd: &std::path::Path) -> Option<usize> {
 
 fn project(root: PathBuf) -> Project {
     Project {
-        name: root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        name: root
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default(),
         stacks: stack::detect(&root),
         branch: git::branch(&root),
         dirty: git::dirty_count(&root),

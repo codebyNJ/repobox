@@ -27,7 +27,9 @@ pub fn read(home: &Path) -> anyhow::Result<Read> {
 }
 
 fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
@@ -41,20 +43,37 @@ fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
 fn read_session(path: &Path) -> anyhow::Result<Option<Session>> {
     let mut lines = BufReader::new(std::fs::File::open(path)?).lines();
     let first: Value = serde_json::from_str(&lines.next().context("empty")??)?;
-    let meta = if first["payload"].is_object() { &first["payload"] } else { &first };
-    let Some(cwd) = meta["cwd"].as_str() else { return Ok(None) };
+    let meta = if first["payload"].is_object() {
+        &first["payload"]
+    } else {
+        &first
+    };
+    let Some(cwd) = meta["cwd"].as_str() else {
+        return Ok(None);
+    };
     let id = meta["id"].as_str().map(String::from).unwrap_or_else(|| {
-        path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
+        path.file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
     });
     let mut title = None;
     let mut prompts = 0u32;
     let mut last_prompt = String::new();
     for line in lines.map_while(Result::ok) {
-        let Ok(value) = serde_json::from_str::<Value>(&line) else { continue };
-        let item = if value["payload"].is_object() { &value["payload"] } else { &value };
+        let Ok(value) = serde_json::from_str::<Value>(&line) else {
+            continue;
+        };
+        let item = if value["payload"].is_object() {
+            &value["payload"]
+        } else {
+            &value
+        };
         if item["type"] == "message" && item["role"] == "user" {
             prompts += 1;
-            let text = item["content"][0]["text"].as_str().filter(|t| !t.starts_with('<')).map(short_title);
+            let text = item["content"][0]["text"]
+                .as_str()
+                .filter(|t| !t.starts_with('<'))
+                .map(short_title);
             if title.is_none() {
                 title = text.clone();
             }

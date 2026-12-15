@@ -41,7 +41,11 @@ pub fn read_all(home: &Path, agents: &[Agent]) -> Read {
 
 /// First line of a prompt, trimmed to a card-sized title.
 pub(crate) fn short_title(text: &str) -> String {
-    let line = text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("");
+    let line = text
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or("");
     let mut title: String = line.chars().take(80).collect();
     if line.chars().count() > 80 {
         title.push('…');

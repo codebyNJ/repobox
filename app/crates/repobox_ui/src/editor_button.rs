@@ -15,7 +15,13 @@ pub struct EditorButton {
 impl EditorButton {
     /// `icon` is the file stem under icons/ide, e.g. "cursor".
     pub fn new(id: impl Into<ElementId>, icon: &str) -> Self {
-        Self { id: id.into(), icon: format!("icons/ide/{icon}.svg").into(), is_default: false, size: 28., on_click: None }
+        Self {
+            id: id.into(),
+            icon: format!("icons/ide/{icon}.svg").into(),
+            is_default: false,
+            size: 28.,
+            on_click: None,
+        }
     }
     pub fn default_editor(mut self, is_default: bool) -> Self {
         self.is_default = is_default;
@@ -25,7 +31,10 @@ impl EditorButton {
         self.size = size;
         self
     }
-    pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_click = Some(Rc::new(handler));
         self
     }
@@ -41,11 +50,20 @@ impl RenderOnce for EditorButton {
             .rounded_full()
             .bg(theme.card)
             .border_1()
-            .border_color(if touch.hover { theme.ink_4 } else { theme.line_2 })
+            .border_color(if touch.hover {
+                theme.ink_4
+            } else {
+                theme.line_2
+            })
             .with_spring(
                 crate::child_id(&self.id, "ring"),
                 SpringAnimation::new(motion::jelly()).to(touch.target()),
-                |ring, v| ring.left(px(2.4 * v)).right(px(2.4 * v)).top(px(2.4 * v)).bottom(px(2.4 * v)),
+                |ring, v| {
+                    ring.left(px(2.4 * v))
+                        .right(px(2.4 * v))
+                        .top(px(2.4 * v))
+                        .bottom(px(2.4 * v))
+                },
             );
         let on_click = self.on_click;
         button
@@ -69,6 +87,8 @@ impl RenderOnce for EditorButton {
                         .border_color(theme.card),
                 )
             })
-            .when_some(on_click, |button, handler| button.on_click(move |event, window, cx| handler(event, window, cx)))
+            .when_some(on_click, |button, handler| {
+                button.on_click(move |event, window, cx| handler(event, window, cx))
+            })
     }
 }
