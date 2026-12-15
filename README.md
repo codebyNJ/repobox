@@ -8,7 +8,6 @@ A Mac app that finds every Claude Code, Codex and OpenCode chat on your computer
 | --- | --- |
 | `app/` | The macOS app, in Rust on GPUI (via `gpui-kit`) |
 | `site/` | The landing page: one static `index.html` and its assets |
-| `design/` | HTML prototypes and the brand book (`29-prototype-v22.html` is the app reference) |
 | `docs/` | Architecture notes (`gpui-architecture.md`) |
 
 ## App
