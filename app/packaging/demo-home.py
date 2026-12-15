@@ -2,7 +2,7 @@
 """Build a fictional home folder for marketing captures of the real app.
 
     python3 packaging/demo-home.py /tmp/repobox-demo
-    HOME=/tmp/repobox-demo target/release/repobox
+    HOME=/tmp/repobox-demo target/release/Repobox
 
 Everything here is made up: six repos with real git history and uncommitted
 changes, plus Claude Code, Codex and OpenCode sessions in their real on-disk

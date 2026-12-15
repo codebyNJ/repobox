@@ -3,953 +3,774 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repobox: find and resume your Claude Code, Codex and OpenCode sessions on Mac</title>
-<meta name="description" content="Repobox is a Mac app that finds every code repo on your computer, files each Claude Code, Codex and OpenCode chat under the repo it belongs to, and reopens any session in one click. It only reads, and nothing leaves your Mac.">
-<link rel="canonical" href="https://repobox.co.in/">
-<meta property="og:title" content="Repobox: every repo and every AI coding chat on your Mac, in one box">
-<meta property="og:description" content="Find any Claude Code, Codex or OpenCode session and pick up where you left off, in one click.">
-<meta property="og:image" content="assets/img/film-poster.jpg">
+<title>Repobox: find and resume your Claude Code, Codex and OpenCode chats on Mac</title>
+<meta name="description" content="Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.">
 <meta property="og:type" content="website">
+<meta property="og:title" content="Repobox: all your AI coding chats, in one box">
+<meta property="og:description" content="Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/repobox-mascot.svg">
-<script type="application/ld+json">
-[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Repobox","operatingSystem":"macOS 13 or later","applicationCategory":"DeveloperApplication","description":"A Mac app that finds every code repo on your computer, files each Claude Code, Codex and OpenCode session under its repo, and resumes any session in one click.","url":"https://repobox.co.in/","downloadUrl":"https://github.com/codebyNJ/repobox/releases"},
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is Repobox?","acceptedAnswer":{"@type":"Answer","text":"Repobox is a Mac app that finds every code repo on your computer and lists the Claude Code, Codex and OpenCode conversations that belong to each one, so you can resume any session in one click."}},
-{"@type":"Question","name":"How do I resume an old Claude Code session?","acceptedAnswer":{"@type":"Answer","text":"Find the session in Repobox, or press Command-K and type part of its name, then press Resume. Repobox opens Terminal in that project's folder and runs claude --resume with the session's ID."}},
-{"@type":"Question","name":"Does Repobox upload my code or chats?","acceptedAnswer":{"@type":"Answer","text":"No. It only reads files already on your Mac. There is no account, no AI inside, and nothing is sent anywhere."}},
-{"@type":"Question","name":"What do I need to run Repobox?","acceptedAnswer":{"@type":"Answer","text":"macOS 13 or later and at least one of Claude Code, OpenAI Codex CLI or OpenCode. It works with Terminal and iTerm."}}]}]
-</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Repobox", "operatingSystem": "macOS", "applicationCategory": "DeveloperApplication", "description": "Repobox is a Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke. No account, no uploads.", "offers": {"@type": "Offer", "price": "15", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Repobox?", "acceptedAnswer": {"@type": "Answer", "text": "Repobox is a Mac app that collects your Claude Code, Codex and OpenCode chats in one place, sorted by project, so you can find and resume any of them."}}, {"@type": "Question", "name": "How do I find an old Claude Code chat?", "acceptedAnswer": {"@type": "Answer", "text": "Open Repobox and press Command-K. Type a few words you remember from the chat and press Return. It reopens in your terminal, in the right folder."}}, {"@type": "Question", "name": "Does it work with Codex and OpenCode?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Repobox reads the history that Claude Code, Codex and OpenCode save on your Mac. Chats that started outside a project appear under Loose sessions."}}, {"@type": "Question", "name": "Does Repobox upload my code or chats?", "acceptedAnswer": {"@type": "Answer", "text": "No. Repobox only reads files on your Mac. The one thing it sends is project names, to api.dicebear.com, to draw the project avatars."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Download it, choose your code folders, and it works. There is nothing to sign in to."}}, {"@type": "Question", "name": "How much does Repobox cost?", "acceptedAnswer": {"@type": "Answer", "text": "Repobox is free for 15 days, with no card needed. After that it is a one-time payment of $15, with no subscription."}}]}]</script>
 <style>
-@font-face{font-family:Boska;src:url(assets/fonts/boska-500-italic.ttf);font-style:italic;font-weight:500;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-400-normal.ttf);font-weight:400;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-500-normal.ttf);font-weight:500;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-600-normal.ttf);font-weight:600;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(assets/fonts/geist-mono-400-normal.ttf);font-display:swap}
-:root{--bg:#fff;--ink:#111112;--ink2:#4f4f55;--ink3:#8a8a90;--line:#ececee;--soft:#f5f5f6;--red:#e45e4d;--green:#2fa84f;--claude:#d97757;--spring:cubic-bezier(.3,1.6,.5,1)}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-300.woff2);font-weight:300}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-400.woff2);font-weight:400}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-300i.woff2);font-weight:300;font-style:italic}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-400i.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-400-normal.ttf);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-500-normal.ttf);font-weight:500}
+@font-face{font-family:"Geist Mono";src:url(assets/fonts/geist-mono-400-normal.ttf)}
+:root{--paper:#f3eee2;--paper2:#ebe4d3;--ink:#16211b;--ink2:#56625a;--leaf:#1f4a2c;--poppy:#d24a2f;--sun:#f2c14e;--spring:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-em,.serif{font-family:Boska,Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.005em}
-.mono{font-family:"Geist Mono",ui-monospace,monospace}
-kbd{font-family:"Geist Mono",monospace;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink2);background:#fff}
-.lg{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex-shrink:0}
-.lg.claude{--m:url(assets/img/claude.svg);color:var(--claude)}
-.lg.codex{--m:url(assets/img/codex.svg)}
-.lg.opencode{--m:url(assets/img/opencode.svg)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;display:inline-block}
-.btn{display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-weight:500;font-size:16px;transition:transform .35s var(--spring)}
-.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.96)}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #dcdcdf}
-.btn.sm{height:38px;padding:0 16px;font-size:14px}
-.btn svg{width:17px;height:17px}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);color:var(--ink);overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
-/* nav */
-nav{position:fixed;inset:0 0 auto;z-index:50;height:64px;display:flex;align-items:center;gap:26px;padding:0 28px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:9px}
-.brand img{width:26px;height:26px}
-.brand span{font-family:Boska,serif;font-style:italic;font-weight:500;font-size:25px;line-height:1}
-nav .links{display:flex;gap:24px;font-size:15px;color:var(--ink2);margin-left:18px}
-nav .links a:hover{color:var(--ink)}
-nav .r{margin-left:auto;display:flex;gap:12px;align-items:center}
-.kbtn{display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;color:var(--ink2);transition:transform .35s var(--spring)}
-.kbtn:hover{transform:scale(1.04);color:var(--ink)}
+/* ================= living paintings ================= */
+canvas.paint{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.credit{position:absolute;z-index:3;font:italic 400 14px/1.3 Boska,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45);pointer-events:none}
 
-/* ======== stage: the one-take scroll story ======== */
-.pin{position:relative;height:100vh;overflow:hidden}
-.hA{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(1100px,calc(100% - 48px));text-align:center;z-index:3}
-h1{font-size:clamp(42px,5.5vw,80px);line-height:.98;letter-spacing:-.045em;font-weight:600}
-h1 em{display:block;font-size:1.08em;letter-spacing:-.02em;margin-top:.04em}
-.lede{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:560px;margin:22px auto 30px}
-.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.fine{margin-top:16px;font-size:13.5px;color:var(--ink3);display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.fine span{display:flex;align-items:center;gap:6px}
-.hB{position:absolute;left:0;right:0;top:86px;text-align:center;z-index:3;opacity:0;padding:0 24px}
-.hB h2{font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:600}
-.field{position:absolute;inset:0;z-index:4;pointer-events:none}
-.frag{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px}
-.frag>div{animation:bob var(--d,6s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
-@keyframes bob{to{transform:translate(var(--bx,6px),var(--by,-10px)) rotate(var(--br,1.5deg))}}
-.f-folder{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink2)}
-.f-folder i{width:16px;height:13px;background:#dfe7f6;border-radius:2px 3px 3px 3px;position:relative}
-.f-folder i::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:4px;background:#dfe7f6;border-radius:2px 2px 0 0}
-.f-bub{background:var(--soft);border-radius:14px 14px 14px 4px;padding:9px 13px;max-width:270px;white-space:normal;line-height:1.35}
-.f-bub b{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);font-weight:500;margin-bottom:3px}
-.f-term{background:var(--ink);color:#e8e8ea;border-radius:9px;padding:8px 12px;font-family:"Geist Mono",monospace;font-size:12px}
-.f-term span{color:#7fd18f}
-.f-tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink2);font-size:12.5px}
-.f-tag.warn{background:#fdf0dc;border-color:#f6e2bf;color:#9a5b0b}
-.f-path{font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--ink3);background:#fff;border:1px dashed #d9d9dd;border-radius:8px;padding:6px 10px}
+/* ================= hero ================= */
+.hero{position:relative;padding-bottom:10px}
+.hero .bg{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:0}
+.hero .haze{position:absolute;inset:0 0 auto;height:620px;background:linear-gradient(rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 55%,rgba(255,255,255,0));pointer-events:none}
+.hero .bg .credit{right:24px;top:84px}
+.nav{position:relative;display:flex;align-items:center;gap:28px;padding:22px 40px;font-size:15px;z-index:5}
+.nav .wm{font:italic 400 28px/1 Boska,serif;display:flex;gap:9px;align-items:center}.nav .sp{flex:1}
+.nav a:not(.b):hover{text-decoration:underline;text-underline-offset:4px}
+.nav a.b{border-radius:999px;padding:9px 18px;font-weight:500;background:var(--ink);color:var(--paper)}
+h1{font:400 clamp(44px,5.6vw,92px)/.92 Boska,Georgia,serif;letter-spacing:-.035em;text-align:center;margin-top:5vh;position:relative;z-index:5}
+h1 i{font-style:italic;font-weight:300;color:var(--leaf)}
+.under{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:30px;position:relative;z-index:5;flex-wrap:wrap}
+.under .ags{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink);background:rgba(255,255,255,.82);padding:9px 16px;border-radius:999px}.under .ags .lg{margin-left:6px}.under .ags .lg:first-child{margin-left:0}
+.cta{display:inline-flex;align-items:center;gap:9px;height:54px;padding:0 28px;border-radius:999px;font-weight:500;background:var(--ink);color:var(--paper);transition:transform .4s var(--spring)}
+.cta:hover{transform:scale(1.05)}.cta:active{transform:scale(.95)}
+.cta svg{width:17px;height:17px}
+.stage{position:relative;margin:56px auto 0;z-index:5}
+.scaler{position:absolute;left:0;top:0;width:1180px;height:740px;transform-origin:0 0}
+.foot{text-align:center;padding:30px 20px 0;font-size:14px;color:var(--ink2);position:relative;z-index:5}
+.foot button{text-decoration:underline;text-underline-offset:3px}
+.foot kbd,.k{font:12px "Geist Mono",monospace;border:1px solid rgba(22,33,27,.25);border-radius:6px;padding:1px 6px}
 
-/* the app window (the box) */
-.win{position:absolute;left:50%;top:50%;width:1080px;height:620px;margin:-310px 0 0 -540px;border:1px solid #e3e3e6;border-radius:16px;background:#fff;display:grid;grid-template-columns:212px 1fr;font-size:13px;z-index:2;transform-origin:50% 50%}
-.robot{position:absolute;right:110px;top:-61px;width:62px;height:62px;transform-origin:50% 100%;z-index:3}
-.side{border-right:1px solid var(--line);padding:16px 12px;background:#fbfbfb;border-radius:16px 0 0 16px}
-.tl{display:flex;gap:7px;margin-bottom:18px}.tl i{width:11px;height:11px;border-radius:50%;background:#ec6a5e}.tl i:nth-child(2){background:#f4bf4f}.tl i:nth-child(3){background:#61c554}
-.side .brand span{font-size:19px}.side .brand img{width:20px;height:20px}
-.search{margin:14px 0 12px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;color:var(--ink3);display:flex;justify-content:space-between;align-items:center;background:#fff}
-.search kbd{font-size:10.5px}
-.nv{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;color:var(--ink2)}
-.nv b{margin-left:auto;font-weight:400;color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
-.nv.on{background:#efeff1;color:var(--ink);font-weight:500}
-.hd{font-size:10.5px;letter-spacing:.08em;color:var(--ink3);margin:14px 9px 6px}
-.main{position:relative;overflow:hidden;border-radius:0 16px 16px 0}
-.view{position:absolute;inset:0;padding:18px}
-.paint{height:150px;border-radius:12px;background:url(assets/img/wheat-summer.jpg) center 60%/cover;position:relative;padding:20px 22px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.paint::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.45))}
-.paint>*{position:relative}
-.paint .serif{font-size:34px;line-height:1.1}
-.paint small{font-size:12.5px;opacity:.92;margin-top:2px}
-.paint cite{position:absolute;right:14px;bottom:10px;font-size:9.5px;font-style:normal;opacity:.75}
-.vh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
-.vh h4{font-size:15px;font-weight:600}
-.chips{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:2px;font-size:11.5px;color:var(--ink2)}.chips span{padding:3px 9px;border-radius:6px}.chips .on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.cont{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;min-width:0;background:#fff}
-.tile .m{width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;flex-shrink:0}
-.tile div{min-width:0}.tile p{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile small{color:var(--ink3);font-size:11.5px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:34px 1fr auto;gap:3px 10px;background:#fff;min-width:0}
-.card img{width:34px;height:34px;border-radius:9px;grid-row:span 3}
-.card p{font-weight:500;font-size:13.5px}.card .ago{color:var(--ink3);font-size:11px}
-.card .path{font-size:10.5px;color:var(--ink3);grid-column:2/4}
-.tags{grid-column:2/4;display:flex;gap:5px;margin-top:3px;flex-wrap:wrap}
-.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--soft);color:var(--ink2)}.tag.warn{background:#fdf0dc;color:#9a5b0b}
-/* sessions view */
-.glab{font-size:10.5px;letter-spacing:.08em;color:var(--ink3);padding:10px 10px 4px}
-.srow{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:9px 10px;border-radius:10px}
-.srow+.srow{border-top:1px solid var(--line)}
-.srow .m{width:32px;height:32px;border-radius:9px;background:var(--soft);display:grid;place-items:center;position:relative}
-.srow .m .dot{position:absolute;right:-2px;bottom:-2px;border:2px solid #fff;width:11px;height:11px}
-.srow p{font-weight:500;font-size:13.5px}.srow small{color:var(--ink3);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srow>div{min-width:0}
-.srow .r{display:flex;gap:8px;align-items:center;color:var(--ink3);font-size:12px}
-.pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
-.resume{height:28px;padding:0 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;gap:6px}
-/* terminal sheet */
-.sheet{position:absolute;left:14px;right:14px;bottom:0;height:62%;background:#111112;color:#e8e8ea;border-radius:14px 14px 0 0;padding:16px 20px;font-family:"Geist Mono",monospace;font-size:14px;line-height:1.75}
-.sheet .tl i{background:#3a3a3e}
-.sheet .p{color:#8a8a90}.sheet .g{color:#7fd18f}.sheet .c{color:#f0a08f}
-.sheet .you{margin-top:12px;color:#fff}
-.sheet .ai{color:#c9c9ce;white-space:normal}
-.sheet .ai b,.sheet .ed b{color:var(--claude);font-weight:400}
-.sheet .ed{margin-top:10px;color:#e8e8ea}.sheet .ed .w{color:#fff}
-.sheet .df{margin:4px 0 0 18px;font-size:12.5px;line-height:1.7;border-left:1px solid #3a3a3e;padding-left:12px}
-.sheet .df span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet .df .m{color:#f0a08f}.sheet .df .pl{color:#7fd18f}
-.sheet .cin{position:absolute;left:20px;right:20px;bottom:16px;border:1px solid #3a3a3e;border-radius:8px;padding:6px 12px;display:flex;align-items:center;gap:10px;color:#8a8a90}
-.sheet .cin em{font:inherit;font-style:normal;margin-left:auto;font-size:11.5px}
-.caret{display:inline-block;width:8px;height:15px;background:#e8e8ea;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+/* ================= sections ================= */
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+.kick{font:12px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h2{font:400 clamp(38px,4.4vw,68px)/.95 Boska,Georgia,serif;letter-spacing:-.03em;margin-top:14px}
+h2 i{font-style:italic;font-weight:300;color:var(--leaf)}
+.how{padding:150px 0 40px}
+.how .shd{text-align:center;margin-bottom:90px}
+.row{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:center;margin-bottom:130px}
+.row.rev{grid-template-columns:7fr 5fr}.row.rev .txt{order:2}
+.txt .n{font:italic 300 64px/1 Boska,serif;color:var(--poppy)}
+.txt h3{font:400 38px/1.02 Boska,Georgia,serif;letter-spacing:-.02em;margin:14px 0 16px}
+.txt p{font-size:17px;line-height:1.6;color:var(--ink2);max-width:420px}
+.txt .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.txt .chips span{font:12px "Geist Mono",monospace;padding:5px 10px;border-radius:999px;background:var(--paper2);color:var(--ink)}
+.pic{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:7/5.6;background:var(--paper2) var(--img) center/cover;display:grid;place-items:center}
+.pic::before{content:"";position:absolute;inset:0;background:var(--img) center/cover;transform:scale(1.08);transition:transform 2.4s cubic-bezier(.2,.7,.2,1)}
+.row.in .pic::before{transform:scale(1)}
+.pic .credit{left:20px;bottom:16px}
+
+/* small app fragments, same tokens as the real app */
+.ui{--bg:#fff;--soft:#f5f5f3;--hi:#ececea;--ink:#111112;--ink2:#4f4f55;--ink3:#8a8a90;--line:#ebebe8;--line2:#dfdfdb;--amber:#9a5c17;--warn:#fbf0e1;--live:#2ea56a;
+  position:relative;z-index:2;width:min(86%,520px);background:var(--bg);color:var(--ink);border-radius:14px;font-size:13.5px;line-height:1.4;
+  box-shadow:0 0 0 1px rgba(0,0,0,.06),0 30px 70px -24px rgba(10,25,15,.55)}
+.ui .hd{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid var(--line);font-weight:500}
+.ui .hd .c3{margin-left:auto;font:11.5px "Geist Mono",monospace;font-weight:400}
+.ui .rw{display:flex;align-items:center;gap:11px;height:52px;padding:0 14px;border-bottom:1px solid var(--line);
+  opacity:0;transform:translateY(10px);transition:opacity .5s,transform .7s var(--spring);transition-delay:calc(var(--i)*140ms + 300ms)}
+.ui .rw:last-child{border-bottom:0}
+.row.in .ui .rw{opacity:1;transform:none}
+.ui .av{width:30px;height:30px;border-radius:8px;flex:none}
+.ui .x{flex:1;min-width:0}.ui .x b{font-weight:500;display:block}.ui .x small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui .tag{display:inline-flex;align-items:center;gap:5px;font:11.5px "Geist Mono",monospace;color:var(--ink3);white-space:nowrap}
+.ui .dirty{font-size:11.5px;color:var(--amber);background:var(--warn);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ui .st{width:14px;height:14px}
+.ui .bar{height:3px;background:var(--soft);overflow:hidden}.ui .bar i{display:block;height:100%;width:0;background:var(--live);transition:width 1.6s cubic-bezier(.3,.7,.2,1) .3s}
+.row.in .ui .bar i{width:100%}
+/* 02: chats land in their project */
+.ui .pill{position:relative;width:118px;height:24px;flex:none}
+.ui .pill span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-size:12px;transition:opacity .4s,transform .6s var(--spring);transition-delay:calc(var(--i)*220ms + 1100ms)}
+.ui .pill .q{background:var(--soft);color:var(--ink3);font-family:"Geist Mono",monospace}
+.ui .pill .p{background:#fff;border:1px solid var(--line2);opacity:0;transform:translateY(-14px) scale(.8)}
+.ui .pill .p img{width:14px;height:14px;border-radius:4px}
+.row.in .ui .pill .q{opacity:0;transform:translateY(12px) scale(.8)}
+.row.in .ui .pill .p{opacity:1;transform:none}
+/* 03: the palette and the terminal */
+.ui.palx .qx{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-bottom:1px solid var(--line);font-size:15px}
+.ui.palx .qx .car{width:1.5px;height:18px;background:var(--ink);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.cursor{position:absolute;left:0;top:0;width:22px;z-index:6;opacity:0;pointer-events:none}
-/* crop marks: the brand's one ornament */
-.crop{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5;opacity:0}
-.crop i{position:absolute;width:14px;height:14px;border:0 solid var(--red)}
-.crop i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px}.crop i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
-.crop i:nth-child(3){left:0;bottom:0;border-width:0 0 2px 2px}.crop i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
-html.motion .hA,html.motion .steps{transform:none}
-/* step copy */
-.steps{position:absolute;left:clamp(24px,4vw,64px);top:50%;transform:translateY(-50%);width:min(30vw,400px);z-index:3;opacity:0}
-.step{padding:22px 0;border-top:1px solid var(--line);opacity:.3}
-.step:last-of-type{border-bottom:1px solid var(--line)}
-.step .n{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:10px}
-.step .bar{flex:1;height:2px;background:var(--line);position:relative;overflow:hidden}
-.step .bar i{position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:0 50%}
-.step h3{font-size:clamp(22px,2.1vw,30px);line-height:1.1;letter-spacing:-.03em;font-weight:600;margin-top:10px}
-.step p{color:var(--ink2);font-size:15.5px;margin-top:8px}
-.try{margin-top:22px;font-size:14px;color:var(--ink3)}
-.try button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ui.palx .hx{padding:6px}
+.ui.palx .rw{height:42px;border:0;border-radius:8px;padding:0 10px}
+.ui.palx .rw.on{background:var(--hi)}
+.ui.palx .rw .m{font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.termx{position:relative;z-index:2;width:min(86%,520px);margin-top:-18px;margin-left:10%;background:#1d1d1f;color:#e8e8ea;border-radius:11px;font:12px/1.75 "Geist Mono",monospace;padding:14px 16px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.6);opacity:0;transform:translateY(24px);transition:opacity .5s 1.3s,transform .8s var(--spring) 1.3s}
+.row.in .termx{opacity:1;transform:none}
+.termx .p{color:#8a8a90}.termx .g{color:#5fd28f}
+.stack{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;width:100%}
 
-/* ======== privacy ======== */
-.dark{background:var(--ink);color:#fff;padding:140px 0;position:relative}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
-.pv{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
-.kicker{font-size:14px;color:var(--red);font-weight:500;margin-bottom:16px;display:flex;align-items:center;gap:10px}
-.dark .kicker{color:#f0a08f}
-.big{font-size:clamp(52px,7vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:600}
-.big em{display:block;letter-spacing:-.02em}
-.pv .sub{color:#a9a9ae;font-size:18px;max-width:470px;margin-top:26px}
-.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
-.facts span{font-size:13.5px;padding:7px 13px;border-radius:999px;box-shadow:inset 0 0 0 1px #2e2e33;color:#d6d6da}
-.ledger{border:1px solid #2b2b30;border-radius:18px;overflow:hidden}
-.lrow{padding:20px 22px;border-bottom:1px solid #2b2b30}
-.lrow:last-child{border:0}
-.lhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.08em;color:#8a8a90}
-.lnum{font-size:44px;letter-spacing:-.03em;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px}
-.lnum.zero{color:#7fd18f}
-.feed{height:132px;overflow:hidden;margin-top:12px;mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
-.feed ul{list-style:none;animation:feed 18s linear infinite}
-.feed li{font-family:"Geist Mono",monospace;font-size:12px;color:#b9b9be;padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.feed li b{color:#7fd18f;font-weight:400}
-@keyframes feed{to{transform:translateY(-50%)}}
-.flat{height:46px;margin-top:10px;position:relative;border-bottom:1px dashed #3a3a40}
-.flat::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#7fd18f;transform-origin:0 50%;animation:draw 2.4s ease-out both}
-@keyframes draw{from{transform:scaleX(0)}}
-.lnote{font-size:12.5px;color:#8a8a90;margin-top:8px}
+/* privacy over the poppies */
+.priv{position:relative;min-height:780px;overflow:hidden;margin-top:40px;display:flex;align-items:center}
+.priv .bg{position:absolute;inset:0}
+.priv .bg .credit{right:28px;bottom:22px}
+.placard{position:relative;z-index:2;margin-left:max(40px,calc((100vw - 1180px)/2 + 40px));width:min(560px,calc(100% - 80px));background:var(--paper);border-radius:22px;padding:40px 40px 30px}
+.placard h2{margin-top:10px}
+.placard p.l{color:var(--ink2);font-size:16.5px;line-height:1.6;margin:16px 0 22px}
+.ledger{width:100%;border-collapse:collapse;font-size:14px}
+.ledger td{padding:11px 0;border-top:1px solid rgba(22,33,27,.12);vertical-align:top}
+.ledger td:first-child{font:12.5px "Geist Mono",monospace;color:var(--ink);padding-right:14px}
+.ledger td:nth-child(2){color:var(--ink2)}
+.ledger td:last-child{text-align:right;font:12px "Geist Mono",monospace;white-space:nowrap;padding-left:12px}
+.ledger .r{color:var(--leaf)}.ledger .w{color:#9a5c17}.ledger .o{color:var(--poppy)}
 
-/* ======== closing ======== */
-.close{padding:150px 0 80px;text-align:center}
-.close h2{font-size:clamp(44px,6vw,86px);line-height:.98;letter-spacing:-.045em;font-weight:600}
-.close h2 em{display:block;letter-spacing:-.02em}
-.close .ctas{margin-top:36px}
-.filmcard{display:block;position:relative;max-width:980px;margin:80px auto 0;border-radius:20px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:#111 url(assets/img/film-card.jpg) center/cover}
-.filmcard .play{position:absolute;left:24px;bottom:24px;width:64px;height:64px;border-radius:50%;background:var(--red);display:grid;place-items:center;transition:transform .45s var(--spring)}
-.filmcard:hover .play{transform:scale(1.12)}
-.filmcard .play::after{content:"";border-left:18px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
-.filmcard .lab{position:absolute;left:100px;bottom:37px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:500}
-.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;max-width:1080px;margin:110px auto 0;text-align:left}
-details{border-top:1px solid var(--line);padding:20px 0}
-summary{cursor:pointer;font-weight:500;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--ink3);font-size:22px;line-height:1;transition:transform .35s var(--spring)}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--ink2);margin-top:10px;font-size:15.5px}
-code{font-family:"Geist Mono",monospace;font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:5px}
-footer{position:relative;overflow:hidden;padding-top:60px}
-.mark{font-family:Boska,serif;font-style:italic;font-weight:500;font-size:27vw;line-height:.76;letter-spacing:-.03em;text-align:center;margin-bottom:-4.2vw;white-space:nowrap;user-select:none}
-.mw{position:relative}
-.footbot{position:absolute;width:8vw;max-width:110px;right:12vw;top:calc(6.6vw - min(8vw,110px));transform-origin:50% 100%;cursor:pointer}
-.fl{display:flex;gap:22px;flex-wrap:wrap;align-items:center;padding:22px 28px 26px;font-size:13px;color:var(--ink3);border-top:1px solid var(--line);position:relative;background:#fff}
-.fl>:last-child{margin-left:auto}
-.fl a:hover{color:var(--ink)}
+/* price */
+.price{padding:160px 0 60px;text-align:center}
+.ticket{border:1px solid #e6e8e6;border-radius:23px;display:grid;grid-template-columns:1fr 210px;max-width:780px;margin:56px auto 0;text-align:left;filter:drop-shadow(0 30px 40px rgba(0,0,0,.08))}
+.ticket>div{background:#fff;padding:38px 40px}
+.ticket .main-t{border-radius:22px 0 0 22px;border-right:2px dashed var(--paper2)}
+.ticket .stub{border-radius:0 22px 22px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:var(--leaf);color:var(--paper)}
+.ticket .stub img{width:58px}
+.ticket .stub small{font:11px "Geist Mono",monospace;opacity:.8;letter-spacing:.06em;text-transform:uppercase}
+.amt{font:400 96px/1 Boska,serif;letter-spacing:-.04em;margin:8px 0 4px}.amt small{font:italic 300 28px Boska,serif;color:var(--ink2);letter-spacing:0;margin-left:6px}
+.ticket ul{list-style:none;margin:20px 0 28px;display:grid;gap:9px;color:var(--ink2);font-size:15px}
+.ticket li::before{content:"✓";color:var(--leaf);margin-right:10px;font-weight:500}
+.faq{max-width:780px;margin:110px auto 0;text-align:left}
+.faq details{border-top:1px solid rgba(22,33,27,.14);padding:22px 4px}
+.faq details:last-child{border-bottom:1px solid rgba(22,33,27,.14)}
+.faq summary{list-style:none;cursor:pointer;font:400 25px/1.2 Boska,Georgia,serif;display:flex;justify-content:space-between;gap:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:300 28px/1 "Instrument Sans";transition:transform .4s var(--spring)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--ink2);margin-top:12px;max-width:640px;line-height:1.6}
 
-/* ======== palette + film dialogs ======== */
-dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;margin:auto;color:var(--ink)}
-dialog::backdrop{background:rgba(17,17,18,.42)}
-.pal{width:min(640px,calc(100vw - 32px));background:#fff;border-radius:16px;overflow:hidden}
-#pal{margin-top:14vh}
-dialog[open] .pal,dialog[open] .fbox{animation:pop .5s var(--spring)}
-@keyframes pop{from{transform:scale(.94);opacity:0}}
-.pin-in{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
-.pin-in input{flex:1;border:0;outline:0;font:inherit;font-size:17px;background:transparent;min-width:0}
-.plist{max-height:min(380px,50vh);overflow:auto;padding:6px}
-.pi{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;cursor:pointer}
-.pi.on{background:var(--soft)}
-.pi .m{width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
-.pi.on .m{background:#fff}
-.pi p{font-weight:500;font-size:14.5px}.pi small{color:var(--ink3);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pi>div{min-width:0}
-.pi .ago{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
-.pfoot{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
-.pempty{padding:30px;text-align:center;color:var(--ink3);font-size:14px}
-.pres{padding:18px}
-.pres .term{background:var(--ink);color:#e8e8ea;border-radius:12px;padding:16px 18px;font-family:"Geist Mono",monospace;font-size:13px;line-height:1.8;overflow-x:auto}
-.pres .term .p{color:#8a8a90}.pres .term .g{color:#7fd18f}
-.pres p{font-size:14.5px;color:var(--ink2);margin:14px 2px 16px}
-.pres .row{display:flex;gap:10px;flex-wrap:wrap}
-.fbox{width:min(1100px,calc(100vw - 32px))}
-.fbox video{width:100%;display:block;border-radius:16px;background:#000}
-.fx{position:fixed;top:18px;right:18px;width:42px;height:42px;border-radius:50%;background:#fff;font-size:22px;line-height:1}
+/* footer in the golden field */
+.end{position:relative;height:min(92vh,860px);overflow:hidden;margin-top:120px;color:#fff}
+.end .bg{position:absolute;inset:0}
+.end .top{position:relative;z-index:2;text-align:center;padding-top:110px}
+.end .top h2{color:var(--ink)}.end .top h2 i{color:var(--leaf)}
+.end .top .cta{margin-top:30px}
+.big{position:absolute;left:0;right:0;bottom:-.2em;z-index:2;text-align:center;font:italic 400 clamp(120px,24vw,380px)/1 Boska,serif;letter-spacing:-.04em;color:#fff;text-shadow:0 4px 40px rgba(60,40,0,.25);pointer-events:none}
+.endbar{display:flex;gap:24px;font-size:13.5px;color:var(--ink2);padding:22px 40px 26px}.endbar a:hover{color:var(--ink)}
+.endbar .sp{flex:1}.endbar .credit{position:static;color:var(--ink2);text-shadow:none}
+@media (max-width:860px){.row,.row.rev{grid-template-columns:1fr;gap:36px}.row.rev .txt{order:0}.ticket{grid-template-columns:1fr}.ticket .main-t{border-radius:22px 22px 0 0;border-right:0;border-bottom:2px dashed var(--paper2)}.ticket .stub{border-radius:0 0 22px 22px}.nav a:not(.b){display:none}}
+/* ================= the app window (twin of the real GPUI app) ================= */
+.win{--bg:#fff;--card:#fff;--soft:#f5f5f3;--soft2:#ededea;--hi:#ececea;--seg:rgba(14,14,15,.055);--ink:#111112;--ink2:#4f4f55;--ink3:#8a8a90;--ink4:#c4c4c7;--line:#ebebe8;--line2:#dfdfdb;--live:#2ea56a;--amber:#9a5c17;--warn:#fbf0e1;
+  position:absolute;inset:0;color:var(--ink);font-size:13.5px;line-height:1.4;border-radius:14px;user-select:none}
+.win.dark{--bg:#000;--card:#000;--soft:#202024;--soft2:#2a2a2f;--hi:#232327;--seg:rgba(255,255,255,.06);--ink:#f2f2f3;--ink2:#b5b5bb;--ink3:#7f7f87;--ink4:#4b4b52;--line:#24242a;--line2:#313138;--amber:#e3a55c;--warn:#33261a}
+.win .frame{position:absolute;inset:0;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 50px 110px -30px rgba(12,32,18,.6)}
+.win .body{position:absolute;inset:0;display:flex;border-radius:14px;overflow:hidden}
+.ic{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.lg{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.lg.claude{--m:url(assets/img/claude.svg);color:#d97757}.lg.codex{--m:url(assets/img/codex.svg)}.lg.opencode{--m:url(assets/img/opencode.svg)}
+.mono{font-family:"Geist Mono",monospace}
+.c3{color:var(--ink3)}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
+/* sidebar */
+.sb{width:215px;flex:none;border-right:1px solid var(--line);padding:14px 10px 12px;display:flex;flex-direction:column;background:var(--bg)}
+.lights{display:flex;gap:8px;padding:4px 6px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.logo{display:flex;align-items:center;gap:9px;margin:22px 6px 14px;font:italic 400 24px/1 Boska,serif}
+.logo img{width:24px}
+.sfield{display:flex;align-items:center;gap:8px;height:32px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;color:var(--ink3);margin-bottom:12px;width:100%}
+.sfield span{flex:1;text-align:left}.sfield kbd{font:10.5px "Geist Mono",monospace}
+.ni{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;width:100%;text-align:left}
+.ni:hover{background:var(--soft)}.ni.on{background:var(--hi);font-weight:500}
+.ni span{flex:1}.ni em{font-style:normal;font-size:12px;color:var(--ink3)}
+.ni .ic,.ni .lg{color:var(--ink2)}.ni .lg.claude{color:#d97757}.ni.on .ic{color:var(--ink)}
+.sbh{font:10.5px "Geist Mono",monospace;color:var(--ink3);padding:18px 10px 6px}
+.sbstat{font-size:11.5px;color:var(--ink3);padding:8px 10px 0;display:flex;align-items:center;gap:7px}
+.sbstat i{width:6px;height:6px;border-radius:50%;background:var(--live)}
 
-/* ======== detailing ======== */
-nav .prog{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
-nav .prog i{position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:0 50%}
-nav .links a{display:flex;gap:6px;align-items:baseline}
-nav .links a small{font-family:"Geist Mono",monospace;font-size:10.5px;color:var(--ink3)}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 14px 0 5px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;color:var(--ink2);margin-bottom:28px;background:#fff;transition:transform .35s var(--spring)}
-.eyebrow:hover{transform:scale(1.03)}
-.eyebrow .tg{font-family:"Geist Mono",monospace;font-size:10.5px;letter-spacing:.06em;background:var(--ink);color:#fff;border-radius:999px;padding:5px 9px}
-.eyebrow .ey{color:var(--ink3)}
-/* the stage is drawn like a spec sheet */
-.frame{position:absolute;inset:76px 16px 16px;border:1px solid var(--line);pointer-events:none;z-index:1}
-.frame::before{content:"";position:absolute;inset:0;background:radial-gradient(#dcdcdf 1px,transparent 1.3px) 0 0/24px 24px;-webkit-mask:radial-gradient(ellipse at 50% 45%,transparent 32%,#000 78%);mask:radial-gradient(ellipse at 50% 45%,transparent 32%,#000 78%);opacity:.8}
-.frame .x{position:absolute;width:13px;height:13px}
-.frame .x::before,.frame .x::after{content:"";position:absolute;background:var(--ink)}
-.frame .x::before{left:6px;top:0;width:1px;height:13px}.frame .x::after{top:6px;left:0;height:1px;width:13px}
-.x.a{left:-7px;top:-7px}.x.b{right:-7px;top:-7px}.x.c{left:-7px;bottom:-7px}.x.d{right:-7px;bottom:-7px}
-.ruler{position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#d4d4d8 0 1px,transparent 1px 10px) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#9a9aa0 0 1px,transparent 1px 100px) 0 0/100% 9px no-repeat}
-.ruler.v{right:auto;bottom:0;width:9px;height:auto;background:repeating-linear-gradient(180deg,#d4d4d8 0 1px,transparent 1px 10px) 0 0/4px 100% no-repeat,repeating-linear-gradient(180deg,#9a9aa0 0 1px,transparent 1px 100px) 0 0/9px 100% no-repeat}
-.rnum{position:absolute;top:12px;font:9.5px/1 "Geist Mono",monospace;color:var(--ink3);transform:translateX(3px)}
-.readout{position:absolute;left:18px;bottom:12px;font:10.5px/1 "Geist Mono",monospace;color:var(--ink3);letter-spacing:.06em;display:flex;gap:16px}
-.readout b{font-weight:400;color:var(--ink)}
-.tblock{position:absolute;right:0;bottom:0;display:grid;grid-template-columns:auto auto;border-left:1px solid var(--line);border-top:1px solid var(--line);background:#fff;font:10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;color:var(--ink3)}
-.tblock span{padding:8px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.tblock span:nth-child(2n){border-right:0}.tblock span:nth-last-child(-n+2){border-bottom:0}
-.tblock b{font-weight:400;color:var(--ink)}
-.tblock .fig{color:var(--red)}
-/* spec callouts that point at the product */
-.ann{position:absolute;left:0;top:0;z-index:6;pointer-events:none;opacity:0}
-.ann .pt{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #fff}
-.ann .ln{position:absolute;left:0;width:1px;background:var(--ink);transform-origin:50% 0}
-.ann .lb{position:absolute;left:-1px;white-space:nowrap;font:10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;background:var(--ink);color:#fff;padding:7px 9px;border-radius:5px}
-.ann .lb s{text-decoration:none;color:#f0a08f;margin-right:7px}
-.ann.up .ln{bottom:0;height:var(--h);transform-origin:50% 100%}.ann.up .lb{bottom:var(--h)}
-.ann.dn .ln{top:0;height:var(--h)}.ann.dn .lb{top:var(--h)}
-.ann.l .lb{left:auto;right:-1px}
-/* denser app window */
-.side{position:relative}
-.nv .fd{width:13px;height:10px;background:#dfe7f6;border-radius:2px}
-.sfoot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--ink3);border-top:1px solid var(--line);padding:10px 9px 0}
-.sfoot .dot{animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
-.wbar{position:absolute;left:0;right:0;bottom:0;height:28px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px;font:10.5px/1 "Geist Mono",monospace;color:var(--ink3);background:#fff;z-index:1}
-.wbar span{display:flex;align-items:center;gap:6px}.wbar .r{margin-left:auto}
-.cmeta{grid-column:2/4;display:flex;align-items:flex-end;gap:8px;margin-top:6px;font-size:10.5px;color:var(--ink3)}
-.spark{display:flex;align-items:flex-end;gap:2px;height:14px}
-.spark i{width:3px;background:#dcdcdf;border-radius:1px}
-.spark i:nth-last-child(-n+3){background:var(--ink)}
-.cmeta .lgs{margin-left:auto;display:flex;gap:4px;align-items:center}
-.cmeta .lg{width:11px;height:11px}
-.srow .r .mc{font-family:"Geist Mono",monospace;font-size:10.5px}
-.frag .f-bub b span{color:var(--ink3);opacity:.8}
-.step .spec{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.step .spec span{font:10.5px/1 "Geist Mono",monospace;padding:5px 8px;border-radius:5px;background:var(--soft);color:var(--ink2)}
-/* marquee band */
-.band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:2.2vw 0;white-space:nowrap;background:#fff}
-.band .tr{display:inline-flex;align-items:center;gap:3vw;will-change:transform}
-.band .it{font-family:Boska,serif;font-style:italic;font-weight:500;font-size:clamp(56px,8.5vw,140px);line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:3vw}
-.band .it img{height:.62em}
-.band .it .c{font-family:"Geist Mono",monospace;font-style:normal;font-size:.16em;letter-spacing:.06em;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:.5em .9em;align-self:center}
-/* section bars */
-.secbar{display:flex;align-items:center;gap:16px;font:11px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3);margin-bottom:64px}
-.secbar i{flex:1;height:1px;background:var(--line)}
-.secbar b{font-weight:400;color:var(--red)}
-.dark .secbar{color:#8a8a90}.dark .secbar i{background:#2b2b30}
-/* access table */
-.access{margin-top:88px;border-top:1px solid #2b2b30}
-.ar{display:grid;grid-template-columns:1.25fr 1fr 110px;gap:24px;padding:16px 4px;border-bottom:1px solid #2b2b30;font-size:15px;color:#d6d6da;align-items:center}
-.ar>:first-child{font-family:"Geist Mono",monospace;font-size:13px;color:#fff}
-.ar.ah{font:10.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:#8a8a90;padding:14px 4px}
-.ar .rd,.ar .no{font:11px/1 "Geist Mono",monospace;letter-spacing:.06em;justify-self:start;padding:6px 10px;border-radius:999px}
-.ar .rd{color:#7fd18f;box-shadow:inset 0 0 0 1px #2c4a33}
-.ar .no{color:#f0a08f;box-shadow:inset 0 0 0 1px #4a2f2b}
-/* close details */
-.specs{display:grid;grid-template-columns:repeat(4,1fr);max-width:1080px;margin:56px auto 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
-.specs div{padding:18px 20px}.specs div+div{border-left:1px solid var(--line)}
-.specs small{display:block;font:10.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3);margin-bottom:9px}
-.specs p{font-size:15px;font-weight:500}
-.filmcard .fc{position:absolute;inset:16px;pointer-events:none}
-.filmcard .fc i{position:absolute;width:18px;height:18px;border:0 solid #fff}
-.filmcard .fc i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px}.filmcard .fc i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
-.filmcard .fc i:nth-child(3){left:0;bottom:0;border-width:0 0 2px 2px}.filmcard .fc i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
-.filmcard .tc{position:absolute;top:26px;left:30px;font:11px/1 "Geist Mono",monospace;letter-spacing:.08em;background:var(--ink);color:#fff;padding:7px 10px;border-radius:5px}
-.filmcard .tc b{color:var(--red);font-weight:400}
-.filmcard .tr{position:absolute;top:26px;right:30px;font:11px/1 "Geist Mono",monospace;letter-spacing:.08em;background:#fff;color:var(--ink);padding:7px 10px;border-radius:5px}
-.fcols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:0 28px 72px;text-align:left;font-size:14.5px}
-.fcols h5{font:10.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3);font-weight:400;margin-bottom:16px}
-.fcols a,.fcols span{display:block;color:var(--ink2);margin-bottom:8px}.fcols a:hover,.fcols button:hover{color:var(--ink)}
-.fcols button{display:block;color:var(--ink2);margin-bottom:8px;text-align:left}
-.fcols .lead{font-size:20px;line-height:1.3;color:var(--ink);letter-spacing:-.01em;max-width:300px}
-.fcols .lead em{font-size:1.1em}
-html:not(.motion) .frame,html:not(.motion) .ann{display:none}
+/* main */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:28px 28px 96px;scrollbar-width:thin;scroll-behavior:smooth}
+.screen{animation:in .45s cubic-bezier(.3,.9,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.banner{position:relative;height:230px;background:#333 center 60%/cover;color:#fff;padding:0 28px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 70%)}
+.banner>*{position:relative}
+.banner h2{font:italic 400 42px/1 Boska,serif;letter-spacing:-.01em;margin-top:16px}
+.banner p{font-size:14.5px;margin:12px 0 14px}
+.banner .stat{display:flex;align-items:center;gap:12px;height:30px;width:355px;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.08)}
+.banner .stat b{width:1px;height:14px;background:rgba(255,255,255,.5)}
+.banner small{position:absolute;right:16px;bottom:12px;font-size:11px;opacity:.9}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.tile{display:flex;align-items:center;gap:11px;border:1px solid var(--line2);border-radius:14px;padding:12px;cursor:pointer;transition:transform .4s var(--spring),border-color .2s}
+.tile:hover{border-color:var(--ink4)}.tile:active{transform:scale(.98)}
+.mark{position:relative;width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none}
+.mark .lg{width:16px;height:16px}
+.tile .t{flex:1;min-width:0}.tile .t p{font-size:14px;font-weight:500}.tile .t small{font-size:12px;color:var(--ink3)}
+.tbtn{width:36px;height:30px;border:1px solid var(--line2);border-radius:9px;display:grid;place-items:center;flex:none;background:var(--card);transition:transform .35s var(--spring)}
+.tbtn:hover{background:var(--soft)}.tbtn:active,.tbtn.press{transform:scale(.9);background:var(--soft2)}
+.ph{display:flex;align-items:center;gap:12px;margin:30px 0 14px}
+.ph h3{font-size:19px;font-weight:500;flex:1}
+.pinput{display:flex;align-items:center;gap:8px;width:260px;height:34px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;color:var(--ink3)}
+.pinput input{flex:1;border:0;outline:0;background:none;font:inherit;color:var(--ink);min-width:0}
+.pinput kbd{font:10.5px "Geist Mono",monospace}
+.seg{display:inline-flex;background:var(--seg);border-radius:10px;padding:3px;gap:2px}
+.seg button{height:28px;padding:0 12px;border-radius:8px;color:var(--ink3);font-size:13px;display:flex;align-items:center;transition:background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.seg.ic3 button{padding:0 9px}
+.seg.sm button{height:24px;padding:0 10px;font-size:12px}
+.frow{display:flex;justify-content:space-between;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid.compact{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line2);border-radius:14px;cursor:pointer;transition:transform .4s var(--spring),border-color .2s;background:var(--card)}
+.card:hover{border-color:var(--ink4)}.card:active{transform:scale(.985)}
+.card .top{display:grid;grid-template-columns:44px 1fr auto;gap:0 13px;padding:16px}
+.card .av{width:44px;height:44px;border-radius:11px;grid-row:span 3}
+.card .nm{font-size:17px;line-height:1.2}
+.card .when{font-size:12px;color:var(--ink3)}
+.card .path{font:11.5px "Geist Mono",monospace;color:var(--ink3);grid-column:2/4;margin-top:3px}
+.card .pills{grid-column:2/4;display:flex;gap:6px;margin-top:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:7px;background:var(--soft);font-size:12px;color:var(--ink2)}
+.pill.warn{background:var(--warn);color:var(--amber);font-weight:500}
+.pill .ic{width:12px;height:12px}
+.stk{margin-left:auto;display:flex;gap:6px}.stk .ic{width:15px;height:15px}
+.card .bot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 16px;font-size:12.5px;color:var(--ink3)}
+.card .bot em{margin-left:auto;font:italic 400 14px Boska,serif}
+.ed{position:relative;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;background:var(--card);transition:transform .4s var(--spring)}
+.ed:hover{transform:scale(1.12)}.ed .ic{width:14px;height:14px}
+.ed::after{content:"";position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:var(--live);border:1.5px solid var(--bg)}
+.grid.compact .card .top{grid-template-columns:34px 1fr auto;padding:13px}.grid.compact .card .av{width:34px;height:34px;border-radius:9px}
+.grid.compact .card .nm{font-size:14.5px}.grid.compact .card .bot{display:none}
+.lrow{display:grid;grid-template-columns:28px 1.2fr 1.4fr 1fr 70px 60px;gap:12px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}
+.lrow:hover{background:var(--soft)}.lrow img{width:28px;height:28px;border-radius:8px}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
 
+/* sessions */
+.sh{display:flex;align-items:flex-end;gap:10px;margin-top:20px}
+.sh h2{font-size:30px;font-weight:400;line-height:1}.sh .meta{font-size:13px;color:var(--ink3);padding-bottom:3px;flex:1}
+.glabel{font:10.5px "Geist Mono",monospace;color:var(--ink3);padding:18px 0 6px}
+.srow{display:flex;align-items:center;gap:13px;padding:12px 4px;border-top:1px solid var(--line)}
+.srow .t{flex:1;min-width:0}.srow .t p{font-size:14px;font-weight:500}.srow .t small{display:block;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.srow .sp{max-width:180px;cursor:pointer}.srow .sp img{width:14px;height:14px;border-radius:4px}.srow .sp:hover{background:var(--soft2)}
+.srow .n{width:76px;text-align:right;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.srow .a{width:36px;text-align:right;font:11.5px "Geist Mono",monospace;color:var(--ink3)}
+.gel{height:26px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);font-size:12px;font-weight:500;background:var(--card);opacity:0;transition:opacity .15s,transform .35s var(--spring)}
+.srow:hover .gel,.gel.press{opacity:1}.gel:active,.gel.press{transform:scale(.92)}
+.srow.flash{animation:flash 1.2s}@keyframes flash{30%{background:var(--hi)}}
 
-/* ======== MEADOW: the landing lives in the pixel meadow; the app stays white ======== */
-:root{--sky:#76b6f0;--meadow:#4caf50;--deep:#2e7d38;--petal:#ff7eb6;--sun:#ffd166}
-nav{inset:14px 0 auto;margin:0 auto;width:min(1180px,calc(100% - 28px));height:58px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);overflow:hidden;padding:0 10px 0 22px}
-.pin{background:var(--sky)}
-.world{position:absolute;inset:0;z-index:0}
-.world canvas,canvas.mdw{display:block;width:100%;height:100%;image-rendering:pixelated}
-.hbot{position:absolute;left:74%;bottom:23%;width:clamp(84px,8.5vw,136px);transform-origin:50% 100%;animation:hop 3.2s cubic-bezier(.3,0,.3,1) infinite}
-@keyframes hop{0%,55%,100%{transform:translateY(0) scale(1,1)}61%{transform:translateY(0) scale(1.16,.84)}72%{transform:translateY(-38%) scale(.9,1.12)}83%{transform:translateY(0) scale(1.12,.88)}90%{transform:scale(.97,1.04)}}
-.hsay{position:absolute;left:74%;bottom:calc(23% + clamp(84px,8.5vw,136px) + 14px);transform:translateX(-30%);background:#fff;border-radius:14px 14px 14px 4px;padding:9px 14px;font-size:14px;font-weight:500;white-space:nowrap}
-.hsay b{font-weight:500;color:var(--deep)}
-.hA{top:47%;width:min(1240px,calc(100% - 48px))}
-h1{font-size:clamp(46px,6vw,100px);line-height:.92;letter-spacing:-.05em}
-h1 em{font-size:1.1em}
-.lede{color:rgba(0,0,0,.72);font-size:clamp(17px,1.5vw,20px);max-width:600px;margin:26px auto 30px}
-.fine{color:rgba(0,0,0,.62)}
-.btn.ghost{background:#fff;box-shadow:none}
-.rot{display:inline-grid;vertical-align:bottom;overflow:hidden;padding:0 .06em .14em;margin-bottom:-.14em;text-align:left}
-.rot>span{grid-area:1/1;justify-self:start;white-space:nowrap}
-.spin{position:absolute;z-index:6;right:8%;top:15%;width:clamp(96px,9vw,132px);aspect-ratio:1;border-radius:50%;background:var(--sun);display:grid;place-items:center;transition:transform .5s var(--spring)}
-.spin:hover{transform:scale(1.08) rotate(-6deg)}
-.spin svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 16s linear infinite}
-.spin text{font:600 8.6px "Geist Mono",monospace;letter-spacing:.06em;fill:#111112}
-.spin b{font-family:Boska,serif;font-style:italic;font-weight:500;font-size:clamp(26px,2.5vw,36px);line-height:1;letter-spacing:-.02em}
-@keyframes spin{to{transform:rotate(360deg)}}
-.f-bub{background:#fff}
-.f-path{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.18);color:#3d4a57}
-.step{border-top-color:rgba(0,0,0,.14)}
-html.motion .step{opacity:.45}.step:last-of-type{border-bottom-color:rgba(0,0,0,.14)}
-.step .n{color:rgba(0,0,0,.55)}.step .bar{background:rgba(0,0,0,.12)}.step p{color:rgba(0,0,0,.7)}
-.step .spec span{background:rgba(255,255,255,.75);color:#111112}
-.try{color:rgba(0,0,0,.6)}
-.band{background:var(--sun);border:0}
-.band .it .c{border-color:rgba(0,0,0,.25);color:rgba(0,0,0,.6)}
-.dark{padding-bottom:300px;overflow:hidden}
-.dark canvas.mdw{position:absolute;left:0;right:0;bottom:0;height:240px}
-/* buy */
-.buy{position:relative;background:var(--sky);padding:140px 0 330px;text-align:center;overflow:hidden}
-.buy canvas.mdw{position:absolute;inset:0}
-.buy .wrap{position:relative}
-.buy .secbar{color:rgba(0,0,0,.6)}.buy .secbar i{background:rgba(0,0,0,.18)}
-.buy h2{font-size:clamp(48px,6.4vw,100px);line-height:.94;letter-spacing:-.05em;font-weight:600}
-.buy h2 em{display:block;letter-spacing:-.02em}
-.ticket{display:grid;grid-template-columns:1.05fr 1fr;max-width:940px;margin:60px auto 0;background:#fff;border-radius:22px;text-align:left;position:relative;
-  -webkit-mask:radial-gradient(circle 16px at 52.5% 0,transparent 15px,#000 16px) top/100% 51% no-repeat,radial-gradient(circle 16px at 52.5% 100%,transparent 15px,#000 16px) bottom/100% 51% no-repeat;
-  mask:radial-gradient(circle 16px at 52.5% 0,transparent 15px,#000 16px) top/100% 51% no-repeat,radial-gradient(circle 16px at 52.5% 100%,transparent 15px,#000 16px) bottom/100% 51% no-repeat}
-.tk-l{padding:38px 40px;border-right:2px dashed #e4e4e7}
-.tk-r{padding:38px 40px}
-.tk-l .who{display:flex;align-items:center;gap:12px}
-.tk-l .who img{width:44px;height:44px}
-.tk-l .who b{display:block;font-family:Boska,serif;font-style:italic;font-weight:500;font-size:26px;line-height:1}
-.tk-l .who small{font:10.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3)}
-.price{display:flex;align-items:flex-start;gap:4px;margin:30px 0 6px;font-weight:600;letter-spacing:-.05em;line-height:.85;font-size:120px}
-.price .cur{font-size:.4em;margin-top:.12em}
-.price small{font-family:Boska,serif;font-style:italic;font-weight:500;font-size:.3em;letter-spacing:-.01em;align-self:flex-end;margin:0 0 .25em 8px;color:var(--ink2)}
-.tk-l p{color:var(--ink2);font-size:15.5px;margin:12px 0 24px;max-width:340px}
-.tk-l .row{display:flex;gap:10px;flex-wrap:wrap}
-.tk-r h5{font:10.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3);font-weight:400;margin-bottom:16px}
-.tk-r ul{list-style:none;display:grid;gap:13px;font-size:15.5px}
-.tk-r li{display:flex;gap:12px;align-items:flex-start}
-.tk-r li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--meadow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
-.tk-r .req{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
-.tk-r .req small{display:block;font:10px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--ink3);margin-bottom:5px}
-.tk-r .req p{font-size:13.5px;font-weight:500}
-.close{padding-top:120px}
-canvas.grass{display:block;width:100%;height:90px;image-rendering:pixelated;position:relative;margin-top:-30px}
-@media (max-width:900px){
-  nav{inset:10px 0 auto;width:calc(100% - 20px);padding:0 8px 0 16px}
-  .hbot{left:auto;right:8%;bottom:6%;width:78px}.hsay{display:none}
-  .spin{right:2%;top:-60px;width:88px}
-  .ticket{grid-template-columns:1fr;-webkit-mask:none;mask:none}.tk-l{border-right:0;border-bottom:2px dashed #e4e4e7;padding:28px 24px}.tk-r{padding:28px 24px}
-  .price{font-size:92px}
-  .buy{padding:100px 0 220px}
-}
-html:not(.motion) .pin{background:var(--sky)}
-html:not(.motion) .spin{top:96px;right:16px}
+/* project */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12.5px}.back:hover{color:var(--ink)}
+.back .ic{transform:rotate(180deg);width:13px;height:13px}
+.phd{display:flex;gap:16px;align-items:center;margin-top:18px}
+.phd img{width:58px;height:58px;border-radius:14px}
+.phd h2{font-size:30px;font-weight:400;line-height:1.1}
+.acts{display:flex;gap:8px;margin-left:auto;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:9px;font-size:12.5px;background:var(--card);transition:transform .35s var(--spring)}
+.btn:hover{background:var(--soft)}.btn:active{transform:scale(.94)}
+.pcols{display:grid;grid-template-columns:1fr 250px;gap:28px;margin-top:24px}
+.side h4{font-size:12.5px;color:var(--ink3);font-weight:400;margin:0 0 8px}
+.side .box{border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:12px;font-size:12.5px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:44px;margin-top:12px}
+.bars i{flex:1;background:var(--ink);border-radius:2px;min-height:3px}.bars i.z{background:var(--line2)}
 
-/* ======== static layout (phones, short screens, reduced motion, no JS) ======== */
-html:not(.motion) .pin{height:auto;overflow:visible;padding:120px 0 40px}
-html:not(.motion) .hA{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
-html:not(.motion) .field,html:not(.motion) .hB,html:not(.motion) .sheet,html:not(.motion) .crop,html:not(.motion) .cursor,html:not(.motion) .view.sess{display:none}
-html:not(.motion) .win{position:relative;left:auto;top:auto;margin:110px auto 0;width:min(1080px,calc(100% - 32px));height:auto}
-html:not(.motion) .view{position:relative}
-html:not(.motion) .steps{position:relative;left:auto;top:auto;transform:none;width:min(1080px,calc(100% - 32px));margin:48px auto 0;opacity:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
-html:not(.motion) .step{opacity:1}
-html:not(.motion) .step:last-of-type{border-bottom:0}
-html:not(.motion) .step .bar i{transform:none}
-html:not(.motion) .try{display:none}
-@media (max-width:900px){
-  nav{padding:0 16px;gap:12px}nav .links,.kbtn{display:none}
-  .win{grid-template-columns:1fr}.side{display:none}
-  .cont,.grid{grid-template-columns:1fr}.cont .tile:nth-child(n+2),.grid .card:nth-child(n+4){display:none}
-  .robot{right:24px}
-  html:not(.motion) .steps{grid-template-columns:1fr}
-  .pv,.faq{grid-template-columns:1fr;gap:48px}
-  .specs,.fcols{grid-template-columns:1fr 1fr}.specs div:nth-child(3){border-left:0}.specs div:nth-child(n+3){border-top:1px solid var(--line)}
-  .ar{grid-template-columns:1fr auto;gap:6px 16px}.ar>:nth-child(2){grid-row:2;color:#8a8a90;font-size:13px}.ar>:nth-child(3){grid-row:span 2}.ar.ah>:nth-child(2){display:none}
-  .secbar{margin-bottom:40px}.access{margin-top:56px}
-  .faq{gap:0}
-  .dark{padding:96px 0}.close{padding:110px 0 60px}
-  .wrap{padding:0 20px}
-  .fl>:last-child{margin-left:0}
-}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* settings */
+.set{max-width:640px}
+.sg{margin-top:26px}.sg h4{font:10.5px "Geist Mono",monospace;color:var(--ink3);margin-bottom:6px;font-weight:400;text-transform:uppercase}
+.sr{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.sr>div{flex:1}.sr p{font-weight:500}.sr small{color:var(--ink3);font-size:12px}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.55}
+
+/* palette */
+.scrim{position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.18);opacity:0;pointer-events:none}
+.pal{position:absolute;left:270px;top:110px;width:640px;background:var(--card);border:1px solid var(--line2);border-radius:14px;display:none;transform-origin:50% 0;color:var(--ink)}
+.win.palon .pal{display:block}.win.palon .scrim{pointer-events:auto}
+.pal .q{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--line)}
+.pal .q input{flex:1;border:0;outline:0;font:15px "Instrument Sans";background:none;color:var(--ink)}
+.pal .q input::placeholder{color:var(--ink3)}
+.pal .hits{padding:6px;max-height:420px;overflow:auto}
+.hit{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:8px;cursor:pointer}
+.hit.on{background:var(--hi)}.hit img{width:22px;height:22px;border-radius:6px}
+.hit .x{flex:1;min-width:0}.hit .m{font:11.5px "Geist Mono",monospace;color:var(--ink3)}.hit .s{font-size:11.5px;color:var(--ink3);max-width:150px}
+.hit .w{width:30px;font-size:11.5px;color:var(--ink3)}
+.pal .ft{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font:11px "Geist Mono",monospace;color:var(--ink3)}
+
+/* the box rides on the palette during the intro */
+.boxhold{position:absolute;left:806px;top:24px;width:84px;height:84px;z-index:8;pointer-events:none}
+.boxw{position:absolute;inset:0;perspective:900px}
+.box3d{position:absolute;inset:0;transform-style:preserve-3d}
+.bf{position:absolute;inset:0;border:2px solid var(--ink);border-radius:12%;background:#d84f3f;backface-visibility:hidden;overflow:hidden}
+.bf.f{transform:translateZ(42px)}.bf.k{transform:rotateY(180deg) translateZ(42px)}
+.bf.r{transform:rotateY(90deg) translateZ(42px);background:#c34232}.bf.l{transform:rotateY(-90deg) translateZ(42px);background:#c34232}
+.bf.d{transform:rotateX(-90deg) translateZ(42px);background:#9e3427}
+.bf.in{background:#5a1e17;border-color:#5a1e17;transform:rotateX(90deg) translateZ(39px);border-radius:10%}
+.bf.lid{background:#ef7867;backface-visibility:visible}
+.bf.f img{width:100%;height:100%;display:block}
+
+/* Terminal.app window opened by Resume */
+.term{position:absolute;right:26px;bottom:26px;width:540px;background:#1d1d1f;color:#e8e8ea;border-radius:11px;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.35);font:12.5px/1.7 "Geist Mono",monospace;display:none;z-index:9;overflow:hidden}
+.term .tb{display:flex;align-items:center;height:30px;padding:0 12px;background:#2a2a2c;font:12px "Instrument Sans";color:#a5a5ab}
+.term .tb .lights{padding:0;gap:7px}.term .tb .lights i{width:11px;height:11px}.term .tb .lights i:first-child{cursor:pointer}
+.term .tb span{flex:1;text-align:center;margin-right:50px}
+.term pre{padding:12px 16px 16px;font:inherit;white-space:pre-wrap;min-height:130px}
+.term .p{color:#8a8a90}.term .g{color:#7fd18f}.term .car{display:inline-block;width:8px;height:15px;background:#e8e8ea;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+.hint{position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;z-index:10}
+.hint::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+
+/* ================= legibility pass ================= */
+@font-face{font-family:Boska;src:url(assets/fonts/boska-500.woff2);font-weight:500}
+@font-face{font-family:Boska;src:url(assets/fonts/boska-500-italic.ttf);font-weight:500;font-style:italic}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans-600-normal.ttf);font-weight:600}
+:root{--ink2:#3d4841}
+body{font-size:17px;text-rendering:optimizeLegibility}
+h1{font-weight:500;line-height:1;letter-spacing:-.025em}
+h1 i,h2 i{font-weight:500}
+h1 i{color:var(--ink)}
+.hero h1::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(1100px,96vw);height:180%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(255,255,255,.86),rgba(255,255,255,.6) 55%,rgba(255,255,255,0));pointer-events:none}
+.under .ags{background:var(--paper);font-weight:500}
+.cta,.nav a.b{font-weight:600}
+h2{font-weight:500;line-height:1.02;letter-spacing:-.02em}
+.txt h3{font-weight:500}
+.txt .n{font-weight:500}
+.txt p,.placard p.l,.faq p{font-size:18px;color:var(--ink2)}
+.kick{font-size:13px;color:var(--ink)}
+.txt .chips span{font-size:13px}
+.faq summary{font-weight:500}
+.ticket ul{font-size:16.5px;color:var(--ink)}
+.ledger{font-size:15px}.ledger td:first-child{font-size:13.5px}.ledger td:last-child{font-size:13px}
+.foot,.endbar{font-size:15px}
+.credit{font:500 12.5px/1.3 "Instrument Sans",sans-serif;text-shadow:none;background:rgba(16,22,18,.62);color:#fff;padding:5px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.endbar .credit{background:none;padding:0;font-size:13.5px}
+.big{font-weight:500}
+
+/* ================= clean white pass ================= */
+:root{--paper:#fff;--paper2:#f2f3f2;--ink:#111413;--ink2:#474b49}
+.credit{background:rgba(255,255,255,.92);color:#111413;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pic::before{filter:saturate(.9) brightness(1.03)}
+.endbar .credit{background:none;box-shadow:none;padding:0;color:var(--ink2)}
+/* ================= hero: natural scroll, the painting drifts slower than the page ================= */
+.hero .bg::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+.hero .haze{display:none}
+.hero .bg canvas{will-change:transform}
+#copy{position:relative;z-index:5;will-change:transform,opacity}
+
+/* ================= simpler copy + agent logos ================= */
+.ag{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;font-weight:500;color:var(--ink)}
+.ag .lg{width:1em;height:1em}
+.lede{max-width:640px;margin:22px auto 0;text-align:center;font-size:20px;line-height:1.55;color:var(--ink);position:relative;z-index:5}
+#copy::before{content:"";position:absolute;z-index:-1;left:50%;top:48%;width:min(1100px,96vw);height:150%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(255,255,255,.88),rgba(255,255,255,.62) 55%,rgba(255,255,255,0));pointer-events:none}
+.hero h1::before{display:none}
+.free{font-size:15px;font-weight:500;color:var(--ink)}
+.ticket li .lg{width:16px;height:16px;margin-right:3px;vertical-align:-2px}
+.fqh{font-size:34px;margin:0 0 8px;text-align:left}
+.ledger .ag{font-weight:400;color:var(--ink2)}
+.agrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:15px;color:var(--ink2)}
+.agrow .ag{background:#fff;border:1px solid #e3e5e3;border-radius:999px;padding:6px 12px;font-size:15px}
+.txt .agrow>span:first-child{display:none}
+.lede2{text-align:center;position:relative;z-index:5}.lede2 .agrow{margin-top:14px}
 </style>
 </head>
 <body>
-
-<nav>
-  <a class="brand" href="#top"><img src="assets/img/repobox-mascot.svg" alt=""><span>repobox</span></a>
-  <div class="links"><a href="#how"><small>01</small>How it works</a><a href="#privacy"><small>02</small>Privacy</a><a href="#film" data-film><small>03</small>Film</a><a href="#buy"><small>04</small>Pricing</a></div>
-  <div class="r">
-    <button class="kbtn" data-pal>Search the demo <kbd>⌘K</kbd></button>
-    <a class="btn sm" href="#buy">Get Repobox</a>
-  </div>
-  <span class="prog"><i></i></span>
-</nav>
-
-<main id="top">
-<section class="stage" id="how" aria-label="How Repobox works">
-<div class="pin">
-  <a class="spin" href="#buy" aria-label="15 days free, then pay once"><svg viewBox="0 0 100 100"><defs><path id="cp" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><text><textPath href="#cp" textLength="242">15 DAYS FREE · PAY ONCE · KEEP IT · </textPath></text></svg><b>free</b></a>
-  <div class="world" aria-hidden="true"><canvas data-meadow="hero"></canvas><div class="hsay">38 chats, <b>all filed.</b></div><img class="hbot" src="assets/img/repobox-mascot.svg" alt=""></div>
-
-  <div class="hA">
-        
-    <h1>Your agents wrote the code. <em>Now where is <span class="rot"><span>it?</span><span>that fix?</span><span>that chat?</span><span>the plan?</span></span></em></h1>
-    <p class="lede">Repobox finds every repo on your Mac, files each Claude Code, Codex and OpenCode chat under the repo it belongs to, and reopens any of them in one click.</p>
-    <div class="ctas">
-      <a class="btn" href="https://github.com/codebyNJ/repobox/releases"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3.1-1.5z"/></svg>Download for macOS</a>
-      <button class="btn ghost" data-pal>Try it right here <kbd style="margin-left:2px">⌘K</kbd></button>
-    </div>
-    <div class="fine"><span><i class="lg claude"></i>Claude Code</span><span><i class="lg codex"></i>Codex</span><span><i class="lg opencode"></i>OpenCode</span><span>macOS 13+ · no account</span></div>
-  </div>
-
-  <div class="hB"><h2>Repobox puts all of it <em>in one box.</em></h2></div>
-
-  <div class="steps">
-    <div class="step"><div class="n mono">01 <span class="bar"><i></i></span></div><h3>It finds every repo.</h3><p>Point it at a folder. It lists each project with its stack, its branch and what's waiting to be committed.</p><div class="spec"><span>.git/HEAD</span><span>package.json</span><span>Cargo.toml</span><span>go.mod</span></div></div>
-    <div class="step"><div class="n mono">02 <span class="bar"><i></i></span></div><h3>It files every chat.</h3><p>Claude Code, Codex and OpenCode history, sorted under the repo it belongs to. A green dot means it's running now.</p><div class="spec"><span>~/.claude/projects</span><span>~/.codex/sessions</span><span>opencode</span></div></div>
-    <div class="step"><div class="n mono">03 <span class="bar"><i></i></span></div><h3>One click back in.</h3><p>Resume opens Terminal in the right folder and runs the agent's own resume command. The whole conversation is back.</p><div class="spec"><span>claude --resume</span><span>codex resume</span><span>opencode --session</span></div></div>
-    <p class="try">Try it here: press <kbd>⌘K</kbd> or <button data-pal>search the demo sessions</button>.</p>
-  </div>
-
-  <div class="win" aria-label="The Repobox app window">
-    <img class="robot" src="assets/img/repobox-mascot.svg" alt="The Repobox robot">
-    <aside class="side">
-      <div class="tl"><i></i><i></i><i></i></div>
-      <div class="brand"><img src="assets/img/repobox-mascot.svg" alt=""><span>repobox</span></div>
-      <div class="search" data-slot="search"><span>Search</span><kbd>⌘K</kbd></div>
-      <div class="nv on" data-nv="home">Home<b data-n="6">6</b></div>
-      <div class="nv" data-nv="sess" data-slot="sessions">Sessions<b data-n="38">38</b></div>
-      <div class="nv" data-slot="running"><i class="dot"></i>Running now<b data-n="1">1</b></div>
-      <div class="nv" data-slot="loose">Loose sessions<b data-n="4">4</b></div>
-      <div class="hd">AGENTS</div>
-      <div class="nv" data-slot="a-claude"><i class="lg claude"></i>Claude Code<b data-n="21">21</b></div>
-      <div class="nv" data-slot="a-codex"><i class="lg codex"></i>Codex<b data-n="9">9</b></div>
-      <div class="nv" data-slot="a-opencode"><i class="lg opencode"></i>OpenCode<b data-n="8">8</b></div>
-      <div class="hd">FOLDERS</div>
-      <div class="nv"><i class="fd"></i>~/codes<b data-n="5">5</b></div>
-      <div class="nv"><i class="fd"></i>~/work<b data-n="1">1</b></div>
-      <div class="sfoot mono"><i class="dot"></i>Watching 2 folders</div>
-    </aside>
-    <div class="main">
-      <div class="view home">
-        <div class="paint"><div class="serif">Good evening.</div><small>One agent is running right now. 7 files are waiting to be committed.</small><cite>Claude Monet, Stacks of Wheat (End of Summer), 1890–91</cite></div>
-        <div class="vh"><h4>Continue</h4></div>
-        <div class="cont">
-          <div class="tile" data-slot="t1"><div class="m" style="background:#fbeee8"><i class="lg claude"></i></div><div><p>Fix login redirect loop</p><small>tidepool · now</small></div></div>
-          <div class="tile" data-slot="t2"><div class="m"><i class="lg codex"></i></div><div><p>Plan the rate limiter</p><small>lumen-api · 1h</small></div></div>
-          <div class="tile" data-slot="t3"><div class="m"><i class="lg opencode"></i></div><div><p>offline-cache-v1</p><small>harbor-sync · 1d</small></div></div>
-        </div>
-        <div class="vh"><h4>Projects</h4><div class="chips"><span class="on">All</span><span>TypeScript</span><span>Rust</span><span>Go</span></div></div>
-        <div class="grid">
-          <div class="card" data-slot="c1"><img src="assets/av/tidepool.svg" alt=""><p>tidepool</p><span class="ago">now</span><span class="path mono">~/codes/tidepool</span><div class="tags"><span class="tag">⎇ main</span><span class="tag warn">4 uncommitted</span></div><div class="cmeta"><span class="spark"></span><span>11 chats</span><span class="lgs"><i class="lg claude"></i><i class="lg codex"></i></span></div></div>
-          <div class="card" data-slot="c2"><img src="assets/av/lumen-api.svg" alt=""><p>lumen-api</p><span class="ago">1h</span><span class="path mono">~/codes/lumen-api</span><div class="tags"><span class="tag">⎇ rate-limit</span><span class="tag warn">3 uncommitted</span></div><div class="cmeta"><span class="spark"></span><span>7 chats</span><span class="lgs"><i class="lg codex"></i><i class="lg claude"></i></span></div></div>
-          <div class="card" data-slot="c3"><img src="assets/av/harbor-sync.svg" alt=""><p>harbor-sync</p><span class="ago">1d</span><span class="path mono">~/codes/harbor-sync</span><div class="tags"><span class="tag">⎇ main</span><span class="tag">Rust</span></div><div class="cmeta"><span class="spark"></span><span>6 chats</span><span class="lgs"><i class="lg opencode"></i><i class="lg claude"></i></span></div></div>
-          <div class="card" data-slot="c4"><img src="assets/av/moss-ui.svg" alt=""><p>moss-ui</p><span class="ago">3d</span><span class="path mono">~/work/moss-ui</span><div class="tags"><span class="tag">⎇ main</span><span class="tag">Vite</span></div><div class="cmeta"><span class="spark"></span><span>4 chats</span><span class="lgs"><i class="lg codex"></i><i class="lg opencode"></i></span></div></div>
-          <div class="card" data-slot="c5"><img src="assets/av/sparrow-mail.svg" alt=""><p>sparrow-mail</p><span class="ago">1d</span><span class="path mono">~/codes/sparrow-mail</span><div class="tags"><span class="tag">⎇ inbox-v2</span></div><div class="cmeta"><span class="spark"></span><span>4 chats</span><span class="lgs"><i class="lg claude"></i></span></div></div>
-          <div class="card" data-slot="c6"><img src="assets/av/quill-cli.svg" alt=""><p>quill-cli</p><span class="ago">5d</span><span class="path mono">~/codes/quill-cli</span><div class="tags"><span class="tag">⎇ main</span><span class="tag">Rust</span></div><div class="cmeta"><span class="spark"></span><span>2 chats</span><span class="lgs"><i class="lg claude"></i></span></div></div>
-        </div>
-      </div>
-      <div class="view sess">
-        <div class="vh" style="margin-top:2px"><h4>Sessions</h4><div class="chips"><span class="on">All</span><span>Claude Code</span><span>Codex</span><span>OpenCode</span></div></div>
-        <div class="slist">
-          <div class="glab">RUNNING NOW</div>
-          <div class="srow"><div class="m" style="background:#fbeee8"><i class="lg claude"></i><i class="dot"></i></div><div><p>Fix login redirect loop</p><small>› the cookie is set but /dashboard still bounces back</small></div><div class="r"><span class="mc">14 msgs</span><span class="pill">tidepool</span><span class="resume" id="resume">Resume</span></div></div>
-          <div class="glab">TODAY</div>
-          <div class="srow"><div class="m"><i class="lg codex"></i></div><div><p>Plan the rate limiter</p><small>› use a token bucket per API key, not per IP</small></div><div class="r"><span class="mc">22 msgs</span><span class="pill">lumen-api</span>1h</div></div>
-          <div class="srow"><div class="m" style="background:#fbeee8"><i class="lg claude"></i></div><div><p>Release notes for 0.4</p><small>› group the changelog by breaking changes vs fixes</small></div><div class="r"><span class="mc">9 msgs</span><span class="pill">quill-cli</span>4h</div></div>
-          <div class="glab">YESTERDAY</div>
-          <div class="srow"><div class="m"><i class="lg opencode"></i></div><div><p>offline-cache-v1</p><small>› write the sync queue to IndexedDB first</small></div><div class="r"><span class="mc">31 msgs</span><span class="pill">harbor-sync</span>1d</div></div>
-          <div class="srow"><div class="m" style="background:#fbeee8"><i class="lg claude"></i></div><div><p>Inbox keyboard shortcuts</p><small>› j and k should move between threads</small></div><div class="r"><span class="mc">12 msgs</span><span class="pill">sparrow-mail</span>1d</div></div>
-          <div class="srow"><div class="m"><i class="lg codex"></i></div><div><p>Redirect old /blog URLs</p><small>› 301 every /blog/:slug to /notes/:slug</small></div><div class="r"><span class="mc">6 msgs</span><span class="pill">moss-ui</span>1d</div></div>
-        </div>
-      </div>
-      <div class="sheet">
-        <div class="tl"><i></i><i></i><i></i></div>
-        <div><span class="p">~/codes/tidepool</span> <span class="g">❯</span> <span id="typed"></span><i class="caret"></i></div>
-        <div class="tline p">Resuming “Fix login redirect loop” · 14 messages</div>
-        <div class="tline you">› the cookie is set but /dashboard still bounces back</div>
-        <div class="tline ai"><b>⏺</b> Found it. The middleware reads the session before the cookie is written, so the first request after login looks logged out. I'll move the check after <span class="c">setSession()</span>.</div>
-        <div class="tline ed"><b>⏺</b> Update(<span class="w">src/middleware.ts</span>)</div>
-        <div class="tline df"><span class="m">- if (!getSession(req)) return redirect("/login")</span><span class="pl">+ await setSession(res); if (!getSession(req)) return redirect("/login")</span></div>
-        <div class="tline cin"><span>›</span><i class="caret"></i><em>? for shortcuts</em></div>
-      </div>
-      <div class="wbar"><span><i class="dot"></i>read-only</span><span>6 repos</span><span>38 chats</span><span class="r">scanned 2s ago</span></div>
-      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.6L10 19z" fill="#111112" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      <div class="crop"><i></i><i></i><i></i><i></i></div>
-    </div>
-  </div>
-
-  <div class="field" aria-hidden="true"></div>
+<header class="hero" id="top">
+ <div class="bg" id="herobg"><canvas class="paint" data-src="assets/img/vg-greenwheat.jpg" data-grass=".44" data-sky=".33"></canvas><div class="haze"></div><span class="credit">Vincent van Gogh, Green Wheat Field with Cypress, 1889</span></div>
+ <nav class="nav"><span class="wm"><img src="assets/img/repobox-mascot.svg" width="26" alt="Repobox">repobox</span><span class="sp"></span><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a class="b" href="https://github.com/codebyNJ/repobox/releases/latest">Download</a></nav>
+ <div id="copy"><h1 id="h1">All your AI coding chats.<br><i>In one box.</i></h1>
+ <p class="lede">A Mac app that sorts your AI coding chats by project and reopens any of them in one keystroke.</p>
+ <p class="lede2"><span class="agrow"><span>Works with</span><b class="ag"><i class="lg claude"></i>Claude Code</b><b class="ag"><i class="lg codex"></i>Codex</b><b class="ag"><i class="lg opencode"></i>OpenCode</b></span></p>
+ <div class="under" id="under"><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a><span class="free">Free for 15 days · macOS</span></div>
 </div>
+ <div class="stage" id="stage"><div class="hint" id="hint">Your turn. Everything in here works.</div>
+ <div class="scaler" id="scaler">
+  <div class="win" id="win">
+   <div class="frame"></div>
+   <div class="body"><aside class="sb" id="sb"></aside><div class="main" id="main"></div></div>
+   <div class="scrim" id="scrim"></div>
+   <div class="pal" id="pal"><div class="q"><i class="ic c3" style="--m:url(assets/app/search.svg)"></i><input id="pq" placeholder="Search projects and sessions" autocomplete="off" spellcheck="false"></div><div class="hits" id="hits"></div><div class="ft"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div></div>
+   <div class="boxhold" id="boxhold"><div class="boxw" id="boxw"></div></div>
+   <div class="term" id="term"><div class="tb"><span class="lights"><i id="tclose"></i><i></i><i></i></span><span id="ttitle">zsh</span></div><pre id="tpre"></pre></div>
+  </div>
+ </div>
+</div>
+ <p class="foot">Go on, click around. This is the real app with made-up projects. <button id="replay">Watch again</button></p>
+</header>
+
+<main>
+<section class="how" id="how"><div class="wrap">
+ <div class="shd"><span class="kick">How it works</span><h2>Three steps.<br><i>No setup.</i></h2></div>
+
+ <article class="row"><div class="txt"><span class="n">i.</span><h3>It finds every project.</h3><p>Choose your code folders once. Repobox shows each repo with its language, branch and uncommitted changes.</p></div>
+  <figure class="pic" style="--img:url(assets/img/monet-pourville.jpg)"><div class="ui"><div class="hd"><i class="ic" style="--m:url(assets/app/folder.svg)"></i>~/codes<span class="c3">6 projects</span></div><div class="bar"><i></i></div><div class="rw" style="--i:0"><img class="av" src="assets/av/tidepool.svg" alt=""><span class="x"><b>tidepool</b><small>~/codes/tidepool</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-typescript.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span><span class="dirty">4 uncommitted</span></div><div class="rw" style="--i:1"><img class="av" src="assets/av/lumen-api.svg" alt=""><span class="x"><b>lumen-api</b><small>~/codes/lumen-api</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-go.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>rate-limit</span><span class="dirty">3 uncommitted</span></div><div class="rw" style="--i:2"><img class="av" src="assets/av/sparrow-mail.svg" alt=""><span class="x"><b>sparrow-mail</b><small>~/codes/sparrow-mail</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-svelte.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>inbox-v2</span><span class="dirty">2 uncommitted</span></div><div class="rw" style="--i:3"><img class="av" src="assets/av/harbor-sync.svg" alt=""><span class="x"><b>harbor-sync</b><small>~/codes/harbor-sync</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-rust.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span></div><div class="rw" style="--i:4"><img class="av" src="assets/av/moss-ui.svg" alt=""><span class="x"><b>moss-ui</b><small>~/codes/moss-ui</small></span><span class="tag"><i class="ic st" style="--m:url(assets/app/st-vite.svg)"></i></span><span class="tag"><i class="ic" style="--m:url(assets/app/git-branch.svg);width:12px;height:12px"></i>main</span></div></div><span class="credit">Claude Monet, Path in the Wheat Fields at Pourville, 1882</span></figure></article>
+
+ <article class="row rev"><div class="txt"><span class="n">ii.</span><h3>It sorts every chat.</h3><p>Repobox reads the history each agent saves on your Mac and files every chat under the project it belongs to.</p><span class="agrow"><span>Works with</span><b class="ag"><i class="lg claude"></i>Claude Code</b><b class="ag"><i class="lg codex"></i>Codex</b><b class="ag"><i class="lg opencode"></i>OpenCode</b></span></div>
+  <figure class="pic" style="--img:url(assets/img/monet-poppy.jpg)"><div class="ui"><div class="hd"><i class="ic" style="--m:url(assets/app/layers.svg)"></i>Sessions<span class="c3">newest first</span></div><div class="rw" style="--i:0"><i class="lg claude" style="width:20px;height:20px"></i><span class="x"><b>Fix login redirect loop</b><small>› the cookie is set but /dashboard still bounces back</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/tidepool.svg" alt="">tidepool</span></span></div><div class="rw" style="--i:1"><i class="lg codex" style="width:20px;height:20px"></i><span class="x"><b>Plan the rate limiter</b><small>› use a token bucket per API key, not per IP</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/lumen-api.svg" alt="">lumen-api</span></span></div><div class="rw" style="--i:2"><i class="lg opencode" style="width:20px;height:20px"></i><span class="x"><b>offline-cache-v1</b><small>› write the sync queue to IndexedDB first</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/harbor-sync.svg" alt="">harbor-sync</span></span></div><div class="rw" style="--i:3"><i class="lg claude" style="width:20px;height:20px"></i><span class="x"><b>Inbox keyboard shortcuts</b><small>› j and k should move between threads</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/sparrow-mail.svg" alt="">sparrow-mail</span></span></div><div class="rw" style="--i:4"><i class="lg codex" style="width:20px;height:20px"></i><span class="x"><b>Redirect old /blog URLs</b><small>› 301 every /blog/:slug to /notes/:slug</small></span><span class="pill"><span class="q">loose</span><span class="p"><img src="assets/av/moss-ui.svg" alt="">moss-ui</span></span></div></div><span class="credit">Claude Monet, Poppy Field, 1873</span></figure></article>
+
+ <article class="row"><div class="txt"><span class="n">iii.</span><h3>Resume in one keystroke.</h3><p>Press <span class="k">⌘K</span>, type a few words, hit return. Your terminal opens in the right folder and the agent picks up where you stopped.</p></div>
+  <figure class="pic" style="--img:url(assets/img/vg-cypress.jpg)"><div class="stack"><div class="ui palx"><div class="qx"><i class="ic c3" style="--m:url(assets/app/search.svg)"></i>rate lim<i class="car"></i></div><div class="hx">
+   <div class="rw on" style="--i:0"><i class="lg codex"></i><span class="x"><b>Plan the rate limiter</b></span><span class="m">lumen-api · 1h</span></div>
+   <div class="rw" style="--i:1"><img class="av" style="width:22px;height:22px;border-radius:6px" src="assets/av/lumen-api.svg" alt=""><span class="x"><b>lumen-api</b></span><span class="m">rate-limit</span></div></div></div>
+   <div class="termx"><span class="p">~/codes/lumen-api</span> <span class="g">❯</span> codex resume 019a6c4e-7b21-4f0a-a3d9-2e8c41b07f55<br><span class="p">Resuming “Plan the rate limiter” in Codex · 2 prompts so far</span></div></div><span class="credit">Vincent van Gogh, Wheat Field with Cypresses, 1889</span></figure></article>
+</div></section>
+
+<section class="priv" id="privacy"><div class="bg"><canvas class="paint" data-src="assets/img/monet-poppy.jpg" data-grass=".5" data-sky=".3"></canvas><span class="credit">Claude Monet, Poppy Field, 1873</span></div>
+ <div class="placard"><span class="kick">Privacy</span><h2>Your code stays<br><i>on your Mac.</i></h2>
+  <p class="l">No account. No analytics. No uploads. Here is everything Repobox touches:</p>
+  <table class="ledger">
+   <tr><td>~/.claude/projects</td><td><span class="ag"><i class="lg claude"></i>Claude Code chats</span></td><td class="r">reads</td></tr>
+   <tr><td>~/.codex/sessions</td><td><span class="ag"><i class="lg codex"></i>Codex chats</span></td><td class="r">reads</td></tr>
+   <tr><td>opencode.db</td><td><span class="ag"><i class="lg opencode"></i>OpenCode chats</span></td><td class="r">reads</td></tr>
+   <tr><td>your code folders</td><td>git status and stack files</td><td class="r">reads</td></tr>
+   <tr><td>Repobox/settings.json</td><td>your own preferences</td><td class="w">writes</td></tr>
+   <tr><td>api.dicebear.com</td><td>project names only, to draw avatars</td><td class="o">sends</td></tr>
+  </table></div>
 </section>
 
-<div class="band" aria-hidden="true"><div class="tr"><span class="it">every repo <img src="assets/img/repobox-mascot.svg" alt=""> every chat <span class="c">claude --resume 8f3c2e1a</span> one click back in <img src="assets/img/repobox-mascot.svg" alt=""></span><span class="it">every repo <img src="assets/img/repobox-mascot.svg" alt=""> every chat <span class="c">claude --resume 8f3c2e1a</span> one click back in <img src="assets/img/repobox-mascot.svg" alt=""></span><span class="it">every repo <img src="assets/img/repobox-mascot.svg" alt=""> every chat <span class="c">claude --resume 8f3c2e1a</span> one click back in <img src="assets/img/repobox-mascot.svg" alt=""></span><span class="it">every repo <img src="assets/img/repobox-mascot.svg" alt=""> every chat <span class="c">claude --resume 8f3c2e1a</span> one click back in <img src="assets/img/repobox-mascot.svg" alt=""></span></div></div>
+<section class="price" id="pricing"><div class="wrap">
+ <span class="kick">Pricing</span><h2>Pay once.<br><i>Keep it.</i></h2>
+ <div class="ticket"><div class="main-t"><span class="kick">Repobox for Mac</span><div class="amt" data-price>$15<small>once</small></div>
+  <ul><li>15 days free, no card</li><li>Every update to version 1</li><li>Works with <i class="lg claude"></i><i class="lg codex"></i><i class="lg opencode"></i> all three agents</li></ul>
+  <a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a></div>
+  <div class="stub"><img src="assets/img/repobox-mascot.svg" alt=""><small>Admit one Mac</small></div></div>
+ <div class="faq"><h2 class="fqh">Questions</h2>
+  <details open><summary>What is Repobox?</summary><p>Repobox is a Mac app that collects your Claude Code, Codex and OpenCode chats in one place, sorted by project, so you can find and resume any of them.</p></details>
+  <details><summary>How do I find an old Claude Code chat?</summary><p>Open Repobox and press Command-K. Type a few words you remember from the chat and press Return. It reopens in your terminal, in the right folder.</p></details>
+  <details><summary>Does it work with Codex and OpenCode?</summary><p>Yes. Repobox reads the history that <b class="ag"><i class="lg claude"></i>Claude Code</b>, <b class="ag"><i class="lg codex"></i>Codex</b> and <b class="ag"><i class="lg opencode"></i>OpenCode</b> save on your Mac. Chats that started outside a project appear under Loose sessions.</p></details>
+  <details><summary>Does Repobox upload my code or chats?</summary><p>No. Repobox only reads files on your Mac. The one thing it sends is project names, to api.dicebear.com, to draw the project avatars.</p></details>
+  <details><summary>Do I need an account?</summary><p>No. Download it, choose your code folders, and it works. There is nothing to sign in to.</p></details>
+  <details><summary>How much does Repobox cost?</summary><p>Repobox is free for 15 days, with no card needed. After that it is a one-time payment of $15, with no subscription.</p></details>
+ </div>
+</div></section>
 
-<section class="dark" id="privacy">
-  <canvas class="mdw" data-meadow="night" aria-hidden="true"></canvas>
-  <div class="wrap"><div class="secbar"><b>02</b><span>PRIVACY</span><i></i><span>READ-ONLY BY DESIGN</span></div></div>
-  <div class="wrap pv">
-    <div>
-            <h2 class="big">Repobox <em>only reads.</em></h2>
-      <p class="sub">It's a window onto files already on your Mac. It doesn't run your agents, doesn't call an AI, and never edits your history. Your code and your conversations stay where they are.</p>
-      <div class="facts"><span>No account</span><span>No AI inside</span><span>Never edits history</span><span>Works offline</span></div>
-    </div>
-    <div class="ledger" aria-label="What Repobox reads and sends">
-      <div class="lrow">
-        <div class="lhead"><span>READ FROM YOUR MAC</span><span>while you've been here</span></div>
-        <div class="lnum" id="readn">0 files</div>
-        <div class="feed"><ul id="feed"></ul></div>
-      </div>
-      <div class="lrow">
-        <div class="lhead"><span>SENT TO THE INTERNET</span><span id="since">0s</span></div>
-        <div class="lnum zero">0 bytes</div>
-        <div class="flat"></div>
-        <div class="lnote">Repobox has no servers to send anything to.</div>
-      </div>
-    </div>
-  </div>
-  <div class="wrap">
-    <div class="access" aria-label="Everything Repobox reads">
-      <div class="ar ah"><span>WHERE IT LOOKS</span><span>WHAT'S THERE</span><span>ACCESS</span></div>
-      <div class="ar"><span>~/.claude/projects/</span><span>Claude Code chats</span><span class="rd">READ</span></div>
-      <div class="ar"><span>~/.codex/sessions/</span><span>Codex chats</span><span class="rd">READ</span></div>
-      <div class="ar"><span>~/.local/share/opencode/</span><span>OpenCode sessions</span><span class="rd">READ</span></div>
-      <div class="ar"><span>your folders / **/.git</span><span>Branch and uncommitted changes</span><span class="rd">READ</span></div>
-      <div class="ar"><span>the internet</span><span>Nothing, ever</span><span class="no">NONE</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="buy" id="buy">
-  <canvas class="mdw" data-meadow="buy" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="secbar"><b>03</b><span>GET IT</span><i></i><span>FOR EVERYONE WHO CODES WITH AGENTS</span></div>
-    <h2>Stop hunting for <em>that one chat.</em></h2>
-    <div class="ticket">
-      <div class="tk-l">
-        <div class="who"><img src="assets/img/repobox-mascot.svg" alt=""><div><b>repobox</b><small>FOR MAC · ONE LICENSE</small></div></div>
-        <div class="price"><span class="cur">$</span><span data-price>15</span><small>once</small></div>
-        <p>Try everything free for 15 days. Then pay once and it's yours. No subscription, no account.</p>
-        <div class="row"><a class="btn" href="https://github.com/codebyNJ/repobox/releases">Start free trial</a><button class="btn ghost" style="box-shadow:inset 0 0 0 1px #dcdcdf" data-pal>Try the demo <kbd>⌘K</kbd></button></div>
-      </div>
-      <div class="tk-r">
-        <h5>WHAT YOU GET</h5>
-        <ul>
-          <li>Every repo on your Mac, found and kept up to date</li>
-          <li>Claude Code, Codex and OpenCode chats, filed by repo</li>
-          <li>Resume any session in one click, or ⌘K to find it</li>
-          <li>Read-only and offline. Nothing leaves your Mac</li>
-        </ul>
-        <div class="req"><div><small>SYSTEM</small><p>macOS 13 or later</p></div><div><small>TERMINALS</small><p>Terminal · iTerm</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="close" id="film">
-  <div class="wrap">
-    <div class="secbar"><b>04</b><span>WATCH</span><i></i><span>42 SECONDS · SOUND ON</span></div>
-    <a class="filmcard" href="#film" data-film aria-label="Play the 42-second Repobox film"><span class="fc"><i></i><i></i><i></i><i></i></span><span class="tc"><b>●</b> FILM · 00:42</span><span class="tr">SOUND ON</span><span class="play"></span><span class="lab">Repobox in 42 seconds</span></a>
-
-    <div class="faq">
-      <div>
-        <details open><summary>What is Repobox?</summary><p>A Mac app that finds every code repo on your computer and lists the Claude Code, Codex and OpenCode conversations that belong to each one. Open the project in your editor, or resume any session in one click.</p></details>
-        <details><summary>How do I resume an old Claude Code session?</summary><p>Find it in Repobox, or press <kbd>⌘K</kbd> and type part of its name, then press Resume. Repobox opens Terminal in that project's folder and runs <code>claude --resume</code> with the session's ID.</p></details>
-      </div>
-      <div>
-        <details><summary>Does it upload my code or chats?</summary><p>No. It only reads files that are already on your Mac. There's no account, no AI inside, and nothing is sent anywhere.</p></details>
-        <details><summary>What do I need?</summary><p>macOS 13 or later and at least one of Claude Code, OpenAI Codex CLI or OpenCode. Works with Terminal and iTerm.</p></details>
-      </div>
-    </div>
-  </div>
-</section>
 </main>
-
-<footer>
-  <div class="fcols">
-    <div><p class="lead">Every repo and every agent chat on your Mac, <em>in one box.</em></p></div>
-    <div><h5>PRODUCT</h5><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#film" data-film>Film</a><a href="#buy">Pricing</a><button data-pal>Search the demo</button></div>
-    <div><h5>GET IT</h5><a href="https://github.com/codebyNJ/repobox/releases">Download</a><a href="https://github.com/codebyNJ/repobox">GitHub</a><a href="https://github.com/codebyNJ/repobox/releases">Releases</a></div>
-    <div><h5>FACTS</h5><span>macOS 13+</span><span>Read-only</span><span>No account</span></div>
-  </div>
-  <div class="mw"><img class="footbot" src="assets/img/repobox-mascot.svg" alt="">
-  <div class="mark" aria-hidden="true">repobox</div></div>
-  <canvas class="grass" data-meadow="grass" aria-hidden="true"></canvas>
-  <div class="fl">
-    <span>© 2026 Repobox</span>
-    <a href="https://github.com/codebyNJ/repobox">GitHub</a>
-    <a href="https://github.com/codebyNJ/repobox/releases">Releases</a>
-    <span>Painting: Claude Monet, Stacks of Wheat (End of Summer), Art Institute of Chicago, public domain.</span>
-    <span>Say it “repo box”.</span>
-  </div>
+<footer class="end"><div class="bg"><canvas class="paint" data-src="assets/img/vg-cypress.jpg" data-grass=".55" data-sky=".38" data-anchor=".8"></canvas></div>
+ <div class="top"><h2>Find the chat.<br><i>Pick up the thread.</i></h2><a class="cta" href="https://github.com/codebyNJ/repobox/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a></div>
+ <div class="big">repobox</div>
 </footer>
+<div class="endbar"><span>© 2026 Repobox</span><a href="#privacy">Privacy</a><a href="https://github.com/codebyNJ/repobox">GitHub</a><span class="sp"></span><span class="credit">Vincent van Gogh, Wheat Field with Cypresses, 1889</span></div>
 
-<dialog id="pal" aria-label="Search the demo sessions">
-  <div class="pal">
-    <div class="pin-in"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8a8a90" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pq" placeholder="Search projects and chats… try “redirect”" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
-    <div class="plist" id="plist"></div>
-    <div class="pres" id="pres" hidden></div>
-    <div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> resume</span><span style="margin-left:auto">Demo data · the app searches your real sessions</span></div>
-  </div>
-</dialog>
-
-<dialog id="filmd" aria-label="The Repobox film">
-  <button class="fx" aria-label="Close">×</button>
-  <div class="fbox"><video src="assets/repobox-film.mp4" poster="assets/img/film-poster.jpg" controls playsinline preload="none"></video></div>
-</dialog>
-
-<script src="assets/js/gsap.min.js"></script>
-<script src="assets/js/ScrollTrigger.min.js"></script>
-<script src="assets/js/lenis.min.js"></script>
+<script src="assets/js/gsap.min.js"></script><script src="assets/js/ScrollTrigger.min.js"></script>
 <script>
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-
-/* ---------- demo sessions (fictional, shared by the palette) ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const H=60,D=1440,NOW=Date.now(),A=m=>NOW-m*60000;
+/* ---------- the demo Mac (same data as packaging/demo-home.py) ---------- */
+const P=[
+ {n:"tidepool",st:["typescript"],br:"main",dirty:4,last:12,msg:"Move session check after setSession()"},
+ {n:"lumen-api",st:["go"],br:"rate-limit",dirty:3,last:H,msg:"Token bucket per API key"},
+ {n:"harbor-sync",st:["rust"],br:"main",dirty:0,last:D,msg:"Write sync queue to IndexedDB first"},
+ {n:"moss-ui",st:["javascript","vite"],br:"main",dirty:0,last:3*D,msg:"301 old /blog URLs to /notes"},
+ {n:"sparrow-mail",st:["javascript"],br:"inbox-v2",dirty:2,last:D,msg:"j and k move between threads"},
+ {n:"quill-cli",st:["rust"],br:"main",dirty:0,last:5*D,msg:"Release notes for 0.4"}];
 const S=[
- {t:"Fix login redirect loop",r:"tidepool",a:"claude",ago:"now",id:"8f3c2e1a",p:"the cookie is set but /dashboard still bounces back",run:1},
- {t:"Plan the rate limiter",r:"lumen-api",a:"codex",ago:"1h",id:"019a6c4e",p:"use a token bucket per API key, not per IP"},
- {t:"Release notes for 0.4",r:"quill-cli",a:"claude",ago:"4h",id:"c2e4a771",p:"group the changelog by breaking changes vs fixes"},
- {t:"offline-cache-v1",r:"harbor-sync",a:"opencode",ago:"1d",id:"ses_9k2xq",p:"write the sync queue to IndexedDB first"},
- {t:"Inbox keyboard shortcuts",r:"sparrow-mail",a:"claude",ago:"1d",id:"b71d09fe",p:"j and k should move between threads"},
- {t:"Redirect old /blog URLs",r:"moss-ui",a:"codex",ago:"1d",id:"019a41b2",p:"301 every /blog/:slug to /notes/:slug"},
- {t:"Dark mode tokens",r:"moss-ui",a:"opencode",ago:"1w",id:"ses_3mf8p",p:"map every gray to a semantic token"},
- {t:"Flaky upload test",r:"harbor-sync",a:"claude",ago:"2w",id:"5a90de13",p:"it only fails when two chunks finish together"},
- {t:"Retry webhooks with backoff",r:"lumen-api",a:"claude",ago:"3w",id:"e6b1f204",p:"cap it at five tries, then park it in a dead-letter table"}];
-const NAME={claude:"Claude Code",codex:"Codex",opencode:"OpenCode"};
-const cmd=s=>s.a=="claude"?`claude --resume ${s.id}`:s.a=="codex"?`codex resume ${s.id}`:`opencode --session ${s.id}`;
+ {t:"Fix login redirect loop",a:"claude",r:"tidepool",m:3,n:2,lp:"the cookie is set but /dashboard still bounces back",id:"8f3c2e1a-62b4-5d0e-9a71-3c5e1f0b9d24"},
+ {t:"Plan the rate limiter",a:"codex",r:"lumen-api",m:H,n:2,lp:"use a token bucket per API key, not per IP",id:"019a6c4e-7b21-4f0a-a3d9-2e8c41b07f55"},
+ {t:"Release notes for 0.4",a:"claude",r:"quill-cli",m:4*H,n:2,lp:"group the changelog by breaking changes vs fixes",id:"c2e4a771-0d3f-5b8e-8c12-94f6a2d1e037"},
+ {t:"offline-cache-v1",a:"opencode",r:"harbor-sync",m:D,n:2,lp:"write the sync queue to IndexedDB first",id:"ses_9k2xq4b7m1aw"},
+ {t:"Inbox keyboard shortcuts",a:"claude",r:"sparrow-mail",m:D+2*H,n:2,lp:"j and k should move between threads",id:"b71d09fe-3a5c-5e6b-b04d-7f1e28c9a613"},
+ {t:"Redirect old /blog URLs",a:"codex",r:"moss-ui",m:D+5*H,n:2,lp:"301 every /blog/:slug to /notes/:slug",id:"019a41b2-c8e7-4d63-91f0-5ab3e7d2c108"},
+ {t:"Onboarding checklist",a:"claude",r:"tidepool",m:2*D,n:2,lp:"persist progress per workspace",id:"4d8e1f20-9b6a-5c37-a2e5-81f0c3d7b946"},
+ {t:"Scratch: regex for semver",a:"claude",r:null,m:3*D,n:1,lp:"",id:"e91c3b5d-27f8-5a04-bd63-0c9e4a1f8257"},
+ {t:"Audit the auth middleware",a:"codex",r:"tidepool",m:4*D,n:1,lp:"",id:"019a2f7d-1e5b-4c98-8a06-d3b7f4e2a691"},
+ {t:"Dark mode tokens",a:"opencode",r:"moss-ui",m:6*D,n:2,lp:"map every gray to a semantic token",id:"ses_3mf8pq0zt6ec"},
+ {t:"Flaky upload test",a:"claude",r:"harbor-sync",m:12*D,n:2,lp:"it only fails when two chunks finish together",id:"5a90de13-b4c2-5f71-9e8d-26a0f3c7b415"},
+ {t:"Retry webhooks with backoff",a:"claude",r:"lumen-api",m:20*D,n:2,lp:"cap it at five tries, then park it in a dead-letter table",id:"e6b1f204-5d9a-5b3c-8f47-1a2e6c0d9b38"}];
+S.forEach(s=>s.u=A(s.m));
+P.forEach(p=>{p.ss=S.filter(s=>s.r==p.n);p.u=Math.max(A(p.last),...p.ss.map(s=>s.u))});
+const AG={claude:"Claude Code",opencode:"OpenCode",codex:"Codex"},AGS=["claude","opencode","codex"];
+const STK={rust:["Rust","#ce422b"],go:["Go","#00add8"],javascript:["JavaScript","#d9b400"],typescript:["TypeScript","#3178c6"],vite:["Vite","#646cff"]};
+const ED={"VS Code":"vscode",Cursor:"cursor",Zed:"zed"};
+const ART={Monet:["wheat-summer","Claude Monet, Stacks of Wheat (End of Summer), 1890–91"],Seurat:["jatte","Georges Seurat, A Sunday on La Grande Jatte, 1884–86"],Inness:["farm","George Inness, The Lonely Farm, Nantucket, 1892"],Day:["wheat-day","Claude Monet, Stacks of Wheat (End of Day, Autumn), 1890–91"]};
+const ago=u=>{const m=Math.max(0,(Date.now()-u)/60000|0);return m<1?"now":m<60?m+"m":m<D?(m/60|0)+"h":m<7*D?(m/D|0)+"d":(m/(7*D)|0)+"w"};
+const dayGroup=u=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(u);b.setHours(0,0,0,0);const d=Math.round((a-b)/864e5);return d<=0?"Today":d==1?"Yesterday":d<=6?"This week":"Earlier"};
+const ic=n=>`<i class="ic" style="--m:url(assets/app/${n}.svg)"></i>`;
+const lg=a=>`<i class="lg ${a}"></i>`;
+const av=n=>`assets/av/${n}.svg`;
+const cwd=s=>s.r?`~/codes/${s.r}`:"~/Desktop";
+const sub=s=>s.lp&&s.lp!=s.t?`› ${s.lp}`:`${AG[s.a]} · ${cwd(s)}`;
+const resumeCmd=s=>s.a=="claude"?`claude --resume ${s.id}`:s.a=="codex"?`codex resume ${s.id}`:`opencode --session ${s.id}`;
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const st={screen:"home",scope:"all",af:0,proj:null,filter:"All",sort:"Recent",layout:"cards",q:"",theme:"Light",painting:"Auto",editor:"VS Code",terminal:"Terminal",pal:false,pi:0};
 
-/* ---------- ⌘K palette ---------- */
-const pal=$("#pal"),pq=$("#pq"),plist=$("#plist"),pres=$("#pres");let hits=[],sel=0;
-function render(){
-  const q=pq.value.trim().toLowerCase();
-  hits=S.filter(s=>!q||(s.t+" "+s.r+" "+s.p+" "+NAME[s.a]).toLowerCase().includes(q));
-  sel=Math.min(sel,Math.max(0,hits.length-1));
-  plist.innerHTML=hits.length?hits.map((s,i)=>`<div class="pi${i==sel?" on":""}" data-i="${i}"><div class="m"><i class="lg ${s.a}"></i></div><div><p>${esc(s.t)}</p><small>${s.r} · › ${esc(s.p)}</small></div><span class="ago">${s.run?'<i class="dot"></i>':''}${s.ago}</span></div>`).join(""):`<div class="pempty">Nothing matches “${esc(pq.value)}”. In the app, this searches every chat on your Mac.</div>`;
+/* ---------- sidebar ---------- */
+function sidebar(){
+  const on=(s,sc)=>st.screen==s&&(!sc||st.scope==sc)?" on":"";
+  const cnt=a=>S.filter(s=>s.a==a).length;
+  $("#sb").innerHTML=`<div class="lights"><i></i><i></i><i></i></div>
+  <div class="logo"><img src="assets/img/repobox-mascot.svg" alt="">repobox</div>
+  <button class="sfield" data-go="palette">${ic("search")}<span>Search</span><kbd>⌘K</kbd></button>
+  <button class="ni${on("home")}" data-go="home">${ic("house")}<span>Home</span><em>${P.length}</em></button>
+  <button class="ni${on("sessions","all")}" data-go="sessions:all">${ic("layers")}<span>Sessions</span><em>${S.length}</em></button>
+  <button class="ni${on("sessions","loose")}" data-go="sessions:loose">${ic("circle-dot")}<span>Loose sessions</span><em>${S.filter(s=>!s.r).length}</em></button>
+  <div class="sbh">AGENTS</div>
+  ${AGS.map(a=>`<button class="ni${on("sessions",a)}" data-go="sessions:${a}">${lg(a)}<span>${AG[a]}</span><em>${cnt(a)}</em></button>`).join("")}
+  <div style="flex:1"></div>
+  <button class="ni${on("settings")}" data-go="settings">${ic("settings")}<span>Settings</span></button>
+  <div class="sbstat"><i></i>${P.length} projects · ${S.length} sessions</div>`;
 }
-function resume(s){
-  plist.hidden=true;pres.hidden=false;
-  pres.innerHTML=`<div class="term"><div><span class="p">~/codes/${s.r}</span> <span class="g">❯</span> ${cmd(s)}</div><div class="p">Resuming “${esc(s.t)}”…</div><div style="color:#fff">› ${esc(s.p)}</div></div><p>On your Mac, Repobox opens Terminal in <b>${s.r}</b> and runs this for you. ${NAME[s.a]} picks up the whole conversation.</p><div class="row"><a class="btn sm" href="https://github.com/codebyNJ/repobox/releases">Download for macOS</a><button class="btn sm ghost" id="pback">Back to search</button></div>`;
-  $("#pback").onclick=()=>{pres.hidden=true;plist.hidden=false;pq.focus()};
+
+/* ---------- home ---------- */
+function home(){
+  const h=new Date().getHours();
+  const greet=h>=5&&h<=11?"Good morning":h>=12&&h<=16?"Good afternoon":"Good evening";
+  const [art,credit]=st.painting!="Auto"?ART[st.painting]:h>=5&&h<=11?ART.Day:h>=12&&h<=16?ART.Seurat:h>=17&&h<=20?ART.Monet:ART.Inness;
+  const dirty=P.reduce((a,p)=>a+p.dirty,0);
+  const recent=[...S].sort((a,b)=>b.u-a.u).slice(0,3);
+  const stacks=["All",...new Set(P.flatMap(p=>p.st))];
+  let list=P.filter(p=>(st.filter=="All"||p.st.some(x=>STK[x][0]==st.filter))&&(!st.q||(p.n+" ~/codes/"+p.n+" "+p.br).toLowerCase().includes(st.q.toLowerCase())));
+  list.sort(st.sort=="Recent"?(a,b)=>b.u-a.u:st.sort=="A–Z"?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.ss.length-a.ss.length||b.u-a.u);
+  const pills=p=>`<span class="pill">${ic("git-branch")}${p.br}</span>${p.dirty?`<span class="pill warn">${p.dirty} uncommitted</span>`:`<span class="pill">clean</span>`}`;
+  const stk=p=>`<span class="stk">${p.st.map(x=>`<i class="ic" title="${STK[x][0]}" style="--m:url(assets/app/st-${x}.svg);color:${STK[x][1]}"></i>`).join("")}</span>`;
+  const nses=p=>p.ss.length==0?"No sessions yet":p.ss.length==1?"1 session · open to continue":`${p.ss.length} sessions · open to continue`;
+  const cards=st.layout=="list"
+    ? list.map(p=>`<div class="lrow" data-proj="${p.n}"><img src="${av(p.n)}" alt=""><b style="font-weight:500">${p.n}</b><span class="mono c3 trunc" style="font-size:11.5px">~/codes/${p.n}</span><span style="display:flex;gap:6px">${pills(p)}</span><span class="c3" style="font-size:12px">${p.ss.length==1?"1 session":p.ss.length+" sessions"}</span><span class="c3" style="font-size:12px;text-align:right">${ago(p.u)}</span></div>`).join("")
+    : `<div class="grid${st.layout=="compact"?" compact":""}">${list.map(p=>`<div class="card" data-proj="${p.n}"><div class="top"><img class="av" src="${av(p.n)}" alt=""><span class="nm">${p.n}</span><span class="when">${ago(p.u)}</span><span class="path">~/codes/${p.n}</span><span class="pills">${pills(p)}${stk(p)}</span></div><div class="bot">Open with <button class="ed" data-ed="${p.n}" title="Open in ${st.editor}"><i class="ic" style="--m:url(assets/app/${ED[st.editor]}.svg);color:var(--ink)"></i></button><em>${nses(p)}</em></div></div>`).join("")}</div>`;
+  return `<div class="banner" style="background-image:url(assets/img/${art}.jpg)"><h2>${greet}.</h2><p>${dirty?`${dirty} files are waiting to be committed across your projects.`:"Everything is committed and quiet."}</p><div class="stat">${P.length} projects<b></b>${S.length} conversations</div><small>${credit}</small></div>
+  <div class="tiles">${recent.map(s=>`<div class="tile" data-resume="${s.id}"><span class="mark">${lg(s.a)}</span><span class="t"><p class="trunc">${s.t}</p><small>${s.r||"~/Desktop"} · ${ago(s.u)}</small></span><button class="tbtn" data-resume="${s.id}" title="Resume in ${st.terminal}">${ic("terminal")}</button></div>`).join("")}</div>
+  <div class="ph"><h3>Projects</h3><label class="pinput">${ic("search")}<input id="pin" placeholder="Search projects" value="${esc(st.q)}"><kbd>⌘F</kbd></label><div class="seg ic3">${[["cards","columns-2"],["compact","layout-grid"],["list","list"]].map(([k,i])=>`<button class="${st.layout==k?"on":""}" data-layout="${k}" title="${k}">${ic(i)}</button>`).join("")}</div></div>
+  <div class="frow"><div class="seg">${stacks.map(x=>{const l=x=="All"?x:STK[x][0];return`<button class="${st.filter==l?"on":""}" data-filter="${l}">${l}</button>`}).join("")}</div><div class="seg">${["Recent","A–Z","Most chats"].map(x=>`<button class="${st.sort==x?"on":""}" data-sort="${x}">${x}</button>`).join("")}</div></div>
+  ${list.length?cards:`<div class="empty">Nothing matches “${esc(st.q)}”.<br><small>Search looks at project names, paths and branches. Esc clears it.</small></div>`}`;
 }
-function openPal(){pres.hidden=true;plist.hidden=false;pq.value="";sel=0;render();pal.showModal();setTimeout(()=>pq.focus(),30)}
-pq.addEventListener("input",()=>{sel=0;render()});
-pq.addEventListener("keydown",e=>{
-  if((e.key=="ArrowDown"||e.key=="ArrowUp")&&hits.length){e.preventDefault();sel=(sel+(e.key=="ArrowDown"?1:-1)+hits.length)%hits.length;render();$(".pi.on")?.scrollIntoView({block:"nearest"})}
-  else if(e.key=="Enter"&&hits[sel]){e.preventDefault();resume(hits[sel])}
+
+/* ---------- sessions ---------- */
+function srow(s,pill=true){
+  return `<div class="srow" data-sid="${s.id}"><span class="mark">${lg(s.a)}</span><span class="t"><p class="trunc">${s.t}</p><small class="trunc">${esc(sub(s))}</small></span>
+  ${pill?`<span class="pill sp trunc" ${s.r?`data-proj="${s.r}"`:""}>${s.r?`<img src="${av(s.r)}" alt="">${s.r}`:"~/Desktop"}</span>`:""}
+  <span class="n">${s.n==1?"1 prompt":s.n+" prompts"}</span><span class="a">${ago(s.u)}</span><button class="gel" data-resume="${s.id}">Resume</button></div>`;
+}
+function groups(list,pill){let out="",g="";[...list].sort((a,b)=>b.u-a.u).forEach(s=>{const d=dayGroup(s.u);if(d!=g){g=d;out+=`<div class="glabel">${d.toUpperCase()}</div>`}out+=srow(s,pill)});return out}
+function sessions(){
+  const sc=st.scope,inScope=S.filter(s=>sc=="all"||(sc=="loose"?!s.r:s.a==sc));
+  const ags=AGS.filter(a=>inScope.some(s=>s.a==a)),pick=Math.min(st.af,ags.length);
+  const shown=inScope.filter(s=>!pick||s.a==ags[pick-1]);
+  const projs=new Set(inScope.filter(s=>s.r).map(s=>s.r)).size;
+  const title=sc=="all"?"Sessions":sc=="loose"?"Loose sessions":AG[sc];
+  const meta=sc=="loose"?`${inScope.length} outside any project`:`${inScope.length} across ${projs} ${projs==1?"project":"projects"}`;
+  return `<div class="shd"><h2>${title}</h2><span class="meta">${meta}</span>${ags.length>1?`<div class="seg sm">${["All",...ags.map(a=>AG[a])].map((l,i)=>`<button class="${i==pick?"on":""}" data-af="${i}">${l}</button>`).join("")}</div>`:""}</div>${groups(shown,true)}`;
+}
+
+/* ---------- project ---------- */
+function project(){
+  const p=P.find(x=>x.n==st.proj),ags=AGS.filter(a=>p.ss.some(s=>s.a==a));
+  // commits per day, last 14 days: the same rule demo-home.py used to write the history
+  const bars=Array.from({length:14},(_,k)=>{const i=14-k;return i==1?1:(i*7+p.n.length)%3?1:0});bars[13-Math.min(13,Math.floor(p.last/D))]+=1;
+  const total=bars.reduce((a,b)=>a+b,0),mx=Math.max(...bars);
+  return `<button class="back" data-go="home">${ic("chevron-right")}Back to Home</button>
+  <div class="phd"><img src="${av(p.n)}" alt=""><div><h2>${p.n}</h2><span class="mono c3" style="font-size:12px">~/codes/${p.n}</span></div>
+  <div class="acts"><button class="btn" data-term="${p.n}">${ic("terminal")}Terminal</button><button class="btn" data-finder>${ic("folder")}Finder</button><button class="ed" data-ed="${p.n}" title="Open in ${st.editor}"><i class="ic" style="--m:url(assets/app/${ED[st.editor]}.svg);color:var(--ink)"></i></button></div></div>
+  <div style="display:flex;gap:6px;margin-top:16px"><span class="pill">${ic("git-branch")}${p.br}</span>${p.dirty?`<span class="pill warn">${p.dirty} uncommitted</span>`:`<span class="pill">clean</span>`}<span class="pill">${total} commits · 2 weeks</span></div>
+  <div class="pcols"><div><div class="ph" style="margin:0 0 4px"><h3>Sessions</h3></div>${p.ss.length?groups(p.ss,false):`<div class="empty">No agent sessions in this project yet.</div>`}</div>
+  <div class="side"><div class="box"><h4>Git</h4>Last commit “${p.msg}”, ${ago(A(p.last))} ago on ${p.br}.<div class="bars">${bars.map(b=>`<i class="${b?"":"z"}" style="height:${b?Math.round(b/mx*100):8}%"></i>`).join("")}</div><small class="c3" style="font-size:11px">Commits per day, last 14 days</small></div>
+  <div class="box"><h4>Used here</h4>${ags.map(a=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0">${lg(a)}${AG[a]}<span class="c3" style="margin-left:auto">${p.ss.filter(s=>s.a==a).length}</span></div>`).join("")||`<span class="c3">No agents yet</span>`}
+  <h4 style="margin-top:12px">Stack</h4>${p.st.map(x=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><i class="ic" style="--m:url(assets/app/st-${x}.svg);color:${STK[x][1]}"></i>${STK[x][0]}</div>`).join("")}</div></div></div>`;
+}
+
+/* ---------- settings ---------- */
+function settings(){
+  const seg=(k,opts)=>`<div class="seg sm">${opts.map(o=>`<button class="${st[k]==o?"on":""}" data-set="${k}" data-v="${o}">${o}</button>`).join("")}</div>`;
+  const dir={claude:".claude/projects",opencode:".local/share/opencode",codex:".codex/sessions"};
+  return `<div class="set"><div class="shd"><h2>Settings</h2></div>
+  <div class="sg"><h4>Appearance</h4><div class="sr"><div><p>Theme</p><small>Light is the default; dark is built in.</small></div>${seg("theme",["Light","Dark"])}</div>
+  <div class="sr"><div><p>Home painting</p><small>Public-domain art from the Art Institute of Chicago. Auto follows the time of day.</small></div>${seg("painting",["Auto","Monet","Seurat","Inness"])}</div></div>
+  <div class="sg"><h4>Apps</h4><div class="sr"><div><p>Open projects in</p><small>Used by every Open button. Marked with the green dot.</small></div>${seg("editor",["Cursor","VS Code","Zed"])}</div>
+  <div class="sr"><div><p>Resume conversations in</p><small>Opens a new window in the session's folder.</small></div>${seg("terminal",["Terminal","iTerm","Ghostty","Warp"])}</div></div>
+  <div class="sg"><h4>Agents</h4>${AGS.map(a=>`<div class="sr">${lg(a)}<div><p>${AG[a]}</p><small class="mono">~/${dir[a]} · ${S.filter(s=>s.a==a).length} conversations</small></div></div>`).join("")}</div>
+  <div class="sg"><h4>Folders</h4><div class="sr">${ic("folder")}<div><p>~/codes</p><small>${P.length} projects</small></div></div></div>
+  <div class="sg"><h4>Shortcuts</h4>${[["Jump to a project or session","⌘K"],["Search projects","⌘F"],["Home","⌘1"],["Settings","⌘,"],["Light / dark","⇧⌘L"]].map(([l,k])=>`<div class="sr"><div><p style="font-weight:400">${l}</p></div><span class="mono c3">${k}</span></div>`).join("")}</div>
+  <div class="sg"><h4>Privacy</h4><p class="note"><b>Repobox only reads.</b> It never moves, edits or uploads your code or your conversations. There is no account and no analytics. Only project names leave this Mac, as avatar seeds for DiceBear.</p></div></div>`;
+}
+
+/* ---------- render ---------- */
+function render(keepScroll){
+  sidebar();
+  const m=$("#main"),y=m.scrollTop;
+  m.innerHTML=`<div class="screen">${({home,sessions,project,settings})[st.screen]()}</div>`;
+  if(keepScroll){m.scrollTop=y;$(".screen",m).style.animation="none"}else m.scrollTop=0;
+  $("#win").classList.toggle("dark",st.theme=="Dark");
+}
+function go(where){
+  if(where=="palette")return openPal();
+  const [s,sc]=where.split(":");st.screen=s;if(sc){st.scope=sc;st.af=0}render();
+}
+
+/* ---------- palette (same rules as palette.rs: 4 projects, 8 sessions, substring) ---------- */
+function hits(){
+  const q=$("#pq").value.trim().toLowerCase(),has=x=>!q||x.toLowerCase().includes(q);
+  const ps=P.filter(p=>has(p.n)||has("~/codes/"+p.n)).slice(0,4).map(p=>({p}));
+  const ss=[...S].sort((a,b)=>b.u-a.u).filter(s=>has(s.t)||has(s.r||"~/Desktop")).slice(0,8).map(s=>({s}));
+  return [...ps,...ss];
+}
+function drawPal(){
+  const hs=hits();st.pi=Math.min(st.pi,Math.max(0,hs.length-1));
+  $("#hits").innerHTML=hs.length?hs.map((h,i)=>h.p
+    ?`<div class="hit${i==st.pi?" on":""}" data-i="${i}"><img src="${av(h.p.n)}" alt=""><span>${h.p.n}</span><span class="x trunc m">~/codes/${h.p.n}</span><span class="s">Open</span></div>`
+    :`<div class="hit${i==st.pi?" on":""}" data-i="${i}">${lg(h.s.a)}<span class="x trunc">${h.s.t}</span><span class="s trunc">${h.s.r||"~/Desktop"}</span><span class="w">${ago(h.s.u)}</span></div>`).join("")
+    :`<div style="padding:14px;color:var(--ink3)">No projects or sessions match.</div>`;
+}
+function openPal(){if(st.pal)return closePal();st.pal=true;st.pi=0;$("#pq").value="";$("#win").classList.add("palon");gsap.fromTo("#pal",{opacity:0,y:-6,scale:.98},{opacity:1,y:0,scale:1,duration:.3,ease:"back.out(2)"});gsap.to("#scrim",{opacity:1,duration:.2});drawPal();$("#pq").focus({preventScroll:true})}
+function closePal(){st.pal=false;$("#win").classList.remove("palon");gsap.to("#scrim",{opacity:0,duration:.2});$("#pq").blur()}
+function pick(i){const h=hits()[i];if(!h)return;closePal();if(h.p){st.screen="project";st.proj=h.p.n;render()}else resume(h.s)}
+
+/* ---------- Resume: what the real app does is open your terminal in the folder ---------- */
+let typing=0;
+function resume(s,btn){
+  if(btn){btn.classList.add("press");setTimeout(()=>btn.classList.remove("press"),260)}
+  const t=$("#term"),pre=$("#tpre"),id=++typing;
+  $("#ttitle").textContent=`${s.r||"Desktop"} — ${st.terminal}`;
+  t.style.display="block";gsap.fromTo(t,{y:30,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.5,ease:"back.out(1.6)"});
+  const head=`<span class="p">Last login: ${new Date().toDateString().slice(0,10)} on ttys004</span>\n<span class="p">${cwd(s)}</span> <span class="g">❯</span> `;
+  const c=resumeCmd(s);let k=0;pre.innerHTML=head+'<i class="car"></i>';
+  (function step(){if(id!=typing)return;k++;pre.innerHTML=head+esc(c.slice(0,k))+'<i class="car"></i>';
+    if(k<c.length)setTimeout(step,18);else setTimeout(()=>{if(id==typing)pre.innerHTML=head+esc(c)+`\n\n<span class="p">Resuming “${esc(s.t)}” in ${AG[s.a]} · ${s.n==1?"1 prompt":s.n+" prompts"} so far</span>\n<i class="car"></i>`},350)})();
+}
+function closeTerm(){typing++;gsap.to("#term",{y:20,opacity:0,duration:.25,onComplete:()=>$("#term").style.display="none"})}
+$("#tclose").onclick=closeTerm;
+
+/* ---------- one listener for the whole window ---------- */
+$("#win").addEventListener("click",e=>{
+  const t=e.target.closest("[data-go],[data-resume],[data-proj],[data-layout],[data-filter],[data-sort],[data-af],[data-set],[data-ed],[data-term],[data-finder],.hit,#scrim");
+  if(!t)return;const d=t.dataset;
+  if(t.id=="scrim")return closePal();
+  if(t.classList.contains("hit"))return pick(+d.i);
+  if(d.go)return go(d.go);
+  if(d.resume){e.stopPropagation();return resume(S.find(s=>s.id==d.resume),t.closest("button")||t.querySelector(".tbtn"))}
+  if(d.ed)return toast(`Opening ${d.ed} in ${st.editor}`,t);
+  if(d.term)return resume({t:"a new shell",a:"claude",r:d.term,n:0,id:""},t),termShell(d.term);
+  if(d.finder!==undefined)return toast("Opening ~/codes/"+st.proj+" in Finder",t);
+  if(d.proj){st.screen="project";st.proj=d.proj;return render()}
+  if(d.layout)st.layout=d.layout;if(d.filter)st.filter=d.filter;if(d.sort)st.sort=d.sort;if(d.af)st.af=+d.af;if(d.set)st[d.set]=d.v;
+  render(true);
 });
-plist.addEventListener("click",e=>{const it=e.target.closest(".pi");if(it)resume(hits[+it.dataset.i])});
-plist.addEventListener("mousemove",e=>{const it=e.target.closest(".pi");if(it&&+it.dataset.i!=sel){sel=+it.dataset.i;$$(".pi",plist).forEach((p,i)=>p.classList.toggle("on",i==sel))}});
-pal.addEventListener("click",e=>{if(e.target==pal)pal.close()});
-$$("[data-pal]").forEach(b=>b.addEventListener("click",openPal));
-addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=="k"){e.preventDefault();pal.open?pal.close():openPal()}});
+function termShell(n){typing++;$("#tpre").innerHTML=`<span class="p">~/codes/${n}</span> <span class="g">❯</span> <i class="car"></i>`}
+function toast(msg,el){el.animate([{transform:"scale(1)"},{transform:"scale(.9)"},{transform:"scale(1)"}],{duration:300});const h=$("#hint");h.textContent=msg;gsap.fromTo(h,{opacity:0,y:6},{opacity:1,y:0,duration:.3});gsap.to(h,{opacity:0,delay:1.8,duration:.3})}
+$("#win").addEventListener("input",e=>{if(e.target.id=="pin"){st.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$("#pin");i.focus();i.setSelectionRange(pos,pos)}});
+$("#pq").addEventListener("input",()=>{st.pi=0;drawPal()});
+$("#pq").addEventListener("keydown",e=>{const n=hits().length;
+  if(e.key=="ArrowDown"){st.pi=(st.pi+1)%n;drawPal();e.preventDefault()}
+  if(e.key=="ArrowUp"){st.pi=(st.pi-1+n)%n;drawPal();e.preventDefault()}
+  if(e.key=="Enter")pick(st.pi);if(e.key=="Escape")closePal()});
+document.addEventListener("keydown",e=>{
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()=="k"){e.preventDefault();endIntro();openPal()}
+  else if(mod&&e.key.toLowerCase()=="f"&&st.screen=="home"&&!intro){e.preventDefault();$("#pin").focus()}
+  else if(mod&&e.key=="1"&&!intro){e.preventDefault();go("home")}
+  else if(mod&&e.key==","&&!intro){e.preventDefault();go("settings")}
+  else if(mod&&e.shiftKey&&e.key.toLowerCase()=="l"&&!intro){e.preventDefault();st.theme=st.theme=="Light"?"Dark":"Light";render(true)}
+  else if(e.key=="Escape"&&e.target.id=="pin"){st.q="";render(true)}
+});
 
-/* ---------- film ---------- */
-const fd=$("#filmd"),fv=$("video",fd);
-$$("[data-film]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();fd.showModal();fv.play().catch(()=>{})}));
-$(".fx").onclick=()=>fd.close();
-fd.addEventListener("click",e=>{if(e.target==fd)fd.close()});
-fd.addEventListener("close",()=>fv.pause());
-
-/* ---------- privacy ledger: reads tick, sends stay at zero ---------- */
-const files=["~/.claude/projects/-Users-you-codes-tidepool/8f3c2e1a.jsonl","~/.codex/sessions/2026/11/28/rollout-019a6c4e.jsonl","~/.local/share/opencode/opencode.db","~/codes/lumen-api/.git/HEAD","~/.claude/projects/-Users-you-codes-quill-cli/c2e4a771.jsonl","~/codes/harbor-sync/Cargo.toml","~/.codex/sessions/2026/11/27/rollout-019a41b2.jsonl","~/work/moss-ui/package.json","~/.claude/projects/-Users-you-codes-sparrow-mail/b71d09fe.jsonl","~/codes/tidepool/.git/index"];
-$("#feed").innerHTML=[...files,...files].map(f=>`<li><b>read</b> ${f}</li>`).join("");
-let reads=0,secs=0,pvOn=false;
-new IntersectionObserver(([e])=>pvOn=e.isIntersecting).observe($("#privacy"));
-setInterval(()=>{if(!pvOn)return;secs++;reads+=3+(secs%4);$("#readn").textContent=reads.toLocaleString()+" files";$("#since").textContent=secs<60?secs+"s":Math.floor(secs/60)+"m "+secs%60+"s"},1000);
-
-
-/* ---------- small live details ---------- */
-$$(".spark").forEach((sp,k)=>{sp.innerHTML=Array.from({length:14},(_,i)=>`<i style="height:${3+((i*7+k*5)%11)}px"></i>`).join("")});
-const prog=$("nav .prog i");
-const onScroll=()=>{const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?scrollY/m:0})`};
-addEventListener("scroll",onScroll,{passive:true});onScroll();
-
-/* ---------- the pixel meadow (the brand's Meadow palette, drawn live) ---------- */
-const BAY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function meadow(cv,o){
-  const P=o.px||4,ctx=cv.getContext("2d");let W=0,H=0,bg,bl=[],pe=[],cl=[],t=0,on=false,last=0,mx=-99,my=-99;
-  let sd=o.seed||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const K=o.night?{hills:["#24543a","#1b4430","#143524"],grass:["#2f6b3e","#245a33","#3d7f4a","#1c4a2a"],fl:["#ffd166","#ff7eb6"],pet:["#ffd166"]}
-    :{sky:["#76b6f0","#a0cef6","#c6e2fa","#e4f2fd","#f6fbff"],hills:["#b7dea3","#88c870","#4caf50"],grass:["#4caf50","#3b9a45","#6cc04a","#2e7d38","#7ccf5a"],fl:["#ff7eb6","#ffd166","#ffffff","#ff5c9a"],pet:["#ff7eb6","#ffffff","#ffd166"]};
-  function build(){
-    sd=o.seed||7;W=Math.max(1,Math.ceil(cv.clientWidth/P));H=Math.max(1,Math.ceil(cv.clientHeight/P));cv.width=W;cv.height=H;
-    bg=document.createElement("canvas");bg.width=W;bg.height=H;const g=bg.getContext("2d");
-    const hz=Math.round(H*(o.hz??.62));let gt=o.grassOnly?Math.round(H*.25):hz+Math.round(H*.17);
-    if(K.sky&&!o.grassOnly){const S=K.sky,end=hz+H*.12;for(let y=0;y<end;y++){const f=Math.min(.999,y/end)*(S.length-1),i=Math.floor(f),fr=f-i;for(let x=0;x<W;x++){g.fillStyle=S[fr*16>BAY[y%4][x%4]?i+1:i];g.fillRect(x,y,1,1)}}
-      if(o.sun){const sx=Math.round(W*.86),sy=Math.round(H*.17),r=Math.max(7,Math.round(W*.028));for(let y=-r-4;y<=r+4;y++)for(let x=-r-4;x<=r+4;x++){const d=Math.hypot(x,y);if(d<r){g.fillStyle="#ffd166";g.fillRect(sx+x,sy+y,1,1)}else if(d<r+4&&(d-r)*4<BAY[(y+64)%4][(x+64)%4]){g.fillStyle="#ffe7a8";g.fillRect(sx+x,sy+y,1,1)}}}}
-    if(!o.grassOnly){for(let x=0;x<W;x++){const a=hz+Math.round(Math.sin(x/31)*6+Math.sin(x/11)*2),b=hz+Math.round(H*.09+Math.sin(x/19+2)*5),c=gt+Math.round(Math.sin(x/23+4)*2);
-      g.fillStyle=K.hills[0];g.fillRect(x,a,1,H);g.fillStyle=K.hills[1];g.fillRect(x,b,1,H);g.fillStyle=K.hills[2];g.fillRect(x,c,1,H)}}
-    bl=[];const n=Math.round(W*(o.dense||2.6));
-    for(let i=0;i<n;i++){const y=o.grassOnly?H:Math.round(gt+Math.pow(rnd(),.8)*(H-gt+2)),depth=o.grassOnly?1:(y-gt)/(H-gt+1);
-      bl.push({x:Math.round(rnd()*W),y,h:Math.max(2,Math.round((3+rnd()*6)*(.55+depth*1.1)*(o.tall||1))),c:K.grass[Math.floor(rnd()*K.grass.length)],ph:rnd()*6,f:rnd()<.07?K.fl[Math.floor(rnd()*K.fl.length)]:0})}
-    bl.sort((a,b)=>a.y-b.y);
-    pe=Array.from({length:o.petals??Math.round(W/9)},()=>({x:rnd()*W,y:rnd()*H*(o.night?.9:.85),c:K.pet[Math.floor(rnd()*K.pet.length)],p:rnd()*6}));
-    cl=K.sky&&!o.grassOnly?Array.from({length:4},()=>({x:rnd()*W,y:Math.round(H*(.06+rnd()*.26)),w:Math.round(14+rnd()*22),s:.02+rnd()*.04})):[];
-    draw();
-  }
-  function draw(){
-    ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);
-    ctx.fillStyle="#fff";cl.forEach(c=>{c.x=(c.x+c.s)%(W+60);const x=Math.round(c.x-40);ctx.fillRect(x,c.y,c.w,3);ctx.fillRect(x+3,c.y-2,c.w-8,2);ctx.fillRect(x+7,c.y-4,Math.max(3,c.w-18),2)});
-    const gust=Math.sin(t*.011)*.9;
-    for(const b of bl){let sw=Math.sin(t*.045+b.x*.08+b.ph)*1.3+gust;
-      const dx=b.x-mx;if(Math.abs(dx)<14&&my>b.y-b.h-24&&my<b.y+10)sw+=Math.sign(dx||1)*(14-Math.abs(dx))*.45;
-      ctx.fillStyle=b.c;for(let k=0;k<b.h;k++)ctx.fillRect(b.x+Math.round(sw*Math.pow(k/b.h,1.6)),b.y-k,1,1);
-      if(b.f){ctx.fillStyle=b.f;ctx.fillRect(b.x+Math.round(sw)-1,b.y-b.h-1,2,2)}}
-    pe.forEach(q=>{q.x+=.22+Math.sin(t*.02+q.p)*.14;q.y+=Math.sin(t*.03+q.p*1.7)*.12;if(q.x>W)q.x=0;
-      if(o.night&&Math.sin(t*.06+q.p*3)<-.2)return;ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),1,1)});
-  }
-  const loop=ts=>{if(on&&ts-last>33){last=ts;t++;draw()}requestAnimationFrame(loop)};
-  new ResizeObserver(build).observe(cv);
-  new IntersectionObserver(([e])=>on=e.isIntersecting&&!RM).observe(cv);
-  if(o.mouse)addEventListener("mousemove",e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/P;my=(e.clientY-r.top)/P},{passive:true});
-  requestAnimationFrame(loop);
+/* ---------- the box (from concepts-2, sized for the palette) ---------- */
+function makeBox(w){
+  w.innerHTML=`<div class="box3d"><div class="bf k"></div><div class="bf l"></div><div class="bf d"></div><div class="bf in"></div><div class="bf r"></div><div class="bf f"><img src="assets/img/repobox-mascot.svg" alt=""></div><div class="bf lid"></div></div>`;
+  const b=$(".box3d",w),lid=$(".lid",w),o={a:-90,ry:-34};
+  const set=()=>{lid.style.transform=`translate3d(0,-42px,-42px) rotateX(${o.a}deg) translateY(-42px)`;b.style.transform=`rotateX(-20deg) rotateY(${o.ry}deg)`};
+  set();gsap.to(o,{ry:-26,duration:3.2,ease:"sine.inOut",yoyo:true,repeat:-1,onUpdate:set});
+  return{open:(tl,at)=>tl.to(o,{a:-24,duration:.6,ease:"back.out(2.2)",onUpdate:set},at),close:(tl,at)=>tl.to(o,{a:-90,duration:.4,ease:"power3.in",onUpdate:set},at)};
 }
-const MO={hero:{sun:1,mouse:1,hz:.64},buy:{sun:0,mouse:1,hz:.6,seed:11},night:{night:1,hz:.12,seed:5,petals:60},grass:{grassOnly:1,tall:1.5,seed:3,petals:0,dense:3}};
-$$("canvas[data-meadow]").forEach(c=>meadow(c,MO[c.dataset.meadow]));
+const box=makeBox($("#boxw"));
 
-/* ---------- the headline's last word revolves ---------- */
-const rot=$(".rot"),rw=$$(".rot>span");let ri=0;
-const fitRot=()=>rot.style.width=rw[ri].offsetWidth+"px";
-rw.forEach((w,i)=>{if(i){window.gsap?gsap.set(w,{yPercent:110,opacity:0}):(w.style.opacity=0)}});fitRot();addEventListener("resize",fitRot);
-if(!RM)setInterval(()=>{const a=rw[ri];ri=(ri+1)%rw.length;const b=rw[ri];
-  if(window.gsap){gsap.to(a,{yPercent:-110,opacity:0,filter:"blur(6px)",duration:.55,ease:"power3.in"});gsap.fromTo(b,{yPercent:110,opacity:0,filter:"blur(6px)",y:0},{yPercent:0,opacity:1,filter:"blur(0px)",duration:.7,ease:"back.out(1.6)",delay:.35});gsap.to(rot,{width:b.offsetWidth,duration:.6,ease:"power3.inOut",delay:.2})}
-  else{a.style.opacity=0;b.style.transform="none";b.style.opacity=1;fitRot()}},2600);
-/* marquee: drifts on its own, speeds up with your scroll */
-const band=$(".band .tr");let bx=0,lastY=scrollY,vel=0;
-const tick=()=>{const dy=scrollY-lastY;lastY=scrollY;vel+=(Math.abs(dy)*.6-vel)*.1;bx-=.6+vel;const half=band.scrollWidth/2;if(-bx>half)bx+=half;band.style.transform=`translateX(${bx}px)`;requestAnimationFrame(tick)};
-if(!RM)requestAnimationFrame(tick);
+/* ---------- fit the 1180×740 window to the screen ---------- */
+function fit(){const s=Math.min(1,(innerWidth-40)/1180);$("#scaler").style.transform=`scale(${s})`;Object.assign($("#stage").style,{width:1180*s+"px",height:740*s+"px"})}
+addEventListener("resize",fit);fit();
+/* ---------- living paintings: a WebGL pass that lets the brushstrokes breathe ----------
+   grass below data-grass sways, bends away from the cursor and takes the intro's gust; the sky drifts slowly. */
+const GUST={g:0};let SG=0;let MX=-1e4,MY=-1e4;addEventListener("pointermove",e=>{MX=e.clientX;MY=e.clientY});
+const CALM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function living(cv){
+  const gl=cv.getContext("webgl",{premultipliedAlpha:false});
+  const fallback=()=>{cv.replaceWith(Object.assign(new Image(),{src:cv.dataset.src,style:"position:absolute;inset:0;width:100%;height:100%;object-fit:cover"}))};
+  if(!gl)return fallback();
+  const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 R,I,M;uniform float t,G,gr,sk,an;
+  void main(){float k=max(R.x/I.x,R.y/I.y);vec2 sz=I*k,px=v*R;vec2 u=(px-(R-sz)*vec2(.5,an))/sz;
+   float g=smoothstep(gr,1.,u.y);g*=g;
+   float w=sin(t*1.25+u.y*22.+u.x*7.)*.55+sin(t*.55+u.x*4.+u.y*3.)*.45;
+   float dx=(w*.0045+G*.014*(.7+.3*sin(t*4.+u.y*40.)))*g;
+   vec2 d=px-M;float r=exp(-dot(d,d)/(2.*110.*110.*R.y/R.y));dx+=-sign(d.x)*r*.016*g*(1.-smoothstep(0.,300.,abs(d.y)));
+   float s=1.-smoothstep(sk*.6,sk,u.y);
+   u+=vec2(sin(t*.18+u.y*9.)*.0035,cos(t*.14+u.x*7.)*.0025)*s;
+   u.x+=dx;u.y+=abs(dx)*.35;
+   vec3 c=texture2D(T,clamp(u,.001,.999)).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.88)*vec3(.96,1.,1.05);gl_FragColor=vec4(mix(c,vec3(1.),.05),1.);}`));
+  gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pr,n),uR=U("R"),uI=U("I"),uM=U("M"),uT=U("t"),uG=U("G");
+  gl.uniform1f(U("gr"),+cv.dataset.grass);gl.uniform1f(U("sk"),+cv.dataset.sky);gl.uniform1f(U("an"),+(cv.dataset.anchor||0));
+  const img=new Image();let ready=false,vis=true,mx=-1e4,my=-1e4;
+  img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+    for(const [p,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+    gl.uniform2f(uI,img.width,img.height);ready=true;frame(0)};
+  img.src=cv.dataset.src;
+  new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)requestAnimationFrame(frame)}).observe(cv);
+  function frame(ts){
+    if(!ready)return;const dpr=Math.min(devicePixelRatio,1)*.8,r=cv.getBoundingClientRect(),W=Math.round(cv.offsetWidth*dpr),H=Math.round(cv.offsetHeight*dpr),q=W/r.width;
+    if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H)}
+    mx+=((MX-r.left)*q-mx)*.12;my+=((MY-r.top)*q-my)*.12;
+    gl.uniform2f(uM,mx,my);gl.uniform1f(uT,CALM?0:ts/1000);gl.uniform1f(uG,Math.max(GUST.g,SG));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(vis&&!CALM)requestAnimationFrame(frame);
+  }
+  addEventListener("resize",()=>requestAnimationFrame(frame));
+}
+$$("canvas.paint").forEach(living);
 
-/* ---------- footer robot: jelly on tap ---------- */
-const fb=$(".footbot");
-fb.addEventListener("click",()=>window.gsap&&gsap.timeline().to(fb,{scaleX:1.3,scaleY:.68,duration:.12}).to(fb,{scaleX:1,scaleY:1,duration:1.1,ease:"elastic.out(1.1,.3)"}));
+/* the hero painting stops a little way down the window, so the app straddles painting and paper */
+function sizeHero(){const st=$("#stage");$("#herobg").style.height=st.offsetTop+st.offsetHeight*.62+"px"}
+addEventListener("resize",sizeHero);sizeHero();
 
-/* ---------- the one-take scroll story ---------- */
-if(window.gsap&&window.ScrollTrigger&&window.Lenis){
+
+/* ---------- native scroll (the Mac's own momentum), scrubbed with no lag ---------- */
 gsap.registerPlugin(ScrollTrigger);
-const lenis=new Lenis({lerp:.085});
-lenis.on("scroll",ScrollTrigger.update);
-gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
-$$('a[href^="#"]:not([data-film])').forEach(a=>a.addEventListener("click",e=>{const h=a.getAttribute("href"),t=$(h);if(t){e.preventDefault();lenis.scrollTo(h=="#top"?0:t,{duration:1.6})}}));
-
-const mm=gsap.matchMedia();
-mm.add("(min-width: 901px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)",()=>{
-  document.documentElement.classList.add("motion");
-  const pin=$(".pin"),win=$(".win"),field=$(".field"),hA=$(".hA"),hB=$(".hB"),steps=$(".steps"),
-        robot=$(".robot"),home=$(".view.home"),sess=$(".view.sess"),sheet=$(".sheet"),crop=$(".crop"),
-        cur=$(".cursor"),main=$(".main");
-  gsap.set(hA,{xPercent:-50,yPercent:-50});gsap.set(steps,{yPercent:-50});
-  const W=1080,H=620;
-  const vw=()=>pin.clientWidth, vh=()=>pin.clientHeight;
-  const fit=()=>Math.min(1,(vh()-200)/H,(vw()-96)/W);
-  const off=(el,anc)=>{let x=0,y=0;while(el&&el!==anc){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}return{x,y}};
-  // window states: A = peeking under the headline, B = centred box, C = beside the step copy
-  const A=()=>({x:0,y:vh()/2+H*fit()*.95/2+40,scale:fit()*.95});
-  const B=()=>({x:0,y:58,scale:fit()});
-  const sC=()=>Math.min((vw()*.6)/W,(vh()-150)/H);
-  const C=()=>({x:vw()-44-W*sC()/2-vw()/2,y:30,scale:sC()});
-
-  // the mess: fragments from hidden folders, terminals and half-remembered chats
-  const F=[
-   ["folder","~/codes/tidepool",9,22,-6,"c1"],
-   ["bub","the cookie is set but /dashboard still bounces back",64,88,4,"t1","claude","3d ago"],
-   ["term","claude --resume 8f3c…a21",13,47,3,"running"],
-   ["tag","⎇ rate-limit",84,42,-8,"c2"],
-   ["path","~/.codex/sessions/2026/11/27/…jsonl",28,13,2,"a-codex"],
-   ["bub","token bucket per API key, not per IP",70,11,-3,"t2","codex","last week"],
-   ["folder","~/Desktop/old/harbor-sync",91,63,5,"c3"],
-   ["tag","4 uncommitted",19,69,-4,"c1","warn"],
-   ["bub","write the sync queue to IndexedDB first",9,79,6,"t3","opencode","which repo?"],
-   ["path","~/.claude/projects/-Users-you-codes…",80,80,-2,"a-claude"],
-   ["term","opencode --session ses_9k2…",93,31,-5,"a-opencode"],
-   ["folder","~/work/moss-ui",5,35,8,"c4"],
-   ["tag","⎇ inbox-v2",95,50,6,"c5"],
-   ["path","opencode.db",3,58,-3,"loose"],
-   ["term","codex resume 019a…",22,89,4,"sessions"],
-   ["folder","~/codes/quill-cli",90,90,-4,"c6"]];
-  const frags=F.map(([k,txt,cx,cy,rot,slot,x,ago],i)=>{
-    const el=document.createElement("div");el.className="frag";
-    el.innerHTML=k=="folder"?`<div class="f-folder"><i></i>${txt}</div>`:
-      k=="bub"?`<div class="f-bub"><b><i class="lg ${x}"></i>${NAME[x]} <span>· ${ago}</span></b>› ${txt}</div>`:
-      k=="term"?`<div class="f-term"><span>❯</span> ${txt}</div>`:
-      k=="tag"?`<div class="f-tag ${x||""}">${txt}</div>`:`<div class="f-path">${txt}</div>`;
-    const d=el.firstChild;d.style.setProperty("--d",(5+i%5*.9)+"s");d.style.setProperty("--dl",(-i*.7)+"s");
-    d.style.setProperty("--bx",((i%3)-1)*8+"px");d.style.setProperty("--by",(i%2?-1:1)*(8+i%4*3)+"px");
-    field.appendChild(el);return{el,cx,cy,rot,slot:$(`[data-slot="${slot}"]`,win)};
-  });
-  const slots=$$("[data-slot]",win);
-  // where a fragment lands: its slot's centre, in stage coordinates, with the window in state B
-  const land=f=>{const b=B(),o=off(f.slot,win);return{x:vw()/2+b.x+(o.x+f.slot.offsetWidth/2-W/2)*b.scale,y:vh()/2+b.y+(o.y+f.slot.offsetHeight/2-H/2)*b.scale}};
-  frags.forEach(f=>gsap.set(f.el,{xPercent:-50,yPercent:-50}));
-
-  // crop marks hug whatever the step is about
-  const box=(el,pad=8)=>{const o=off(el,main);return{left:o.x-pad,top:o.y-pad,width:el.offsetWidth+pad*2,height:el.offsetHeight+pad*2}};
-  const grid=$(".grid",home),slist=$(".slist",sess),resumeB=$("#resume");
-  const curAt=()=>{const o=off(resumeB,main);return{x:o.x+resumeB.offsetWidth*.55,y:o.y+resumeB.offsetHeight*.55}};
-  const typed=$("#typed"),line="claude --resume 8f3c2e1a",ty={n:0};
-  const counters=$$("[data-n]",win).map(b=>({b,v:+b.dataset.n,o:{n:0}}));
-  const stepEls=$$(".step",steps),bars=$$(".step .bar i",steps);
-
-
-  // spec callouts: [step, anchor, side, label, fx, fy, extra offset, label to the left]
-  const AN=[
-   [0,'[data-nv="home"] b','up','<s>6</s>REPOS FOUND',.5,.5,0],
-   [0,'[data-slot="c4"] .path','dn','FOUND IN ANY FOLDER',.3,.5,0],
-   [0,'[data-slot="c5"] .tag','dn','LIVE GIT BRANCH',.5,.5,26],
-   [0,'[data-slot="c6"] .spark','dn','RECENT ACTIVITY',.5,.5,0,1],
-   [1,'.sess .chips','up','FILTER BY AGENT',.5,.5,34,1],
-   [1,'.sess .srow .dot','up','<s>●</s>RUNNING NOW',.5,.5,26],
-   [1,'.sess .srow:last-child .pill','dn','FILED UNDER ITS REPO',.5,.5,0,1],
-   [1,'[data-slot="loose"]','dn','CHATS WITH NO REPO',.3,.5,0],
-   [2,'#resume','up','ONE CLICK',.5,.5,34,1],
-   [2,'.sheet .p','dn','OPENS IN THE RIGHT FOLDER',.4,.5,0,1],
-   [2,'#typed','dn','THE AGENT\'S OWN RESUME',.25,.5,26],
-   [2,'.sheet .tline.ai','dn','WHOLE CONVERSATION BACK',.8,.5,0,1]];
-  const anns=AN.map(([st,sel,side,txt,fx,fy,ex,l])=>{const el=document.createElement("div");el.className=`ann ${side}${l?" l":""}`;el.innerHTML=`<i class="ln"></i><span class="lb">${txt}</span><i class="pt"></i>`;pin.appendChild(el);return{st,a:$(sel,win),side,fx,fy,ex,el}});
-  const placeAnns=()=>{const c=C(),s=c.scale,top=vh()/2+c.y-H*s/2,bot=vh()/2+c.y+H*s/2;
-    anns.forEach(n=>{const o=off(n.a,win),x=vw()/2+c.x+(o.x+n.a.offsetWidth*n.fx-W/2)*s,y=vh()/2+c.y+(o.y+n.a.offsetHeight*(n.side=="up"?0:1)-H/2)*s;
-      const h=n.side=="up"?y-(top-38-n.ex):(bot+38+n.ex)-y;n.el.style.left=x+"px";n.el.style.top=y+"px";n.el.style.setProperty("--h",Math.max(20,h)+"px")})};
-  placeAnns();ScrollTrigger.addEventListener("refreshInit",placeAnns);addEventListener("resize",placeAnns);
-  const showAnns=(st,at,out)=>anns.filter(n=>n.st==st).forEach((n,i)=>{
-    tl.fromTo(n.el,{opacity:0},{opacity:1,duration:.2},at+i*.12);
-    tl.fromTo($(".ln",n.el),{scaleY:0},{scaleY:1,duration:.3,ease:"power2.out"},at+i*.12);
-    tl.fromTo($(".lb",n.el),{y:n.side=="up"?8:-8},{y:0,duration:.3,ease:"back.out(2)"},at+i*.12+.15);
-    tl.to(n.el,{opacity:0,duration:.2},out)});
-  const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:pin,start:"top top",end:"+=560%",pin:true,scrub:1,invalidateOnRefresh:true}});
-  // 0–1 hold on the mess · 1–3.2 everything packs into the box
-  tl.to(hA,{y:-170,opacity:0,duration:.9,ease:"power1.in"},1);
-  tl.to($(".world"),{yPercent:55,duration:1.8,ease:"power2.inOut"},1);
-  tl.to([".hbot",".hsay"],{opacity:0,y:60,duration:.6},1);
-  tl.to(".spin",{opacity:0,scale:.6,duration:.5},1);
-  tl.fromTo(win,{x:()=>A().x,y:()=>A().y,scale:()=>A().scale},{x:()=>B().x,y:()=>B().y,scale:()=>B().scale,duration:1.5,ease:"power2.inOut"},1);
-  const popped=new Set();
-  frags.forEach((f,i)=>{
-    const at=1.25+i*.055;
-    tl.fromTo(f.el,{left:()=>f.cx/100*vw(),top:()=>f.cy/100*vh(),x:0,y:0,rotation:f.rot,scale:1,opacity:1},
-      {x:()=>land(f).x-f.cx/100*vw(),y:()=>land(f).y-f.cy/100*vh(),rotation:0,
-       scale:()=>gsap.utils.clamp(.3,1,B().scale*f.slot.offsetWidth/f.el.offsetWidth),duration:1.05,ease:"power3.in"},at);
-    tl.to(f.el,{opacity:0,duration:.12},at+.97);
-    if(!popped.has(f.slot)){popped.add(f.slot);tl.fromTo(f.slot,{opacity:0,scale:.86},{opacity:1,scale:1,duration:.45,ease:"back.out(2.6)"},at+.98)}
-  });
-  slots.filter(s=>!popped.has(s)).forEach(s=>tl.fromTo(s,{opacity:0},{opacity:1,duration:.3},2.6));
-  counters.forEach(c=>tl.fromTo(c.o,{n:0},{n:c.v,duration:.9,ease:"power1.out",onUpdate:()=>c.b.textContent=Math.round(c.o.n)},2.2));
-  tl.fromTo(robot,{scaleX:1,scaleY:1},{keyframes:[{scaleX:1.28,scaleY:.7,duration:.12},{scaleX:.88,scaleY:1.16,duration:.14},{scaleX:1,scaleY:1,duration:.5,ease:"elastic.out(1,.35)"}]},3.05);
-  tl.fromTo(hB,{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:"power2.out"},2.9);
-  // 3.9 the box moves aside; the three steps play inside it
-  tl.to(hB,{y:-30,opacity:0,duration:.4},3.9);
-  tl.to(win,{x:()=>C().x,y:()=>C().y,scale:()=>C().scale,duration:.9,ease:"power2.inOut"},3.9);
-  tl.fromTo(steps,{opacity:0,x:-40},{opacity:1,x:0,duration:.6,ease:"power2.out"},4.25);
-  const act=(i,at)=>stepEls.forEach((s,j)=>tl.to(s,{opacity:j==i?1:.3,duration:.3},at));
-  // step 1: projects
-  act(0,4.4);
-  tl.fromTo(crop,{opacity:0,left:()=>box(grid,22).left,top:()=>box(grid,22).top,width:()=>box(grid,22).width,height:()=>box(grid,22).height},
-    {opacity:1,left:()=>box(grid).left,top:()=>box(grid).top,width:()=>box(grid).width,height:()=>box(grid).height,duration:.5,ease:"back.out(1.6)"},4.5);
-  tl.fromTo(bars[0],{scaleX:0},{scaleX:1,duration:1.4},4.5);
-  // step 2: chats, filed by repo
-  act(1,5.95);
-  tl.to($('[data-nv="home"]',win),{backgroundColor:"rgba(239,239,241,0)",duration:.2},6);
-  tl.fromTo($('[data-nv="sess"]',win),{backgroundColor:"rgba(239,239,241,0)"},{backgroundColor:"rgba(239,239,241,1)",duration:.2},6);
-  tl.to(home,{opacity:0,y:-16,duration:.4},6);
-  tl.fromTo(sess,{opacity:0,y:20},{opacity:1,y:0,duration:.45,ease:"power2.out"},6.15);
-  tl.to(crop,{left:()=>box(slist).left,top:()=>box(slist).top,width:()=>box(slist).width,height:()=>box(slist).height,duration:.55,ease:"back.out(1.4)"},6.15);
-  tl.fromTo(bars[1],{scaleX:0},{scaleX:1,duration:1.4},6.2);
-  // step 3: click Resume, the terminal comes up with the conversation back
-  act(2,7.75);
-  tl.to(crop,{opacity:0,duration:.25},7.75);
-  tl.fromTo(cur,{opacity:0,x:()=>main.offsetWidth*.7,y:()=>main.offsetHeight*.95},{opacity:1,x:()=>curAt().x,y:()=>curAt().y,duration:.6,ease:"power2.inOut"},7.8);
-  tl.fromTo(resumeB,{scale:1},{scale:.88,duration:.08},8.42).to(resumeB,{scale:1,duration:.3,ease:"elastic.out(1,.4)"});
-  tl.to(cur,{opacity:0,duration:.2},8.6);
-  tl.fromTo(sheet,{yPercent:105},{yPercent:0,duration:.55,ease:"back.out(1.1)"},8.55);
-  tl.fromTo(ty,{n:0},{n:line.length,duration:.7,onUpdate:()=>typed.textContent=line.slice(0,Math.round(ty.n))},9.05);
-  tl.fromTo($$(".tline",sheet),{opacity:0,y:8},{opacity:1,y:0,duration:.3,stagger:.22},9.8);
-  tl.fromTo(bars[2],{scaleX:0},{scaleX:1,duration:1.2},8.5);
-  showAnns(0,4.75,5.85);showAnns(1,6.5,7.7);showAnns(2,9.6,10.9);
-  tl.to({},{duration:.8},10.9);
-
-  // gentle parallax on the mess while it's still a mess
-  const st=tl.scrollTrigger,qx=gsap.quickTo(field,"x",{duration:.9,ease:"power3"}),qy=gsap.quickTo(field,"y",{duration:.9,ease:"power3"});
-  const mv=e=>{const k=st.progress<.08?1:0;qx((e.clientX/innerWidth-.5)*-26*k);qy((e.clientY/innerHeight-.5)*-18*k)};
-  addEventListener("mousemove",mv);
-  return()=>{document.documentElement.classList.remove("motion");frags.forEach(f=>f.el.remove());anns.forEach(n=>n.el.remove());removeEventListener("resize",placeAnns);removeEventListener("mousemove",mv)};
-});
-// simple entrances everywhere else
-mm.add("(prefers-reduced-motion: no-preference)",()=>{
-  $$(".pv>*,.buy h2,.ticket,.filmcard,.faq details,.secbar,.fcols>div").forEach(el=>gsap.from(el,{y:40,opacity:0,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%"}}));
-  gsap.from(".ar",{x:-30,opacity:0,duration:.7,stagger:.08,ease:"power3.out",scrollTrigger:{trigger:".access",start:"top 85%"}});
-  gsap.from(".footbot",{y:80,scaleY:.6,duration:1.2,ease:"elastic.out(1,.4)",scrollTrigger:{trigger:"footer",start:"top 80%"}});
-});
+if(!CALM){
+  const hc=$("#herobg canvas");
+  // parallax: the painting drifts down at a fraction of the page speed, the headline lifts and fades
+  gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:true}})
+    .fromTo(hc,{yPercent:0,scale:1.04},{yPercent:16,scale:1.1,ease:"none"},0)
+    .to("#copy",{y:-70,opacity:0,ease:"none",duration:.5},0);
+  // the grass feels how fast you scroll
+  ScrollTrigger.create({onUpdate:t=>{SG=Math.max(SG,Math.min(.9,Math.abs(t.getVelocity())/2600))}});
+  gsap.ticker.add(()=>{SG*=.95});
+  // the painting leans a touch toward the cursor
+  if(hc){const qx=gsap.quickTo(hc,"x",{duration:1.6,ease:"power3"}),qy=gsap.quickTo(hc,"y",{duration:1.6,ease:"power3"});
+    addEventListener("pointermove",e=>{qx((e.clientX/innerWidth-.5)*-16);qy((e.clientY/innerHeight-.5)*-8)})}
+  document.fonts.ready.then(()=>ScrollTrigger.refresh());
 }
+/* sections play their small app moments as they arrive */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.35});
+$$(".row").forEach(r=>io.observe(r));
+
+/* ---------- the intro: the hero's search IS the app's ⌘K, and the app grows around it ---------- */
+let intro=null;
+const chrome=["#win .frame","#sb","#main"],FULL="inset(0px 0px 0px 0px round 14px)",PALR="inset(110px 270px 456px 270px round 14px)";
+function playIntro(){
+  if(intro)intro.kill();closeTerm();st.screen="home";st.scope="all";render();
+  st.pal=true;st.pi=0;$("#pq").value="";$("#win").classList.add("palon");drawPal();
+  gsap.set(chrome,{opacity:0});gsap.set(["#win .frame","#win .body"],{clipPath:PALR});gsap.set("#sb",{x:-24});gsap.set("#main",{y:24});gsap.set("#scrim",{opacity:0});
+  gsap.set("#pal",{opacity:0,y:20,scale:1.12});gsap.set("#boxhold",{opacity:1,left:806,top:24,scale:1});gsap.set("#hint",{opacity:0});
+  const tl=intro=gsap.timeline({onComplete:()=>intro=null});
+  tl.from(["#h1","#under"],{opacity:0,y:18,duration:.8,ease:"power3.out",stagger:.1},0);
+  tl.to("#pal",{opacity:1,y:0,duration:.8,ease:"power3.out"},.4);
+  tl.from("#boxhold",{y:30,opacity:0,duration:.7,ease:"back.out(1.8)"},.7);
+  const q="redirect";
+  [...q].forEach((c,i)=>tl.call(()=>{$("#pq").value=q.slice(0,i+1);st.pi=0;drawPal()},null,1.6+i*.13));
+  box.open(tl,2.9);
+  // merge: the window paints in behind the search, the search settles into place
+  tl.set("#win .frame",{opacity:1},3.5);tl.to(["#win .frame","#win .body"],{clipPath:FULL,duration:1.2,ease:"power3.inOut"},3.5);
+  tl.to("#sb",{opacity:1,x:0,duration:1,ease:"power3.out"},3.6);
+  tl.to("#main",{opacity:1,y:0,duration:1,ease:"power3.out"},3.7);
+  tl.to("#pal",{scale:1,duration:1,ease:"power3.inOut"},3.5);
+  tl.to("#scrim",{opacity:1,duration:.6},3.9);
+  box.close(tl,3.6);
+  tl.to(GUST,{g:1,duration:.7,ease:"power2.out"},3.5).to(GUST,{g:0,duration:2.6,ease:"sine.inOut"},4.2);
+  tl.to("#boxhold",{left:12,top:40,scale:.32,duration:.9,ease:"power3.inOut"},4);
+  tl.to("#boxhold",{opacity:0,duration:.25},4.75);
+  // ↵ on the first hit: the real app resumes it straight away
+  tl.call(()=>{const h=$(".hit.on");h&&h.animate([{transform:"scale(1)"},{transform:"scale(.97)"},{transform:"scale(1)"}],{duration:250})},null,5.4);
+  tl.call(()=>{closePal();resume(S[0])},null,5.7);tl.call(closeTerm,null,11.5);
+  tl.to("#hint",{opacity:1,y:0,duration:.4,ease:"back.out(2)"},8.4);
+  tl.to("#hint",{opacity:0,duration:.4},12);
+}
+function endIntro(){if(!intro)return;intro.kill();intro=null;
+  gsap.set(chrome,{opacity:1,x:0,y:0});gsap.set(["#win .frame","#win .body"],{clipPath:FULL});gsap.set("#boxhold",{opacity:0});gsap.set(["#h1","#under"],{opacity:1,y:0});gsap.set("#pal",{scale:1,opacity:1,y:0});
+  if(st.pal&&$("#pq").value)closePal()}
+$("#win").addEventListener("pointerdown",endIntro,true);
+$("#replay").onclick=()=>{scrollTo({top:0,behavior:"smooth"});playIntro()};
+addEventListener("resize",sizeHero);
+document.fonts.ready.then(playIntro);
 </script>
 </body>
 </html>
