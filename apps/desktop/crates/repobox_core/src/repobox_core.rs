@@ -1,10 +1,9 @@
-//! Codedeck's domain: finds projects, reads agent sessions, matches them. No UI.
+//! Repobox's domain: finds projects, reads agent sessions, matches them. No UI.
 
 pub mod avatar;
 pub mod git;
 pub mod index;
 pub mod launch;
-pub mod license;
 pub mod matcher;
 pub mod model;
 pub mod scan;

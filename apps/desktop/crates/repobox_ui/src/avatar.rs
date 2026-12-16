@@ -7,7 +7,7 @@ const BODIES: &[u32] = &[
 ];
 
 /// The robot face from the mascot: body, dark visor with a lit slit, grill.
-/// `name = None` draws the red Codedeck mascot itself.
+/// `name = None` draws the red Repobox mascot itself.
 #[derive(IntoElement)]
 pub struct Avatar {
     name: Option<SharedString>,

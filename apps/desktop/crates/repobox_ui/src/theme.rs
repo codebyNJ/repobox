@@ -1,6 +1,6 @@
 use gpui_kit::{App, Global, Hsla, rgb, rgba};
 
-/// The prototype's CSS tokens (29-prototype-v22.html), light and dark.
+/// The design tokens, light and dark (listed in docs/design-system.md).
 #[derive(Clone, Debug)]
 pub struct Theme {
     pub dark: bool,

@@ -1,4 +1,4 @@
-//! Codedeck's design system: tokens, fonts, motion and the pieces screens are built from.
+//! Repobox's design system: tokens, fonts, motion and the pieces screens are built from.
 
 pub mod avatar;
 pub mod card;

@@ -365,12 +365,14 @@ impl Shell {
                     .pb(px(16.))
                     .gap(px(9.))
                     .child(Avatar::mascot().size(24.))
+                    // The wordmark is drawn once from Boska (assets/brand), so the font itself isn't shipped.
                     .child(
-                        div()
-                            .font_family(SERIF)
-                            .italic()
-                            .text_size(px(21.))
-                            .child("repobox"),
+                        svg()
+                            .path("brand/wordmark.svg")
+                            .w(px(72.4))
+                            .h(px(21.2))
+                            .flex_shrink_0()
+                            .text_color(theme.ink),
                     ),
             )
             .child(find)
