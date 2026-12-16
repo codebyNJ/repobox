@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       desktop: ${{ steps.diff.outputs.desktop }}
+      web: ${{ steps.diff.outputs.web }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,11 +38,12 @@ jobs:
           if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             files=$(git diff --name-only "$BASE" HEAD)
           else
-            files="apps/desktop/ (new branch: check everything)"
+            files=$'apps/desktop/\napps/web/'  # new branch: check everything
           fi
           echo "$files"
           has() { echo "$files" | grep -qE "$1" && echo true || echo false; }
           echo "desktop=$(has '^apps/desktop/|^\.github/workflows/ci\.yml$')" >> "$GITHUB_OUTPUT"
+          echo "web=$(has '^apps/web/|^\.github/workflows/ci\.yml$')" >> "$GITHUB_OUTPUT"
 
   pr-title:
     if: github.event_name == 'pull_request'
@@ -80,10 +82,35 @@ jobs:
       # Only repobox_core has tests, and it has no UI deps, so this skips a second GPUI build.
       - run: cargo test -p repobox_core
 
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec biome ci .
+      # next build also type-checks
+      - run: pnpm build
+
   # The one required check: fails if any job above failed or was cancelled; skipped jobs are fine.
   ci:
     if: always()
-    needs: [changes, pr-title, desktop]
+    needs: [changes, pr-title, desktop, web]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

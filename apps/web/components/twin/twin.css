@@ -1,0 +1,991 @@
+/* The app window: a twin of the real GPUI app. Every rule is scoped to .win so the page's own
+   classes (.pill, .card, .top …) can't leak in or out. Tokens match repobox_ui's theme. */
+.win {
+  --bg: #fff;
+  --card: #fff;
+  --soft: #f5f5f3;
+  --soft2: #ededea;
+  --hi: #ececea;
+  --seg: rgba(14, 14, 15, 0.055);
+  --ink: #111112;
+  --ink2: #4f4f55;
+  --ink3: #8a8a90;
+  --ink4: #c4c4c7;
+  --line: #ebebe8;
+  --line2: #dfdfdb;
+  --live: #2ea56a;
+  --amber: #9a5c17;
+  --warn: #fbf0e1;
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  border-radius: 14px;
+  user-select: none;
+}
+.win.dark {
+  --bg: #000;
+  --card: #000;
+  --soft: #202024;
+  --soft2: #2a2a2f;
+  --hi: #232327;
+  --seg: rgba(255, 255, 255, 0.06);
+  --ink: #f2f2f3;
+  --ink2: #b5b5bb;
+  --ink3: #7f7f87;
+  --ink4: #4b4b52;
+  --line: #24242a;
+  --line2: #313138;
+  --amber: #e3a55c;
+  --warn: #33261a;
+}
+.win .frame {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 50px 110px -30px rgba(12, 32, 18, 0.6);
+}
+.win .body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* sidebar */
+.win .sb {
+  width: 215px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  padding: 14px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.win .lights {
+  display: flex;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.win .lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.win .lights i:nth-child(2) {
+  background: #febc2e;
+}
+.win .lights i:nth-child(3) {
+  background: #28c840;
+}
+.win .logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 6px 14px;
+  font:
+    italic 400 24px / 1 Boska,
+    serif;
+}
+.win .logo img {
+  width: 24px;
+}
+.win .sfield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  padding: 0 10px;
+  color: var(--ink3);
+  margin-bottom: 12px;
+  width: 100%;
+}
+.win .sfield span {
+  flex: 1;
+  text-align: left;
+}
+.win .sfield kbd {
+  font: 10.5px var(--mono);
+}
+.win .ni {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  width: 100%;
+  text-align: left;
+}
+.win .ni:hover {
+  background: var(--soft);
+}
+.win .ni.on {
+  background: var(--hi);
+  font-weight: 500;
+}
+.win .ni span {
+  flex: 1;
+}
+.win .ni em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.win .ni .ic,
+.win .ni .lg {
+  color: var(--ink2);
+}
+.win .ni .lg.claude {
+  color: #d97757;
+}
+.win .ni.on .ic {
+  color: var(--ink);
+}
+.win .sbh {
+  font: 10.5px var(--mono);
+  color: var(--ink3);
+  padding: 18px 10px 6px;
+}
+.win .sbstat {
+  font-size: 11.5px;
+  color: var(--ink3);
+  padding: 8px 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.win .sbstat i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+/* main */
+.win .main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 28px 28px 96px;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+.win .screen {
+  animation: twin-in 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes twin-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.win .banner {
+  position: relative;
+  height: 230px;
+  background: #333 center 60% / cover;
+  color: #fff;
+  padding: 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.win .banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.08) 70%);
+}
+.win .banner > * {
+  position: relative;
+}
+.win .banner h2 {
+  font:
+    italic 400 42px / 1 var(--serif-app),
+    serif;
+  letter-spacing: -0.01em;
+  margin-top: 16px;
+}
+.win .banner p {
+  font-size: 14.5px;
+  margin: 12px 0 14px;
+}
+.win .banner .stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  width: 355px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.win .banner .stat b {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.win .banner small {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  font-size: 11px;
+  opacity: 0.9;
+}
+.win .tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.win .tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.4s var(--spring),
+    border-color 0.2s;
+}
+.win .tile:hover {
+  border-color: var(--ink4);
+}
+.win .tile:active {
+  transform: scale(0.98);
+}
+.win .mark {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.win .mark .lg {
+  width: 16px;
+  height: 16px;
+}
+.win .tile .t {
+  flex: 1;
+  min-width: 0;
+}
+.win .tile .t p {
+  font-size: 14px;
+  font-weight: 500;
+}
+.win .tile .t small {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.win .tbtn {
+  width: 36px;
+  height: 30px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--card);
+  transition: transform 0.35s var(--spring);
+}
+.win .tbtn:hover {
+  background: var(--soft);
+}
+.win .tbtn:active,
+.win .tbtn.press {
+  transform: scale(0.9);
+  background: var(--soft2);
+}
+.win .ph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 14px;
+}
+.win .ph h3 {
+  font-size: 19px;
+  font-weight: 500;
+  flex: 1;
+}
+.win .pinput {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 34px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 0 10px;
+  color: var(--ink3);
+}
+.win .pinput input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  min-width: 0;
+}
+.win .pinput kbd {
+  font: 10.5px var(--mono);
+}
+.win .seg {
+  display: inline-flex;
+  background: var(--seg);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.win .seg button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink3);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+.win .seg button:hover {
+  color: var(--ink);
+}
+.win .seg button.on {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.win .seg.ic3 button {
+  padding: 0 9px;
+}
+.win .seg.sm button {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.win .frow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.win .grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.win .grid.compact {
+  grid-template-columns: repeat(3, 1fr);
+}
+.win .card {
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    transform 0.4s var(--spring),
+    border-color 0.2s;
+  background: var(--card);
+}
+.win .card:hover {
+  border-color: var(--ink4);
+}
+.win .card:active {
+  transform: scale(0.985);
+}
+.win .card .top {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 0 13px;
+  padding: 16px;
+}
+.win .card .av {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  grid-row: span 3;
+}
+.win .card .nm {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.win .card .when {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.win .card .path {
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+  grid-column: 2 / 4;
+  margin-top: 3px;
+}
+.win .card .pills {
+  grid-column: 2 / 4;
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  align-items: center;
+}
+.win .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--ink2);
+}
+.win .pill.warn {
+  background: var(--warn);
+  color: var(--amber);
+  font-weight: 500;
+}
+.win .pill .ic {
+  width: 12px;
+  height: 12px;
+}
+.win .stk {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.win .stk .ic {
+  width: 15px;
+  height: 15px;
+}
+.win .card .bot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 9px 16px;
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+.win .card .bot em {
+  margin-left: auto;
+  font:
+    italic 400 14px var(--serif-app),
+    serif;
+}
+.win .ed {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  transition: transform 0.4s var(--spring);
+}
+.win .ed:hover {
+  transform: scale(1.12);
+}
+.win .ed .ic {
+  width: 14px;
+  height: 14px;
+}
+.win .ed::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  border: 1.5px solid var(--bg);
+}
+.win .grid.compact .card .top {
+  grid-template-columns: 34px 1fr auto;
+  padding: 13px;
+}
+.win .grid.compact .card .av {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.win .grid.compact .card .nm {
+  font-size: 14.5px;
+}
+.win .grid.compact .card .bot {
+  display: none;
+}
+.win .lrow {
+  display: grid;
+  grid-template-columns: 28px 1.2fr 1.4fr 1fr 70px 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 6px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.win .lrow:hover {
+  background: var(--soft);
+}
+.win .lrow img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.win .empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--ink3);
+}
+
+/* sessions */
+.win .sh {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.win .sh h2 {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+}
+.win .sh .meta {
+  font-size: 13px;
+  color: var(--ink3);
+  padding-bottom: 3px;
+  flex: 1;
+}
+.win .glabel {
+  font: 10.5px var(--mono);
+  color: var(--ink3);
+  padding: 18px 0 6px;
+}
+.win .srow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+.win .srow .t {
+  flex: 1;
+  min-width: 0;
+}
+.win .srow .t p {
+  font-size: 14px;
+  font-weight: 500;
+}
+.win .srow .t small {
+  display: block;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.win .srow .sp {
+  max-width: 180px;
+  cursor: pointer;
+}
+.win .srow .sp img {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.win .srow .sp:hover {
+  background: var(--soft2);
+}
+.win .srow .n {
+  width: 76px;
+  text-align: right;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.win .srow .a {
+  width: 36px;
+  text-align: right;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.win .gel {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--card);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    transform 0.35s var(--spring);
+}
+.win .srow:hover .gel,
+.win .gel.press {
+  opacity: 1;
+}
+.win .gel:active,
+.win .gel.press {
+  transform: scale(0.92);
+}
+
+/* project */
+.win .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink3);
+  font-size: 12.5px;
+}
+.win .back:hover {
+  color: var(--ink);
+}
+.win .back .ic {
+  transform: rotate(180deg);
+  width: 13px;
+  height: 13px;
+}
+.win .phd {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 18px;
+}
+.win .phd img {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+}
+.win .phd h2 {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.win .acts {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  align-items: center;
+}
+.win .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  font-size: 12.5px;
+  background: var(--card);
+  transition: transform 0.35s var(--spring);
+}
+.win .btn:hover {
+  background: var(--soft);
+}
+.win .btn:active {
+  transform: scale(0.94);
+}
+.win .pcols {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 28px;
+  margin-top: 24px;
+}
+.win .side h4 {
+  font-size: 12.5px;
+  color: var(--ink3);
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+.win .side .box {
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+}
+.win .bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 44px;
+  margin-top: 12px;
+}
+.win .bars i {
+  flex: 1;
+  background: var(--ink);
+  border-radius: 2px;
+  min-height: 3px;
+}
+.win .bars i.z {
+  background: var(--line2);
+}
+
+/* settings */
+.win .set {
+  max-width: 640px;
+}
+.win .sg {
+  margin-top: 26px;
+}
+.win .sg h4 {
+  font: 10.5px var(--mono);
+  color: var(--ink3);
+  margin-bottom: 6px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.win .sr {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.win .sr > div {
+  flex: 1;
+}
+.win .sr p {
+  font-weight: 500;
+}
+.win .sr small {
+  color: var(--ink3);
+  font-size: 12px;
+}
+.win .note {
+  font-size: 12.5px;
+  color: var(--ink2);
+  line-height: 1.55;
+}
+
+/* palette */
+.win .scrim {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+}
+.win .pal {
+  position: absolute;
+  left: 270px;
+  top: 110px;
+  width: 640px;
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  display: none;
+  transform-origin: 50% 0;
+  color: var(--ink);
+}
+.win.palon .pal {
+  display: block;
+}
+.win.palon .scrim {
+  pointer-events: auto;
+}
+.win .pal .q {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.win .pal .q input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  font: 15px var(--sans);
+  background: none;
+  color: var(--ink);
+}
+.win .pal .q input::placeholder {
+  color: var(--ink3);
+}
+.win .pal .hits {
+  padding: 6px;
+  max-height: 420px;
+  overflow: auto;
+}
+.win .hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.win .hit.on {
+  background: var(--hi);
+}
+.win .hit img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.win .hit .x {
+  flex: 1;
+  min-width: 0;
+}
+.win .hit .m {
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.win .hit .s {
+  font-size: 11.5px;
+  color: var(--ink3);
+  max-width: 150px;
+}
+.win .hit .w {
+  width: 30px;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.win .pal .ft {
+  display: flex;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  font: 11px var(--mono);
+  color: var(--ink3);
+}
+
+/* the box rides on the palette during the intro */
+.win .boxhold {
+  position: absolute;
+  left: 806px;
+  top: 24px;
+  width: 84px;
+  height: 84px;
+  z-index: 8;
+  pointer-events: none;
+}
+.win .boxw {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+.win .box3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.win .bf {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12%;
+  background: #d84f3f;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+.win .bf.f {
+  transform: translateZ(42px);
+}
+.win .bf.k {
+  transform: rotateY(180deg) translateZ(42px);
+}
+.win .bf.r {
+  transform: rotateY(90deg) translateZ(42px);
+  background: #c34232;
+}
+.win .bf.l {
+  transform: rotateY(-90deg) translateZ(42px);
+  background: #c34232;
+}
+.win .bf.d {
+  transform: rotateX(-90deg) translateZ(42px);
+  background: #9e3427;
+}
+.win .bf.in {
+  background: #5a1e17;
+  border-color: #5a1e17;
+  transform: rotateX(90deg) translateZ(39px);
+  border-radius: 10%;
+}
+.win .bf.lid {
+  background: #ef7867;
+  backface-visibility: visible;
+}
+.win .bf.f img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Terminal.app window opened by Resume */
+.win .term {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 540px;
+  background: #1d1d1f;
+  color: #e8e8ea;
+  border-radius: 11px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 24px 60px rgba(0, 0, 0, 0.35);
+  font: 12.5px / 1.7 var(--mono);
+  z-index: 9;
+  overflow: hidden;
+}
+.win .term .tb {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  background: #2a2a2c;
+  font: 12px var(--sans);
+  color: #a5a5ab;
+}
+.win .term .tb .lights {
+  padding: 0;
+  gap: 7px;
+}
+.win .term .tb .lights i {
+  width: 11px;
+  height: 11px;
+}
+.win .term .tb .lights i:first-child {
+  cursor: pointer;
+}
+.win .term .tb span:last-child {
+  flex: 1;
+  text-align: center;
+  margin-right: 50px;
+}
+.win .term pre {
+  padding: 12px 16px 16px;
+  font: inherit;
+  white-space: pre-wrap;
+  min-height: 130px;
+}
+.win .term .p {
+  color: #8a8a90;
+}
+.win .term .g {
+  color: #7fd18f;
+}
+.win .term .car {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: #e8e8ea;
+  vertical-align: -3px;
+  animation: blink 1s steps(1) infinite;
+}
