@@ -40,11 +40,17 @@ HOME=/tmp/repobox-demo target/release/Repobox
 
 ### Website
 
-Static HTML for now (`apps/web/index.html`), moving to Next.js.
+Next.js (App Router), [pnpm](https://pnpm.io) and Node 22 or later.
 
 ```sh
-python3 -m http.server 8000 -d apps/web   # http://localhost:8000
+cd apps/web
+pnpm install
+pnpm dev                            # http://localhost:3000
+pnpm exec biome check --write .     # format and lint
+pnpm build                          # production build (also type-checks)
 ```
+
+The page's words live in `lib/content.ts` (the FAQ and the search-engine data both read from it). The app demo's made-up projects live in `lib/demo.ts`.
 
 ## Rules
 
@@ -66,12 +72,13 @@ type(scope): summary
 
 | App | Checks |
 | --- | --- |
-| desktop | `cargo fmt --check`, `clippy -D warnings`, `cargo test` (on macOS 15) |
+| desktop | `cargo fmt --check`, `clippy -D warnings`, `cargo test -p repobox_core` (on macOS 15) |
+| web | `biome ci`, `next build` (on Ubuntu) |
 | every PR | the PR title format |
 
 The single required check, `ci`, passes when every job that ran passed.
 
-**Formatting.** Don't argue with the formatter. Rust uses `rustfmt` (`max_width = 100`). `.editorconfig` sets spacing for everything else: 4 spaces in Rust, 2 elsewhere, LF line endings.
+**Formatting.** Don't argue with the formatter. Rust uses `rustfmt` and the website uses Biome, both at a line width of 100. `.editorconfig` sets spacing for everything else: 4 spaces in Rust, 2 elsewhere, LF line endings.
 
 **Code style (desktop).**
 - No `unwrap()` and no `dbg!` (clippy denies both). Return errors with `anyhow` or handle them.

@@ -2,5 +2,4 @@ target/
 .DS_Store
 .vercel/
 /film/
-apps/web/assets/repobox-film.mp4
 /design/
