@@ -1,40 +1,25 @@
 # Repobox
 
-[![App](https://github.com/codebyNJ/repobox/actions/workflows/app.yml/badge.svg)](https://github.com/codebyNJ/repobox/actions/workflows/app.yml)
+[![CI](https://github.com/codebyNJ/repobox/actions/workflows/ci.yml/badge.svg)](https://github.com/codebyNJ/repobox/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
 A Mac app that finds every Claude Code, Codex and OpenCode chat on your computer, sorts them by project, and reopens any of them in one keystroke.
 
 | Folder | What's in it |
 | --- | --- |
-| `app/` | The macOS app, in Rust on GPUI (via `gpui-kit`) |
-| `site/` | The landing page: one static `index.html` and its assets |
-| `docs/` | Architecture notes (`gpui-architecture.md`) |
+| [`apps/desktop`](apps/desktop) | The Mac app, in Rust on GPUI |
+| [`apps/web`](apps/web) | The website |
+| [`docs`](docs) | How it works inside |
 
-## App
-
-```sh
-cd app
-cargo run -p repobox          # the app
-cargo test -p repobox_core    # logic tests
-./packaging/bundle.sh         # target/release/Repobox.app, with the mascot app icon
-```
-
-- `crates/repobox`: the app (window, menus, actions, screens)
-- `crates/repobox_ui`: the design system (theme, springs, gel buttons, squish knob, cards)
-- `crates/repobox_core`: plain Rust, no UI (scan, agent session readers, matching, cache, watcher, launch)
-- `assets/`: fonts, icons and paintings embedded in the binary
-- `packaging/`: Info.plist, the app icon and its generator, and `demo-home.py` for marketing captures with made-up projects
-
-## Site
+## Run it
 
 ```sh
-python3 -m http.server 8000 -d site   # http://localhost:8000
+cd apps/desktop
+cargo run -p repobox
 ```
 
-Deployed to Vercel from `site/`. No build step.
+macOS 13 or later. Setup, rules and releases are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Checks and releases
+## License
 
-- Every push and pull request that touches `app/` runs `cargo fmt`, `clippy` and the tests on macOS.
-- Push a tag like `v0.1.0` to build `Repobox.app` and attach it to a draft GitHub release. Builds are ad-hoc signed until Developer ID signing is set up.
-- The landing page explorations (Concepts I–IV) are kept at the `landing-concepts` tag.
+[MIT](LICENSE). Fonts, icons, paintings and some adapted code keep their own licenses, listed in [`apps/desktop/assets/CREDITS.md`](apps/desktop/assets/CREDITS.md).

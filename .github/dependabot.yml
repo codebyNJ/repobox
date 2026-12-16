@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /apps/desktop
+    schedule: { interval: weekly }
+    groups:
+      cargo: { patterns: ["*"] }
+    commit-message: { prefix: "chore(desktop)" }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+    commit-message: { prefix: "ci" }

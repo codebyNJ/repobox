@@ -1,0 +1,20 @@
+#!/bin/sh
+# Fast format checks on staged files. CI runs the full set (clippy, tests, build).
+# Enable once per clone:  git config core.hooksPath .githooks
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$staged" | grep -q '^apps/desktop/.*\.rs$'; then
+  (cd apps/desktop && cargo fmt --all --check >/dev/null 2>&1) || {
+    echo "pre-commit: Rust code is not formatted. Run: (cd apps/desktop && cargo fmt --all)"
+    exit 1
+  }
+fi
+
+web=$(echo "$staged" | grep '^apps/web/' | sed 's#^apps/web/##')
+if [ -n "$web" ] && [ -d apps/web/node_modules ]; then
+  # shellcheck disable=SC2086
+  (cd apps/web && pnpm exec biome check --no-errors-on-unmatched $web) || {
+    echo "pre-commit: Run: (cd apps/web && pnpm exec biome check --write)"
+    exit 1
+  }
+fi

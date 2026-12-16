@@ -1,0 +1,104 @@
+# Contributing to Repobox
+
+Thanks for helping. This page is the whole rulebook: how to set up, what CI checks, and how changes get merged.
+
+## The repo
+
+| Folder | What | Stack |
+| --- | --- | --- |
+| `apps/desktop` | The Mac app | Rust, GPUI (`gpui-kit`) |
+| `apps/web` | The website | Next.js |
+| `docs` | How things work inside | Markdown |
+
+## Set up
+
+Turn on the pre-commit hook once per clone. It checks formatting of the files you're committing, nothing else, so it's fast:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+### Mac app
+
+You need macOS 13 or later and [rustup](https://rustup.rs). The Rust version is pinned in `apps/desktop/rust-toolchain.toml`, and rustup installs it on first use.
+
+```sh
+cd apps/desktop
+cargo run -p repobox                # run the app
+cargo test --workspace              # tests
+cargo fmt --all                     # format
+cargo clippy --workspace --all-targets -- -D warnings
+./packaging/bundle.sh               # build target/release/Repobox.app
+```
+
+To try it with made-up projects instead of your own, build a demo home and point the app at it:
+
+```sh
+python3 packaging/demo-home.py /tmp/repobox-demo
+HOME=/tmp/repobox-demo target/release/Repobox
+```
+
+### Website
+
+Static HTML for now (`apps/web/index.html`), moving to Next.js.
+
+```sh
+python3 -m http.server 8000 -d apps/web   # http://localhost:8000
+```
+
+## Rules
+
+**Branches.** Work on a branch and open a pull request into `main`. Nobody pushes to `main` directly, the maintainer included.
+
+**PR titles** follow [Conventional Commits](https://www.conventionalcommits.org) with a scope, because the title becomes the commit message on `main`:
+
+```
+type(scope): summary
+```
+
+- Types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` `revert`
+- Scopes: `desktop` `web` `repo` `docs` `ci` `deps`
+- Examples: `feat(desktop): show the branch in the palette`, `fix(web): stop the hero overflowing on phones`, `docs: explain the Codex reader`
+
+**Merging.** PRs are squash-merged once the `ci` check is green. One PR, one commit on `main`.
+
+**What CI runs.** Only the jobs for the app you changed:
+
+| App | Checks |
+| --- | --- |
+| desktop | `cargo fmt --check`, `clippy -D warnings`, `cargo test` (on macOS 15) |
+| every PR | the PR title format |
+
+The single required check, `ci`, passes when every job that ran passed.
+
+**Formatting.** Don't argue with the formatter. Rust uses `rustfmt` (`max_width = 100`). `.editorconfig` sets spacing for everything else: 4 spaces in Rust, 2 elsewhere, LF line endings.
+
+**Code style (desktop).**
+- No `unwrap()` and no `dbg!` (clippy denies both). Return errors with `anyhow` or handle them.
+- One crate root per crate named after it (`src/repobox_core.rs`), no `mod.rs`, tests inline next to the code.
+- `repobox_core` stays free of UI code.
+
+**No fake data in the app.** Repobox only shows what is really on the user's Mac. Made-up projects belong in `packaging/demo-home.py` and the website's demo, nowhere else.
+
+**Privacy.** Repobox reads local files. Any new network call needs a clear reason in the PR, and the privacy list on the website must be updated to match. Today the only one is DiceBear, for project avatars.
+
+## Releases (maintainer)
+
+Desktop releases are tagged `desktop-vX.Y.Z` ([SemVer](https://semver.org)).
+
+1. Open a PR that bumps `version` in `apps/desktop/crates/repobox/Cargo.toml`, titled `chore(desktop): release X.Y.Z`. Merge it.
+2. Tag `main` and push the tag:
+   ```sh
+   git checkout main && git pull
+   git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z
+   ```
+3. The Release workflow checks the tag matches the version, builds `Repobox.app`, and attaches a zip to a **draft** release. Edit the notes, then publish.
+
+The website has no versions. Every merge to `main` deploys it.
+
+## Reporting problems
+
+- Bugs and ideas: open an issue.
+- Security problems: report privately, see [SECURITY.md](SECURITY.md).
+
+By contributing you agree that your work is released under the [MIT License](LICENSE) and that you'll follow the [Code of Conduct](CODE_OF_CONDUCT.md).
