@@ -7,31 +7,46 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_TERM_COLOR: always
+
 jobs:
-  # Which apps changed? Jobs below run only for those.
+  # Which apps changed? Later jobs run only for those. Plain git, no third-party action.
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      desktop: ${{ steps.filter.outputs.desktop }}
+      desktop: ${{ steps.diff.outputs.desktop }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: dorny/paths-filter@v3
-        id: filter
+      - uses: actions/checkout@v7
         with:
-          filters: |
-            desktop:
-              - "apps/desktop/**"
-              - ".github/workflows/ci.yml"
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BASE" HEAD)
+          else
+            files="apps/desktop/ (new branch: check everything)"
+          fi
+          echo "$files"
+          has() { echo "$files" | grep -qE "$1" && echo true || echo false; }
+          echo "desktop=$(has '^apps/desktop/|^\.github/workflows/ci\.yml$')" >> "$GITHUB_OUTPUT"
 
   pr-title:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - env:
           TITLE: ${{ github.event.pull_request.title }}
@@ -47,23 +62,30 @@ jobs:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
     runs-on: macos-15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # PRs restore main's cache but never write their own, so the cache stays one warm copy.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      # Only repobox_core has tests, and it has no UI deps, so this skips a second GPUI build.
+      - run: cargo test -p repobox_core
 
   # The one required check: fails if any job above failed or was cancelled; skipped jobs are fine.
   ci:
     if: always()
     needs: [changes, pr-title, desktop]
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1

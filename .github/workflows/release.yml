@@ -13,8 +13,11 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Tag matches the app version
         run: |
           v=$(sed -n 's/^version = "\(.*\)"/\1/p' apps/desktop/crates/repobox/Cargo.toml | head -1)
