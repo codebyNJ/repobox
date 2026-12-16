@@ -9,11 +9,11 @@ publish = false
 [workspace.dependencies]
 repobox_core = { path = "crates/repobox_core" }
 repobox_ui = { path = "crates/repobox_ui" }
-gpui-kit = { version = "=0.10.0", default-features = false }
+gpui-kit = { version = "=0.13.0", default-features = false }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 notify = "9"
 dirs = "7"
 rust-embed = "8"
