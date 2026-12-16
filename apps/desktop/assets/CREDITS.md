@@ -4,8 +4,8 @@ Repobox's own code is MIT (see `/LICENSE`). These parts come from others and kee
 
 | Path | What | License |
 | --- | --- | --- |
-| `fonts/instrument-sans-*`, `fonts/geist-mono-*` | Instrument Sans, Geist Mono (via Fontsource) | SIL Open Font License 1.1 |
-| `fonts/boska-*` | Boska by Indian Type Foundry (via Fontshare) | Fontshare license; being removed from the repo |
+| `fonts/instrument-sans-*`, `fonts/instrument-serif-*`, `fonts/geist-mono-*` | Instrument Sans, Instrument Serif, Geist Mono | SIL Open Font License 1.1, see `../LICENSES/OFL-1.1.txt` |
+| `brand/wordmark.svg` | The word "repobox" set in Boska (Indian Type Foundry) and converted to outlines; the font itself is not included | Drawn from Boska under Fontshare's terms |
 | `icons/stack/`, `icons/ide/cursor.svg`, `icons/ide/zed.svg` | Simple Icons | CC0 1.0 |
 | `icons/ide/vscode.svg` | homarr-labs/dashboard-icons | Apache-2.0 |
 | `icons/ui/` | Lucide | ISC |
