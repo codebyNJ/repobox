@@ -1,0 +1,25 @@
+.nav {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 22px var(--gutter);
+  font-size: 15px;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: auto;
+  font: italic 400 28px / 1 var(--display);
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .link {
+    display: none;
+  }
+}

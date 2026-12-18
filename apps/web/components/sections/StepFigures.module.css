@@ -1,0 +1,245 @@
+/* Small pieces of the app shown over each step's painting. They use the app's own tokens and
+   play once their step scrolls into view ([data-visible] is set by <Reveal>). */
+.window {
+  --bg: #fff;
+  --soft: #f5f5f3;
+  --hi: #ececea;
+  --ink: #111112;
+  --ink2: #4f4f55;
+  --ink3: #8a8a90;
+  --line: #ebebe8;
+  --line2: #dfdfdb;
+  --amber: #9a5c17;
+  --warn: #fbf0e1;
+  --live: #2ea56a;
+  position: relative;
+  z-index: 2;
+  width: min(86%, 520px);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 30px 70px -24px rgba(10, 25, 15, 0.55);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.header small {
+  margin-left: auto;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.5s,
+    transform 0.7s var(--spring);
+  transition-delay: calc(var(--i) * 140ms + 300ms);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+[data-visible] .row {
+  opacity: 1;
+  transform: none;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: none;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.text b {
+  display: block;
+  font-weight: 500;
+}
+.text small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.uncommitted {
+  font-size: 11.5px;
+  color: var(--amber);
+  background: var(--warn);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* i: the scan bar fills */
+.scan {
+  height: 3px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.scan i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--live);
+  transition: width 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.3s;
+}
+[data-visible] .scan i {
+  width: 100%;
+}
+
+/* ii: each chat drops into its project */
+.landing {
+  position: relative;
+  width: 118px;
+  height: 24px;
+  flex: none;
+}
+.landing span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  transition:
+    opacity 0.4s,
+    transform 0.6s var(--spring);
+  transition-delay: calc(var(--i) * 220ms + 1100ms);
+}
+.loose {
+  background: var(--soft);
+  color: var(--ink3);
+  font-family: var(--mono);
+}
+.project {
+  background: #fff;
+  border: 1px solid var(--line2);
+  opacity: 0;
+  transform: translateY(-14px) scale(0.8);
+}
+.project img {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+[data-visible] .loose {
+  opacity: 0;
+  transform: translateY(12px) scale(0.8);
+}
+[data-visible] .project {
+  opacity: 1;
+  transform: none;
+}
+
+/* iii: the palette, then the terminal */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+.query {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.query > i:first-child {
+  color: var(--ink3);
+}
+.caret {
+  width: 1.5px;
+  height: 18px;
+  background: var(--ink);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hits {
+  padding: 6px;
+}
+.hit {
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.hit.selected {
+  background: var(--hi);
+}
+.hit .avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.meta {
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.terminal {
+  position: relative;
+  z-index: 2;
+  width: min(86%, 520px);
+  margin-top: -18px;
+  margin-left: 10%;
+  background: #1d1d1f;
+  color: #e8e8ea;
+  border-radius: 11px;
+  font: 12px / 1.75 var(--mono);
+  padding: 14px 16px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.5s 1.3s,
+    transform 0.8s var(--spring) 1.3s;
+}
+[data-visible] .terminal {
+  opacity: 1;
+  transform: none;
+}
+.dim {
+  color: #8a8a90;
+}
+.prompt {
+  color: #5fd28f;
+}

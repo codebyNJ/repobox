@@ -1,0 +1,34 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.4s var(--spring);
+}
+.button:hover {
+  transform: scale(1.05);
+}
+.button:active {
+  transform: scale(0.95);
+}
+.button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.lg {
+  height: 54px;
+  padding: 0 28px;
+}
+.sm {
+  padding: 9px 18px;
+  font-size: 15px;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}

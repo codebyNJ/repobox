@@ -9,36 +9,53 @@
 
 ```
 app/
-  layout.tsx              fonts, metadata (title, description, Open Graph, canonical), Fontshare link
-  page.tsx                JSON-LD, then Hero → HowItWorks → Privacy → Pricing → Footer
-  globals.css             the page's styles
+  layout.tsx              fonts, metadata (from lib/site.ts), the Fontshare link
+  page.tsx                JSON-LD, then the sections in order; nothing else
+  globals.css             design tokens and base styles only
   icon.svg                favicon (the mascot)
   opengraph-image.jpg     1200×630 social card (static; see below)
 components/
-  Hero.tsx                client: nav, headline, the app twin, scroll parallax, cursor lean
-  HowItWorks.tsx          the three steps, each with a small app fragment over a painting
-  Sections.tsx            Privacy (ledger), Pricing (ticket + FAQ), Footer
-  LivingPainting.tsx      client: the WebGL shader that makes a painting breathe
-  Reveal.tsx              client: adds .in when a row scrolls into view (CSS does the animation)
-  marks.tsx               icons, agent pills, the download button
-  twin/                   the working app twin (client)
-    AppTwin.tsx           state, palette, terminal, keyboard, the intro timeline
-    screens.tsx           Sidebar, Home, Sessions, Project, Settings
-    Box3D.tsx             the red box in the intro
-    twin.css              styles, all scoped under .win
+  ui/                     reusable pieces, each with its own .module.css
+    Button.tsx            pill links; DownloadButton
+    Icon.tsx              Icon (masks from public/app) and AgentMark
+    AgentList.tsx         "Works with" chips, AgentName, withAgentMarks()
+    Section.tsx           Container, SectionHeading (kicker + two-line headline)
+    Painting.tsx          the living WebGL painting and its museum Credit
+    Reveal.tsx            sets data-visible when it scrolls into view (CSS plays the rest)
+    Kbd.tsx               Kbd and withKeys() for shortcuts in copy
+  sections/               one component per page section, each with its own .module.css
+    Nav, Hero, HowItWorks (+ StepFigures: the app pieces over each painting), Privacy, Faq, Footer
+  twin/                   the working app twin (client components)
+    TwinStage.tsx         scales the 1180×740 window to fit; the hint bubble; "Watch again"
+    AppTwin.tsx           state, the intro timeline, keyboard shortcuts
+    model.ts              view and settings types, defaults, the paintings and editors
+    Sidebar / Palette / Terminal / Box3D   the window's pieces
+    parts.tsx             shared bits: Segmented, Pill, GitPills, EditorButton, SessionList…
+    screens/              Home, Sessions, Project, Settings
+    search.ts             the palette's matching (same rules as the app's palette.rs)
 lib/
-  content.ts              every word that's used in more than one place (see below)
+  site.ts                 name, address, title, description, GitHub links
+  content.ts              every word on the page, as typed data (FAQ also feeds the JSON-LD)
+  agents.ts               the three agents: name, history folder, resume command, mark colour
   demo.ts                 the made-up projects and sessions (same as packaging/demo-home.py)
+  time.ts                 "3h" / "Yesterday" / plurals
   motion.ts               shared motion state read by the shaders every frame
 public/                   app/ (UI icons), av/ (project avatars), img/ (paintings, agent marks, mascot)
 ```
 
+## Conventions
+
+- **Styles:** CSS Modules next to each component. Tokens (`--ink`, `--paper`, `--display`, `--gutter`, …) live in `globals.css`; the twin's light and dark tokens live on its window (`AppTwin.module.css`), so dark mode swaps variables only. A parent never overrides a child's own properties through `className`; pass a prop (`size`, `align`) instead, so the CSS order doesn't matter.
+- **Copy:** components hold no sentences. Change words in `lib/content.ts`; change facts (links, address) in `lib/site.ts`.
+- **Agents:** add or change one in `lib/agents.ts`; the chips, marks, ledger, twin and resume commands follow.
+- **Names:** plain words (`session.title`, `AgentMark`), no abbreviations.
+
 ## Where to change things
 
-- **Copy, FAQ, price, download link, privacy ledger:** `lib/content.ts`. The visible FAQ and the JSON-LD both read from it.
-- **Site address:** `SITE_URL` in `lib/content.ts`. It's the temporary Vercel URL until there's a domain, and it feeds the canonical link and the absolute social-image URL.
+- **Copy, FAQ, privacy ledger:** `lib/content.ts`. The visible FAQ and the JSON-LD both read from it.
+- **Site address and links:** `lib/site.ts`. The address is the temporary Vercel URL until there's a domain, and it feeds the canonical link and the absolute social-image URL.
 - **The demo's projects and chats:** `lib/demo.ts`. Times are "minutes ago", so nothing reads the clock while prerendering. The twin reads the clock once after mount, for the greeting and day groups.
-- **The price is a placeholder** (`PRICE_USD`, `TRIAL_DAYS`) until pricing is decided.
+- **Pricing:** there is none on the page until it's decided.
 
 ## How the moving parts work
 
@@ -50,11 +67,10 @@ public/                   app/ (UI icons), av/ (project avatars), img/ (painting
 - It renders at 0.8× CSS pixels, pauses off screen, and frees its WebGL context on unmount.
 - Without WebGL it falls back to a still image.
 
-**The intro.** A ~12 second GSAP timeline in `AppTwin.tsx`:
-1. The headline fades in.
-2. The palette types "redirect" while the box opens.
-3. The window paints in around the palette.
-4. The first hit resumes, and the terminal types the real resume command.
+**The intro.** The headline rises in with CSS. Then a ~12 second GSAP timeline in `AppTwin.tsx`:
+1. The palette types "redirect" while the box opens.
+2. The window paints in around the palette.
+3. The first hit resumes, and the terminal types the real resume command.
 
 Clicking the window or pressing ⌘K ends it. People who set "reduce motion" get the still app.
 

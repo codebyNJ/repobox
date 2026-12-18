@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
-import { DESCRIPTION, SHARE_TITLE, SITE_NAME, SITE_URL, TITLE } from "@/lib/content";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -17,12 +17,17 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(site.url),
   alternates: { canonical: "/" },
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { type: "website", siteName: SITE_NAME, title: SHARE_TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: DESCRIPTION },
+  title: site.title,
+  description: site.description,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: site.shareTitle,
+    description: site.description,
+  },
+  twitter: { card: "summary_large_image", title: site.shareTitle, description: site.description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

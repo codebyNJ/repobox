@@ -1,0 +1,74 @@
+.section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 780px;
+  margin-top: 40px;
+  overflow: hidden;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+.credit {
+  right: 28px;
+  bottom: 22px;
+}
+.placard {
+  position: relative;
+  z-index: 2;
+  margin-left: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+  width: min(560px, calc(100% - 2 * var(--gutter)));
+  background: var(--paper);
+  border-radius: 22px;
+  padding: 40px 40px 30px;
+}
+.lede {
+  color: var(--ink2);
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 16px 0 22px;
+}
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.ledger td {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--ink2);
+}
+.ledger .path {
+  font: 13.5px var(--mono);
+  color: var(--ink);
+  padding-right: 14px;
+}
+.agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.ledger .verb {
+  text-align: right;
+  font: 13px var(--mono);
+  white-space: nowrap;
+  padding-left: 12px;
+}
+.ledger .reads {
+  color: var(--leaf);
+}
+.ledger .writes {
+  color: var(--amber);
+}
+.ledger .sends {
+  color: var(--poppy);
+}
+
+@media (max-width: 860px) {
+  .placard {
+    padding: 28px 24px;
+  }
+}

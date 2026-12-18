@@ -1,0 +1,258 @@
+/* Small pieces several screens share. Colours come from the window's tokens (AppTwin). */
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.lights i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.lights i:nth-child(2) {
+  background: #febc2e;
+}
+.lights i:nth-child(3) {
+  background: #28c840;
+}
+.lights.small {
+  padding: 0;
+  gap: 7px;
+}
+.lights.small i {
+  width: 11px;
+  height: 11px;
+}
+.close {
+  display: block;
+  cursor: pointer;
+}
+
+.avatar {
+  flex: none;
+}
+
+/* segmented control */
+.seg {
+  display: inline-flex;
+  background: var(--seg);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg > button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink3);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+.seg > button:hover {
+  color: var(--ink);
+}
+.seg > button.on {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.seg.iconOnly > button {
+  padding: 0 9px;
+}
+.seg.small > button {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--ink2);
+}
+.pill.warn {
+  background: var(--warn);
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.stack {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+/* the round "open in your editor" button, with the default-editor dot */
+.editor {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--ink);
+  transition: transform 0.4s var(--spring);
+}
+.editor:hover {
+  transform: scale(1.12);
+}
+.editor::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  border: 1.5px solid var(--bg);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  font-size: 12.5px;
+  background: var(--card);
+  transition: transform 0.35s var(--spring);
+}
+.button:hover {
+  background: var(--soft);
+}
+.button:active {
+  transform: scale(0.94);
+}
+
+/* an agent's mark on a soft square */
+.agentTile {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--ink3);
+}
+
+/* a screen's title row */
+.titleRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.title {
+  font: 400 30px / 1 var(--display);
+  letter-spacing: -0.02em;
+  margin-top: 14px;
+}
+.meta {
+  font-size: 13px;
+  color: var(--ink3);
+  padding-bottom: 3px;
+  flex: 1;
+}
+
+/* sessions, grouped by day */
+.dayLabel {
+  font: 10.5px var(--mono);
+  color: var(--ink3);
+  padding: 18px 0 6px;
+}
+.session {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+.sessionText {
+  flex: 1;
+  min-width: 0;
+}
+.sessionText p {
+  font-size: 14px;
+  font-weight: 500;
+}
+.sessionText small {
+  display: block;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.projectChip {
+  max-width: 180px;
+  cursor: pointer;
+}
+.projectChip img {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.projectChip:hover {
+  background: var(--soft2);
+}
+.prompts,
+.age {
+  text-align: right;
+  font: 11.5px var(--mono);
+  color: var(--ink3);
+}
+.prompts {
+  width: 76px;
+}
+.age {
+  width: 36px;
+}
+.resume {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--card);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    transform 0.35s var(--spring);
+}
+.session:hover .resume,
+.resume[data-pressed] {
+  opacity: 1;
+}
+.resume:active,
+.resume[data-pressed] {
+  transform: scale(0.92);
+}

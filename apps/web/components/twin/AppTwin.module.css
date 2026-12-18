@@ -1,0 +1,75 @@
+/* The app window. Its tokens match repobox_ui's theme; every piece inside reads them, so
+   switching to dark only swaps these variables. */
+.window {
+  --bg: #fff;
+  --card: #fff;
+  --soft: #f5f5f3;
+  --soft2: #ededea;
+  --hi: #ececea;
+  --seg: rgba(14, 14, 15, 0.055);
+  --ink: #111112;
+  --ink2: #4f4f55;
+  --ink3: #8a8a90;
+  --ink4: #c4c4c7;
+  --line: #ebebe8;
+  --line2: #dfdfdb;
+  --live: #2ea56a;
+  --amber: #9a5c17;
+  --warn: #fbf0e1;
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  border-radius: 14px;
+  user-select: none;
+}
+.window.dark {
+  --bg: #000;
+  --card: #000;
+  --soft: #202024;
+  --soft2: #2a2a2f;
+  --hi: #232327;
+  --seg: rgba(255, 255, 255, 0.06);
+  --ink: #f2f2f3;
+  --ink2: #b5b5bb;
+  --ink3: #7f7f87;
+  --ink4: #4b4b52;
+  --line: #24242a;
+  --line2: #313138;
+  --amber: #e3a55c;
+  --warn: #33261a;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 50px 110px -30px rgba(12, 32, 18, 0.6);
+}
+.body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 28px 28px 96px;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+.screen {
+  animation: enter 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

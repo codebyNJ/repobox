@@ -50,7 +50,7 @@ pnpm exec biome check --write .     # format and lint
 pnpm build                          # production build (also type-checks)
 ```
 
-The page's words live in `lib/content.ts` (the FAQ and the search-engine data both read from it). The app demo's made-up projects live in `lib/demo.ts`.
+The page's words live in `lib/content.ts` (the FAQ and the search-engine data both read from it), links and the site address in `lib/site.ts`, and the app demo's made-up projects in `lib/demo.ts`. Styles are CSS Modules next to each component; see [docs/web.md](docs/web.md).
 
 ## Rules
 

@@ -1,0 +1,58 @@
+/* The Terminal.app window Resume opens. */
+.terminal {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  z-index: 9;
+  width: 540px;
+  overflow: hidden;
+  background: #1d1d1f;
+  color: #e8e8ea;
+  border-radius: 11px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 24px 60px rgba(0, 0, 0, 0.35);
+  font: 12.5px / 1.7 var(--mono);
+}
+.terminal[hidden] {
+  display: none;
+}
+.titleBar {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  background: #2a2a2c;
+  font: 12px var(--sans);
+  color: #a5a5ab;
+}
+.title {
+  flex: 1;
+  text-align: center;
+  margin-right: 50px;
+}
+.screen {
+  padding: 12px 16px 16px;
+  font: inherit;
+  white-space: pre-wrap;
+  min-height: 130px;
+}
+.dim {
+  color: #8a8a90;
+}
+.prompt {
+  color: #7fd18f;
+}
+.caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: #e8e8ea;
+  vertical-align: -3px;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
