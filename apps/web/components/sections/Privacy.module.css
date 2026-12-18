@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   min-height: 780px;
-  margin-top: 40px;
+  margin-top: var(--section);
   overflow: hidden;
 }
 .backdrop {
@@ -70,5 +70,22 @@
 @media (max-width: 860px) {
   .placard {
     padding: 28px 24px;
+  }
+}
+/* on phones each row becomes two lines: the path, then what and the verb */
+@media (max-width: 600px) {
+  .ledger tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-top: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  .ledger td {
+    border-top: 0;
+    padding: 2px 0;
+  }
+  .ledger .path {
+    grid-column: 1 / -1;
+    padding-right: 0;
   }
 }

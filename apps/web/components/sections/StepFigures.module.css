@@ -226,6 +226,7 @@
   border-radius: 11px;
   font: 12px / 1.75 var(--mono);
   padding: 14px 16px;
+  overflow-wrap: anywhere;
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
   opacity: 0;
   transform: translateY(24px);
@@ -242,4 +243,18 @@
 }
 .prompt {
   color: #5fd28f;
+}
+
+/* on phones the window fills the painting and drops the branch and stack tags */
+@media (max-width: 600px) {
+  .window {
+    width: calc(100% - 24px);
+  }
+  .terminal {
+    width: calc(100% - 36px);
+    margin-left: 24px;
+  }
+  .tag {
+    display: none;
+  }
 }

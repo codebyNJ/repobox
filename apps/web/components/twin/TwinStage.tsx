@@ -4,64 +4,42 @@ import { useEffect, useRef } from "react";
 import { AppTwin, type TwinHandle } from "./AppTwin";
 import styles from "./TwinStage.module.css";
 
+export type { TwinHandle };
+
 const WINDOW_WIDTH = 1180;
 
 type Props = {
-  /** the bubble's line once the intro is over */
+  /** what the bubble above the window says once the intro is over */
   hint: string;
-  /** the line under the window */
-  note: string;
-  replayLabel: string;
-  ref?: React.Ref<HTMLDivElement>;
+  ref?: React.Ref<TwinHandle>;
 };
 
-/** The app twin at its real size (1180×740), scaled to fit, with its hint bubble above it
- *  and a "watch again" line below. */
-export function TwinStage({ hint, note, replayLabel, ref }: Props) {
-  const stage = useRef<HTMLDivElement | null>(null);
+/** The app twin at its real size (1180×740), scaled to the width of its parent, with its
+ *  hint bubble above it. */
+export function TwinStage({ hint, ref }: Props) {
+  const stage = useRef<HTMLDivElement>(null);
   const scaler = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
-  const twin = useRef<TwinHandle>(null);
 
   useEffect(() => {
-    const fit = () => {
-      if (stage.current && scaler.current)
-        scaler.current.style.transform = `scale(${stage.current.offsetWidth / WINDOW_WIDTH})`;
-    };
-    fit();
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
+    const el = stage.current;
+    if (!el) return;
+    const fit = new ResizeObserver(([entry]) => {
+      if (scaler.current)
+        scaler.current.style.transform = `scale(${entry.contentRect.width / WINDOW_WIDTH})`;
+    });
+    fit.observe(el);
+    return () => fit.disconnect();
   }, []);
 
   return (
-    <>
-      <div
-        className={styles.stage}
-        ref={(el) => {
-          stage.current = el;
-          if (typeof ref === "function") ref(el);
-          else if (ref) ref.current = el;
-        }}
-      >
-        <div className={styles.hint} ref={bubble}>
-          {hint}
-        </div>
-        <div className={styles.scaler} ref={scaler}>
-          <AppTwin ref={twin} hintRef={bubble} hint={hint} />
-        </div>
+    <div className={styles.stage} ref={stage}>
+      <div className={styles.hint} ref={bubble}>
+        {hint}
       </div>
-      <p className={styles.note}>
-        {note}{" "}
-        <button
-          type="button"
-          onClick={() => {
-            scrollTo({ top: 0, behavior: "smooth" });
-            twin.current?.replay();
-          }}
-        >
-          {replayLabel}
-        </button>
-      </p>
-    </>
+      <div className={styles.scaler} ref={scaler}>
+        <AppTwin ref={ref} hintRef={bubble} hint={hint} />
+      </div>
+    </div>
   );
 }

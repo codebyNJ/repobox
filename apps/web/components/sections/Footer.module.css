@@ -2,7 +2,6 @@
 .field {
   position: relative;
   height: min(92vh, 860px);
-  margin-top: 120px;
   overflow: hidden;
   color: #fff;
 }
@@ -17,7 +16,11 @@
   text-align: center;
   color: var(--ink);
 }
-.closing a {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
   margin-top: 30px;
 }
 .wordmark {
@@ -38,8 +41,9 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 12px 24px;
-  padding: 22px var(--gutter) 26px;
+  padding: 24px var(--gutter) 28px;
   font-size: 15px;
   color: var(--ink2);
 }

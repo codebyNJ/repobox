@@ -1,4 +1,4 @@
-import { DownloadButton } from "@/components/ui/Button";
+import { DownloadButton, GitHubButton } from "@/components/ui/Button";
 import { Painting } from "@/components/ui/Painting";
 import { SectionHeading } from "@/components/ui/Section";
 import { footer } from "@/lib/content";
@@ -13,7 +13,10 @@ export function Footer() {
         </div>
         <div className={styles.closing}>
           <SectionHeading headline={footer.headline} />
-          <DownloadButton />
+          <div className={styles.actions}>
+            <DownloadButton />
+            <GitHubButton />
+          </div>
         </div>
         <div className={styles.wordmark} aria-hidden="true">
           repobox
