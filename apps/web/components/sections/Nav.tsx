@@ -5,7 +5,7 @@ import styles from "./Nav.module.css";
 
 export function Nav() {
   return (
-    <nav className={styles.nav}>
+    <nav className={styles.nav} aria-label="Main">
       <a className={styles.wordmark} href="#top">
         <img src="/img/repobox-mascot.svg" width={26} alt="" />
         repobox

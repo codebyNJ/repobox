@@ -1,10 +1,9 @@
-/* The 1180×740 window, scaled to fit the stage (the scale is set from the stage's width). */
+/* The 1180×740 window at its real size, scaled down to the stage's width. */
 .stage {
   position: relative;
-  z-index: 5;
-  width: min(1180px, calc(100vw - 40px));
+  z-index: 1;
+  width: 100%;
   aspect-ratio: 1180 / 740;
-  margin: 56px auto 0;
 }
 .scaler {
   position: absolute;
@@ -14,6 +13,8 @@
   height: 740px;
   transform-origin: 0 0;
 }
+
+/* the bubble above the window: toasts and the intro's last line */
 .hint {
   position: absolute;
   left: 50%;
@@ -39,16 +40,4 @@
   border: 6px solid transparent;
   border-bottom: 0;
   border-top-color: var(--ink);
-}
-.note {
-  position: relative;
-  z-index: 5;
-  text-align: center;
-  padding: 30px 20px 0;
-  font-size: 15px;
-  color: var(--ink2);
-}
-.note button {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }

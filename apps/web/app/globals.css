@@ -8,6 +8,7 @@
   --ink: #111413;
   --ink2: #474b49;
   --line: rgba(22, 33, 27, 0.12);
+  --line-strong: rgba(22, 33, 27, 0.22);
   --leaf: #1f4a2c;
   --poppy: #d24a2f;
   --amber: #9a5c17;
@@ -15,10 +16,14 @@
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
   --page: 1180px;
   --gutter: 40px;
+  /* space above and below each section */
+  --section: clamp(96px, 11vw, 150px);
+  --nav-height: 72px;
 }
 @media (max-width: 860px) {
   :root {
     --gutter: 20px;
+    --nav-height: 64px;
   }
 }
 
@@ -31,6 +36,8 @@
 }
 html {
   scroll-behavior: smooth;
+  /* anchors land below the sticky nav */
+  scroll-padding-top: var(--nav-height);
 }
 body {
   font:
@@ -53,4 +60,14 @@ button {
   background: none;
   border: 0;
   cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

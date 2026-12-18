@@ -22,7 +22,7 @@ import { Terminal, type TerminalRun } from "./Terminal";
 export type TwinHandle = { replay: () => void };
 
 type Props = {
-  ref: React.Ref<TwinHandle>;
+  ref?: React.Ref<TwinHandle>;
   /** the bubble above the window: toasts and the intro's last line show in it */
   hintRef: RefObject<HTMLDivElement | null>;
   /** what the bubble says once the intro is over */

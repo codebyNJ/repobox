@@ -1,8 +1,8 @@
 .section {
-  padding: 150px 0 40px;
+  padding: var(--section) 0 0;
 }
 .heading {
-  margin-bottom: 90px;
+  margin-bottom: clamp(56px, 7vw, 88px);
 }
 
 .step {
@@ -10,7 +10,9 @@
   grid-template-columns: 5fr 7fr;
   gap: 72px;
   align-items: center;
-  margin-bottom: 130px;
+}
+.step + .step {
+  margin-top: clamp(72px, 9vw, 112px);
 }
 .step.flipped {
   grid-template-columns: 7fr 5fr;
@@ -41,7 +43,9 @@
 .figure {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  min-width: 0;
   aspect-ratio: 7 / 5.6;
   overflow: hidden;
   border-radius: 22px;
@@ -67,10 +71,15 @@
 @media (max-width: 860px) {
   .step,
   .step.flipped {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
   .step.flipped .text {
     order: 0;
+  }
+  /* on phones the app piece sets the height, with room below for the credit */
+  .figure {
+    aspect-ratio: auto;
+    padding: 40px 0 64px;
   }
 }

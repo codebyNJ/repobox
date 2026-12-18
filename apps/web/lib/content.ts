@@ -13,7 +13,9 @@ export type Artwork = { src: string; credit: string };
 export const nav: NavLink[] = [
   { label: "How it works", href: "#how" },
   { label: "Privacy", href: "#privacy" },
+  { label: "Open source", href: "#open-source" },
   { label: "FAQ", href: "#faq" },
+  { label: "GitHub", href: site.links.github },
 ];
 
 export const hero = {
@@ -104,6 +106,16 @@ export const privacy = {
   ] satisfies LedgerRow[],
 };
 
+export const openSource = {
+  kicker: "Open source",
+  headline: { title: "Read every line.", accent: "It's open source." } satisfies Headline,
+  body: "Repobox is MIT licensed. The app is written in Rust on GPUI, and this website sits in the same repository. Build it yourself in three commands.",
+  facts: ["MIT license", "Rust + GPUI", "macOS 13 or later"],
+  contributing: "Contributing guide",
+  /** typed into the terminal card, one line at a time */
+  commands: [`git clone ${site.links.github}`, "cd repobox/apps/desktop", "cargo run -p repobox"],
+};
+
 export type FaqItem = {
   question: string;
   answer: string;
@@ -113,6 +125,7 @@ export type FaqItem = {
 
 export const faq = {
   title: "Questions",
+  more: { text: "Something else?", link: "Open an issue on GitHub." },
   items: [
     {
       question: "What is Repobox?",
@@ -151,8 +164,10 @@ export const footer = {
   } satisfies Artwork,
   copyright: "© 2026 Repobox",
   links: [
-    { label: "Privacy", href: "#privacy" },
     { label: "GitHub", href: site.links.github },
+    { label: "MIT License", href: site.links.license },
+    { label: "Contributing", href: site.links.contributing },
+    { label: "Privacy", href: "#privacy" },
   ] satisfies NavLink[],
 };
 

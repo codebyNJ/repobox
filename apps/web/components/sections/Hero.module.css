@@ -1,115 +1,105 @@
 .hero {
-  position: relative;
-  padding-bottom: 10px;
-}
-
-/* the painting behind the top of the page; its height is set from where the window sits */
-.backdrop {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 0;
-  width: 100%;
-  overflow: hidden;
-}
-.backdrop::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 22%;
-  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
-  pointer-events: none;
-}
-.painting {
-  will-change: transform;
-}
-.credit {
-  right: 24px;
-  top: 84px;
+  padding-top: clamp(28px, 5vh, 64px);
 }
 
 .copy {
-  position: relative;
-  z-index: 5;
-  will-change: transform, opacity;
-}
-/* a soft white glow so the headline reads over the painting */
-.copy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 48%;
-  width: min(1100px, 96vw);
-  height: 150%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 255, 255, 0.88),
-    rgba(255, 255, 255, 0.62) 55%,
-    rgba(255, 255, 255, 0)
-  );
-  pointer-events: none;
+  padding: 0 var(--gutter);
+  text-align: center;
 }
 .title {
-  margin-top: 5vh;
-  font: 500 clamp(44px, 5.6vw, 92px) / 1 var(--display);
-  letter-spacing: -0.025em;
-  text-align: center;
+  font: 500 clamp(44px, 5.8vw, 92px) / 0.98 var(--display);
+  letter-spacing: -0.03em;
 }
 .title i {
   font-style: italic;
   font-weight: 500;
 }
 .lede {
-  max-width: 640px;
+  max-width: 600px;
   margin: 22px auto 0;
-  text-align: center;
   font-size: 20px;
   line-height: 1.55;
-}
-.agents {
-  text-align: center;
+  color: var(--ink2);
 }
 .agents > * {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 12px;
   justify-content: center;
-  align-items: center;
-  margin-top: 30px;
+  margin-top: 28px;
 }
 .note {
-  font-size: 15px;
-  font-weight: 500;
+  margin-top: 14px;
+  font: 13px var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--ink2);
 }
 
-/* the headline and buttons rise in as the page opens */
+/* the painting, as a big rounded frame with the working app inside */
+.frame {
+  --inset: clamp(24px, 4.5vw, 64px);
+  position: relative;
+  isolation: isolate;
+  width: min(1320px, calc(100% - 2 * var(--gutter)));
+  margin: clamp(36px, 5.5vh, 60px) auto 0;
+  padding: var(--inset);
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--paper2);
+}
+.painting {
+  will-change: transform;
+}
+.credit {
+  right: 20px;
+  bottom: calc(var(--inset) / 2 - 13px);
+}
+.stage {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.demoNote {
+  padding: 22px var(--gutter) 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.demoNote button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the copy rises in as the page opens */
 @media (prefers-reduced-motion: no-preference) {
-  .title,
-  .actions {
-    animation: rise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  .copy > * {
+    animation: rise 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) both;
   }
-  .actions {
-    animation-delay: 0.1s;
+  .copy > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .copy > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .copy > :nth-child(n + 4) {
+    animation-delay: 0.18s;
   }
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
 }
 
 @media (max-width: 860px) {
-  .lede,
-  .agents {
-    padding: 0 20px;
+  .frame {
+    border-radius: 18px;
   }
-  /* on phones the credit would sit on the headline */
+  /* on phones the credit would cover the window */
   .credit {
     display: none;
   }

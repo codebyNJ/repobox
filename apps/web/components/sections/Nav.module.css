@@ -1,11 +1,31 @@
+/* Sticky at the top of every section. It gains a hairline once the page scrolls (in browsers
+   with scroll-driven animations; elsewhere it simply stays without one). */
 .nav {
-  position: relative;
-  z-index: 5;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 22px var(--gutter);
+  height: var(--nav-height);
+  padding: 0 var(--gutter);
   font-size: 15px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: 0 1px 0 transparent;
+}
+@supports (animation-timeline: scroll()) {
+  .nav {
+    animation: rule linear both;
+    animation-timeline: scroll();
+    animation-range: 0 80px;
+  }
+}
+@keyframes rule {
+  to {
+    box-shadow: 0 1px 0 var(--line);
+  }
 }
 .wordmark {
   display: flex;
@@ -14,11 +34,14 @@
   margin-right: auto;
   font: italic 400 28px / 1 var(--display);
 }
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.link {
+  color: var(--ink2);
+  transition: color 0.2s;
 }
-@media (max-width: 860px) {
+.link:hover {
+  color: var(--ink);
+}
+@media (max-width: 960px) {
   .link {
     display: none;
   }

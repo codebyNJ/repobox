@@ -16,7 +16,7 @@ app/
   opengraph-image.jpg     1200×630 social card (static; see below)
 components/
   ui/                     reusable pieces, each with its own .module.css
-    Button.tsx            pill links; DownloadButton
+    Button.tsx            pill links (primary, secondary); DownloadButton, GitHubButton
     Icon.tsx              Icon (masks from public/app) and AgentMark
     AgentList.tsx         "Works with" chips, AgentName, withAgentMarks()
     Section.tsx           Container, SectionHeading (kicker + two-line headline)
@@ -24,9 +24,10 @@ components/
     Reveal.tsx            sets data-visible when it scrolls into view (CSS plays the rest)
     Kbd.tsx               Kbd and withKeys() for shortcuts in copy
   sections/               one component per page section, each with its own .module.css
-    Nav, Hero, HowItWorks (+ StepFigures: the app pieces over each painting), Privacy, Faq, Footer
+    Nav (sticky), Hero, HowItWorks (+ StepFigures: the app pieces over each painting), Privacy,
+    OpenSource, Faq, Footer
   twin/                   the working app twin (client components)
-    TwinStage.tsx         scales the 1180×740 window to fit; the hint bubble; "Watch again"
+    TwinStage.tsx         scales the 1180×740 window to its parent's width; the hint bubble
     AppTwin.tsx           state, the intro timeline, keyboard shortcuts
     model.ts              view and settings types, defaults, the paintings and editors
     Sidebar / Palette / Terminal / Box3D   the window's pieces
@@ -75,7 +76,7 @@ public/                   app/ (UI icons), av/ (project avatars), img/ (painting
 Clicking the window or pressing ⌘K ends it. People who set "reduce motion" get the still app.
 
 **Scroll.** Native scroll. Smooth-scroll libraries were tried and felt sticky. GSAP ScrollTrigger handles three things:
-- It scrubs the hero painting's parallax and lifts the headline away.
+- It scrubs the hero painting's drift inside its rounded frame.
 - It feeds scroll speed to the grass.
 - It drives the cursor lean, through `quickTo`.
 
