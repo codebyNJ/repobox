@@ -2,7 +2,11 @@
 
 Newest first. Each entry says what was chosen, why, and what it rules out.
 
-**2026-12-16: Launch free for now.** Charging needs a signed app, a payment provider, licence keys and a trial. Agent formats can also change under us, and paying users expect same-day fixes. The price on the page is a placeholder. `license.rs` was removed rather than kept unused.
+**2026-12-18: The website shows no price.** Pricing is undecided, so the pricing section, the FAQ answer and the JSON-LD offer are gone. The hero says "Open source · macOS 13+" instead.
+
+**2026-12-18: Website code in CSS Modules and typed content.** Each component owns its styles; tokens live in `globals.css`; every word lives in `lib/content.ts` and every agent fact in `lib/agents.ts`. No Tailwind: the page is mostly bespoke art direction, where utility classes would only move the CSS into the markup.
+
+**2026-12-16: Launch free for now.** Charging needs a signed app, a payment provider, licence keys and a trial. Agent formats can also change under us, and paying users expect same-day fixes. `license.rs` was removed rather than kept unused.
 
 **2026-12-16: Fonts split between the site and the app.** Boska is Fontshare's (ITF) font, and its files can't sit in an open repo. So the site loads it from Fontshare's CDN, and the app's wordmark is an outline SVG of it. The app's live italic text uses Instrument Serif (OFL).
 

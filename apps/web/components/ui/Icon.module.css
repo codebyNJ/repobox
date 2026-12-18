@@ -1,0 +1,21 @@
+/* A one-colour SVG used as a mask, so it takes the text colour around it. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: var(--size, 15px);
+  height: var(--size, 15px);
+  background: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+
+/* Agent marks. */
+.claude {
+  --src: url(/img/claude.svg);
+}
+.codex {
+  --src: url(/img/codex.svg);
+}
+.opencode {
+  --src: url(/img/opencode.svg);
+}

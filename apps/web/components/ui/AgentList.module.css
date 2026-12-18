@@ -1,0 +1,27 @@
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+.list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.list .name {
+  background: #fff;
+  border: 1px solid #e3e5e3;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.list.start {
+  justify-content: flex-start;
+}

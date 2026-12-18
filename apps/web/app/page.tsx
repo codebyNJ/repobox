@@ -1,6 +1,8 @@
-import { Hero } from "@/components/Hero";
-import { HowItWorks } from "@/components/HowItWorks";
-import { Footer, Pricing, Privacy } from "@/components/Sections";
+import { Faq } from "@/components/sections/Faq";
+import { Footer } from "@/components/sections/Footer";
+import { Hero } from "@/components/sections/Hero";
+import { HowItWorks } from "@/components/sections/HowItWorks";
+import { Privacy } from "@/components/sections/Privacy";
 import { jsonLd } from "@/lib/content";
 
 export default function Page() {
@@ -15,7 +17,7 @@ export default function Page() {
       <main>
         <HowItWorks />
         <Privacy />
-        <Pricing />
+        <Faq />
       </main>
       <Footer />
     </>

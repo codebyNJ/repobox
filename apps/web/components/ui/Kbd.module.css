@@ -1,0 +1,6 @@
+.kbd {
+  font: 12px var(--mono);
+  border: 1px solid rgba(22, 33, 27, 0.25);
+  border-radius: 6px;
+  padding: 1px 6px;
+}

@@ -71,4 +71,4 @@ The readers skip what they can't parse. A format change shows up as chats missin
 5. **`repobox_core/src/launch.rs`**: add its resume command to `resume_command`.
 6. **`repobox/src/screens.rs`**: add it to `AGENTS` and `agent_icon`. Put its mark in `assets/icons/agent/` and credit it in `assets/CREDITS.md`.
 7. **`repobox/src/screens/settings.rs`**: add its folder to the Agents section.
-8. **Website:** add it to `AGENTS` and `LEDGER` in `apps/web/lib/content.ts`, so the privacy list stays true.
+8. **Website:** add it to `apps/web/lib/agents.ts` and to the privacy ledger in `apps/web/lib/content.ts`, so the privacy list stays true.

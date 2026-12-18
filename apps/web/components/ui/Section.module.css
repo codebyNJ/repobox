@@ -1,0 +1,30 @@
+.container {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.kicker {
+  font: 13px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.title {
+  font: 500 clamp(38px, 4.4vw, 68px) / 1.02 var(--display);
+  letter-spacing: -0.02em;
+}
+.kicker + .title {
+  margin-top: 14px;
+}
+.title i {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--leaf);
+}
+.title.md {
+  font-size: 34px;
+}
+.center {
+  text-align: center;
+}

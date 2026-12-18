@@ -26,7 +26,7 @@ The original HTML prototypes are private (`design/`, not in the repo). This page
 | `amber` / `warn_bg` | `#9a5c17` / `#fbf0e1` | `#e3a55c` / `#33261a` | "N uncommitted" pill |
 | `red` | `#e45e4d` | `#e45e4d` | The mascot's red, the brand accent |
 
-The website's app twin uses the same values (`apps/web/components/twin/twin.css`).
+The website's app twin uses the same values (`apps/web/components/twin/AppTwin.module.css`).
 
 ## Motion
 

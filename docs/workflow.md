@@ -61,7 +61,7 @@ No release exists yet, so the site's Download button currently 404s.
 ## Website deploys
 
 - Vercel builds `apps/web` on every push to a PR branch (preview) and to `main` (production). It skips when `apps/web` didn't change.
-- The production URL is temporary: https://repobox-nine.vercel.app. The custom domain comes later; then update `SITE_URL` in `apps/web/lib/content.ts`.
+- The production URL is temporary: https://repobox-nine.vercel.app. The custom domain comes later; then update `url` in `apps/web/lib/site.ts`.
 - A manual deploy is rarely needed: `cd apps/web && npx vercel deploy --prod`. The Vercel link lives in `apps/web/.vercel` (git-ignored).
 
 ## Still open
@@ -69,7 +69,7 @@ No release exists yet, so the site's Download button currently 404s.
 - **Signing:**
   - Developer ID signing and notarization ($99/year Apple Developer Program). Unsigned builds show the "unidentified developer" warning.
   - Then add signing to `release.yml` and a `.dmg`.
-- **Pricing:** the page shows a $15 / 15-day placeholder; `license.rs` was removed until there's a plan.
+- **Pricing:** undecided; the page says nothing about price, and `license.rs` was removed until there's a plan.
 - **Domain:** then canonical and social URLs.
 - **The first release**, so the Download button works.
 - **Code of Conduct contact:** the report address in `CODE_OF_CONDUCT.md` is still a placeholder.

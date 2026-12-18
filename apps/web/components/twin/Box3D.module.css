@@ -1,0 +1,64 @@
+/* The red box with the mascot on it, which rides on the palette during the intro.
+   Hidden unless the intro shows it. */
+.holder {
+  opacity: 0;
+  position: absolute;
+  left: 806px;
+  top: 24px;
+  z-index: 8;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+}
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+.box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12%;
+  background: #d84f3f;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+.front {
+  transform: translateZ(42px);
+}
+.back {
+  transform: rotateY(180deg) translateZ(42px);
+}
+.right {
+  transform: rotateY(90deg) translateZ(42px);
+  background: #c34232;
+}
+.left {
+  transform: rotateY(-90deg) translateZ(42px);
+  background: #c34232;
+}
+.bottom {
+  transform: rotateX(-90deg) translateZ(42px);
+  background: #9e3427;
+}
+.inside {
+  background: #5a1e17;
+  border-color: #5a1e17;
+  transform: rotateX(90deg) translateZ(39px);
+  border-radius: 10%;
+}
+.lid {
+  background: #ef7867;
+  backface-visibility: visible;
+}
+.front img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

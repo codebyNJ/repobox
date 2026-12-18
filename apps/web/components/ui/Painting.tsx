@@ -1,7 +1,9 @@
 "use client";
 
 import { type Ref, useEffect, useRef } from "react";
+import { cx } from "@/lib/cx";
 import { motion, prefersCalm, trackPointer } from "@/lib/motion";
+import styles from "./Painting.module.css";
 
 type Props = {
   src: string;
@@ -11,6 +13,7 @@ type Props = {
   sky: number;
   /** vertical anchor when the image is cropped to cover (0 top, 1 bottom) */
   anchor?: number;
+  className?: string;
   ref?: Ref<HTMLCanvasElement>;
 };
 
@@ -29,7 +32,7 @@ void main(){float k=max(R.x/I.x,R.y/I.y);vec2 sz=I*k,px=v*R;vec2 u=(px-(R-sz)*ve
 
 /** A public-domain painting that breathes: the grass sways, parts under the cursor and takes
  *  the intro's gust and the scroll's speed; the sky drifts slowly. Falls back to a still image. */
-export function LivingPainting({ src, grass, sky, anchor = 0, ref }: Props) {
+export function Painting({ src, grass, sky, anchor = 0, className, ref }: Props) {
   const local = useRef<HTMLCanvasElement | null>(null);
   const fallback = useRef<HTMLImageElement | null>(null);
 
@@ -129,14 +132,19 @@ export function LivingPainting({ src, grass, sky, anchor = 0, ref }: Props) {
   return (
     <>
       <canvas
-        className="paint"
+        className={cx(styles.painting, className)}
         ref={(el) => {
           local.current = el;
           if (typeof ref === "function") ref(el);
           else if (ref) ref.current = el;
         }}
       />
-      <img ref={fallback} className="paint" src={src} alt="" hidden />
+      <img ref={fallback} className={cx(styles.painting, className)} src={src} alt="" hidden />
     </>
   );
+}
+
+/** A painting's museum credit. Place it with `className`. */
+export function Credit({ className, children }: { className?: string; children: string }) {
+  return <span className={cx(styles.credit, className)}>{children}</span>;
 }
