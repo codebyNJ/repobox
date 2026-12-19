@@ -1,4 +1,4 @@
-use super::{AGENTS, agent_icon, ago, by_day, group_label, stack_label, tilde};
+use super::{AGENTS, agent_icon, ago_phrase, by_day, group_label, stack_label, tilde};
 use crate::shell::{Screen, Shell};
 use repobox_core::{avatar, git, launch, now_ms};
 use repobox_ui::prelude::*;
@@ -238,9 +238,9 @@ impl Shell {
                         .text_size(px(12.5))
                         .text_color(theme.ink_2)
                         .child(format!(
-                            "Last commit “{}”, {} ago{}.",
+                            "Last commit “{}”, {}{}.",
                             h.last_subject,
-                            ago(h.last_ms),
+                            ago_phrase(h.last_ms),
                             project
                                 .branch
                                 .as_ref()

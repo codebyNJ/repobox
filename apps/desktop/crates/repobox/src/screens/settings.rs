@@ -1,4 +1,4 @@
-use super::{AGENTS, agent_icon, ago, installed_editors, tilde};
+use super::{AGENTS, agent_icon, ago_phrase, installed_editors, tilde};
 use crate::shell::Shell;
 use repobox_core::{
     Agent, index, launch, scan,
@@ -283,12 +283,10 @@ impl Shell {
         }));
 
         let scanned = if snapshot.scanned_ms > 0 {
-            match ago(snapshot.scanned_ms).as_str() {
-                "now" => {
-                    "Last scanned just now. Repobox also rescans when files change.".to_string()
-                }
-                age => format!("Last scanned {age} ago. Repobox also rescans when files change."),
-            }
+            format!(
+                "Last scanned {}. Repobox also rescans when files change.",
+                ago_phrase(snapshot.scanned_ms)
+            )
         } else {
             "Repobox also rescans when files change.".into()
         };

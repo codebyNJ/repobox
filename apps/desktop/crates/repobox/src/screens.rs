@@ -114,6 +114,14 @@ pub fn ago(ms: i64) -> String {
     }
 }
 
+/// "just now" or "4m ago": `ago` for use in a sentence.
+pub fn ago_phrase(ms: i64) -> String {
+    match ago(ms).as_str() {
+        "now" => "just now".into(),
+        age => format!("{age} ago"),
+    }
+}
+
 pub fn tilde(path: &Path) -> String {
     match dirs_home().and_then(|home| path.strip_prefix(home).ok().map(|rest| rest.to_path_buf())) {
         Some(rest) => format!("~/{}", rest.display()),
