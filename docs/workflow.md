@@ -22,6 +22,7 @@ Private vulnerability reporting is on (repo Security tab).
 changes  ──┬── desktop (macOS 15)   if apps/desktop/ or ci.yml changed
            ├── web (Ubuntu)         if apps/web/ or ci.yml changed
 pr-title ──┤                        PRs only
+commits  ──┤                        PRs only
            └── ci                   always; fails if anything that ran failed or was cancelled
 ```
 
@@ -31,17 +32,20 @@ pr-title ──┤                        PRs only
   - Settings: `CARGO_INCREMENTAL=0`, no debug info.
   - The Rust cache is written only on `main`; PRs restore it. That's about 45 s warm and 5–6 min cold.
 - **web:** `pnpm install --frozen-lockfile`, `biome ci`, `next build` (which type-checks). About 40 s.
+- **commits:** runs `.githooks/commit-msg` over every commit in the PR and fails if it would remove a line, so no agent's attribution reaches `main` even from a clone without the hook. Commits on `main` from before this check still carry Claude's trailer; history isn't rewritten.
 - **Every job:** a timeout; checkout without persisted credentials; `contents: read`.
 - **Superseded runs** on the same branch are cancelled.
 - **No Dependabot.** Dependencies are updated by hand.
 
 The Rust version is pinned in `apps/desktop/rust-toolchain.toml` (1.98); rustup picks it up in CI too. Bump it by hand, in a PR.
 
-## Pre-commit hook (`.githooks/pre-commit`)
+## Git hooks (`.githooks/`)
 
-- **Enable:** `git config core.hooksPath .githooks`.
-- **Checks:** staged files only. `cargo fmt --check` if Rust changed, and `biome check` on the staged web files if `node_modules` exists.
-- **Not here:** clippy, tests and builds stay in CI, so commits stay fast.
+Enable once per clone: `git config core.hooksPath .githooks`.
+
+- **pre-commit:** staged files only. `cargo fmt --check` if Rust changed, and `biome check` on the staged web files if `node_modules` exists. Clippy, tests and builds stay in CI, so commits stay fast.
+- **commit-msg:** drops AI agents' attribution: `Co-authored-by:` trailers naming an agent (Claude, Codex, Copilot, Cursor, Gemini, OpenCode, Aider, Devin), agent trailers like `Claude-Session:`, and "Generated with …" lines. The subject line is never touched. A new agent goes in the `agents` list at the top of the file; CI picks it up from there.
+- **Claude Code** also reads `.claude/settings.json`, where `attribution.commit` is empty, so it doesn't write the trailer in the first place.
 
 ## Releases (desktop only)
 
