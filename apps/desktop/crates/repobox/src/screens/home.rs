@@ -1,4 +1,4 @@
-use super::{ago, stack_label, tilde};
+use super::{ago, ago_phrase, stack_label, tilde};
 use crate::shell::{Screen, Shell};
 use repobox_core::{
     Project, avatar, now_ms,
@@ -439,8 +439,8 @@ impl Shell {
                                                 "active now".to_string()
                                             } else {
                                                 format!(
-                                                    "{} ago · {}",
-                                                    ago(project.updated_ms),
+                                                    "{} · {}",
+                                                    ago_phrase(project.updated_ms),
                                                     match sessions {
                                                         0 => "no sessions".to_string(),
                                                         1 => "1 session".to_string(),
@@ -562,7 +562,7 @@ impl Shell {
                             .child(if live {
                                 "active now".to_string()
                             } else {
-                                format!("{} ago", ago(project.updated_ms))
+                                ago_phrase(project.updated_ms)
                             }),
                     )
                     .child(self.editor_buttons(&project.root, 24., cx))
@@ -707,7 +707,7 @@ impl Shell {
                     .child(if live {
                         "active now".to_string()
                     } else {
-                        format!("{} ago", ago(project.updated_ms))
+                        ago_phrase(project.updated_ms)
                     }),
             );
         let pills = h_flex()
