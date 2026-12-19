@@ -47,7 +47,7 @@ The Rust version is pinned in `apps/desktop/rust-toolchain.toml` (1.98); rustup 
 
 1. Bump `version` in `apps/desktop/crates/repobox/Cargo.toml` in a PR titled `chore(desktop): release X.Y.Z`, and merge it.
 2. Tag the release and push the tag: `git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z`.
-3. `release.yml` checks that the tag matches the version, runs `packaging/bundle.sh`, zips `Repobox.app` with `ditto`, and creates a **draft** release with generated notes.
+3. `release.yml` checks that the tag matches the version (the build is Apple silicon only; Intel Macs build from source), runs `packaging/bundle.sh`, zips `Repobox.app` with `ditto`, and creates a **draft** release with generated notes.
 4. Edit the draft and publish it. The website's Download button points at `releases/latest`.
 
 No release exists yet, so the site's Download button currently 404s.

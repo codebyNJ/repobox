@@ -21,7 +21,7 @@ export const nav: NavLink[] = [
 export const hero = {
   headline: { title: "All your AI coding chats.", accent: "In one box." } satisfies Headline,
   lede: "A Mac app that sorts your AI coding chats by project and reopens any of them in one keystroke.",
-  note: "Open source · macOS 13+",
+  note: "Open source · macOS 13+ · Apple silicon",
   painting: {
     src: "/img/vg-greenwheat.jpg",
     credit: "Vincent van Gogh, Green Wheat Field with Cypress, 1889",
@@ -152,6 +152,11 @@ export const faq = {
         "No. Repobox only reads files on your Mac. The one thing it sends is project names, to api.dicebear.com, to draw the project avatars.",
     },
     {
+      question: "Does it run on Intel Macs?",
+      answer:
+        "The download is built for Macs with Apple silicon. On an Intel Mac you can build it from source with the three commands in the Open source section.",
+    },
+    {
       question: "Do I need an account?",
       answer:
         "No. Download it, choose your code folders, and it works. There is nothing to sign in to.",
@@ -179,7 +184,8 @@ export const jsonLd = [
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: site.name,
-    operatingSystem: "macOS",
+    operatingSystem: "macOS 13 or later",
+    processorRequirements: "Apple silicon",
     applicationCategory: "DeveloperApplication",
     description: site.description,
   },
