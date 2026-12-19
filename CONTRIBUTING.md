@@ -99,7 +99,7 @@ Desktop releases are tagged `desktop-vX.Y.Z` ([SemVer](https://semver.org)).
    git checkout main && git pull
    git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z
    ```
-3. The Release workflow checks the tag matches the version, builds `Repobox.app`, and attaches a zip to a **draft** release. Edit the notes, then publish.
+3. The Release workflow checks the tag matches the version, builds `Repobox.app`, and attaches a zip to a **draft** release whose notes open with the install steps (`apps/desktop/packaging/release-notes.md`). Edit the notes, then publish.
 
 The website has no versions. Every merge to `main` deploys it.
 

@@ -11,6 +11,15 @@ A Mac app that finds every Claude Code, Codex and OpenCode chat on your computer
 | [`apps/web`](apps/web) | The website |
 | [`docs`](docs) | How it works inside |
 
+## Install
+
+1. Download the zip from [Releases](https://github.com/codebyNJ/repobox/releases/latest), unzip it, and drag Repobox into Applications. It needs a Mac with Apple silicon and macOS 13 or later.
+2. Repobox isn't signed with an Apple Developer ID yet, so macOS stops it the first time:
+   - **macOS 15 or later:** open Repobox and click **Done**. Then go to **System Settings → Privacy & Security** and click **Open Anyway** next to "Repobox was blocked".
+   - **macOS 13 or 14:** Control-click Repobox in Applications, choose **Open**, then **Open** again.
+
+   Or run `xattr -dr com.apple.quarantine /Applications/Repobox.app` in Terminal.
+
 ## Run it
 
 ```sh
@@ -18,7 +27,7 @@ cd apps/desktop
 cargo run -p repobox
 ```
 
-macOS 13 or later. Setup, rules and releases are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Builds on any Mac with macOS 13 or later. Setup, rules and releases are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
