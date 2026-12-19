@@ -12,11 +12,14 @@ Thanks for helping. This page is the whole rulebook: how to set up, what CI chec
 
 ## Set up
 
-Turn on the pre-commit hook once per clone. It checks formatting of the files you're committing, nothing else, so it's fast:
+Turn on the git hooks once per clone:
 
 ```sh
 git config core.hooksPath .githooks
 ```
+
+- `pre-commit` checks formatting of the files you're committing, nothing else, so it's fast.
+- `commit-msg` removes AI agents' attribution from your commit messages: `Co-authored-by: Claude` or `Codex` trailers and "Generated with" lines.
 
 ### Mac app
 
@@ -68,13 +71,15 @@ type(scope): summary
 
 **Merging.** PRs are squash-merged once the `ci` check is green. One PR, one commit on `main`.
 
+**AI agents.** Use whichever you like, but the history credits people only. CI fails a PR if any of its commits carries an agent's attribution; with the `commit-msg` hook on, yours never will. To clean commits you've already made, turn the hook on and run `git rebase -x 'git commit --amend --no-edit' origin/main`, then `git push --force-with-lease`. The repo's `.claude/settings.json` already stops Claude Code from adding the line.
+
 **What CI runs.** Only the jobs for the app you changed:
 
 | App | Checks |
 | --- | --- |
 | desktop | `cargo fmt --check`, `clippy -D warnings`, `cargo test -p repobox_core` (on macOS 15) |
 | web | `biome ci`, `next build` (on Ubuntu) |
-| every PR | the PR title format |
+| every PR | the PR title format, and no AI agent's attribution in its commits |
 
 The single required check, `ci`, passes when every job that ran passed.
 

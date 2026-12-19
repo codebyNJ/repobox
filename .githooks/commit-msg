@@ -1,0 +1,13 @@
+#!/bin/sh
+# Drops AI agents' attribution from the commit message: Co-authored-by trailers, agent trailers
+# like Claude-Session:, and "Generated with ..." lines. CI runs this same file over every PR commit.
+# ponytail: a name list; add an agent here when a new one starts signing its commits.
+agents='claude|anthropic|codex|openai|chatgpt|copilot|cursor|gemini|opencode|aider|devin'
+awk -v agents="$agents" '
+  { line = tolower($0) }
+  NR > 1 && line ~ "^co-authored-by:.*(" agents ")" { next }
+  NR > 1 && line ~ "^(" agents ")-[a-z-]+:[ \t]" { next }
+  NR > 1 && line ~ "^[^a-z0-9]*generated (with|by) \\[?(" agents ")" { next }
+  /^[ \t]*$/ { blank = "\n"; next }   # one blank line between paragraphs, none at the end
+  { printf "%s", blank; blank = ""; print }
+' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
