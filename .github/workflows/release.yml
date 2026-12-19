@@ -30,6 +30,9 @@ jobs:
           echo "VERSION=$v" >> "$GITHUB_ENV"
       - run: ./apps/desktop/packaging/bundle.sh
       - run: ditto -c -k --keepParent apps/desktop/target/release/Repobox.app "Repobox-$VERSION.zip"
-      - run: gh release create "$GITHUB_REF_NAME" "Repobox-$VERSION.zip" --draft --generate-notes --title "Repobox $VERSION"
+      # the install steps go first, then GitHub's generated list of changes
+      - run: >
+          gh release create "$GITHUB_REF_NAME" "Repobox-$VERSION.zip" --draft --generate-notes
+          --notes-file apps/desktop/packaging/release-notes.md --title "Repobox $VERSION"
         env:
           GH_TOKEN: ${{ github.token }}

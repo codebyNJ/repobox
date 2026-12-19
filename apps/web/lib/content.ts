@@ -157,6 +157,11 @@ export const faq = {
         "The download is built for Macs with Apple silicon. On an Intel Mac you can build it from source with the three commands in the Open source section.",
     },
     {
+      question: "Why does macOS say it can't verify Repobox?",
+      answer:
+        "Repobox isn't signed with an Apple Developer ID yet. The first time, open it and click Done, then go to System Settings, Privacy & Security, and click Open Anyway. The code is open source if you'd rather read it or build it yourself.",
+    },
+    {
       question: "Do I need an account?",
       answer:
         "No. Download it, choose your code folders, and it works. There is nothing to sign in to.",
