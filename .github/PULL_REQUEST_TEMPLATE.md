@@ -11,3 +11,4 @@
 - [ ] The PR title follows `type(scope): summary`, e.g. `fix(desktop): keep the palette open on resize`
 - [ ] Formatters and checks pass locally (see CONTRIBUTING.md)
 - [ ] No fake data added to the app itself
+- [ ] Changes to what the app does have a line under Unreleased in `apps/desktop/CHANGELOG.md`

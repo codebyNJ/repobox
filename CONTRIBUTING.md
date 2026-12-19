@@ -90,21 +90,27 @@ The single required check, `ci`, passes when every job that ran passed.
 - One crate root per crate named after it (`src/repobox_core.rs`), no `mod.rs`, tests inline next to the code.
 - `repobox_core` stays free of UI code.
 
+**Changelog.** If your PR changes what the Mac app does, add a line under `## [Unreleased]` in [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md), under Added, Changed, Fixed or Removed. Refactors and docs don't need one.
+
 **No fake data in the app.** Repobox only shows what is really on the user's Mac. Made-up projects belong in `packaging/demo-home.py` and the website's demo, nowhere else.
 
 **Privacy.** Repobox reads local files. Any new network call needs a clear reason in the PR, and the privacy list on the website must be updated to match. Today the only one is DiceBear, for project avatars.
 
 ## Releases (maintainer)
 
-Desktop releases are tagged `desktop-vX.Y.Z` ([SemVer](https://semver.org)).
+Desktop releases are tagged `desktop-vX.Y.Z` ([SemVer](https://semver.org): a feature bumps the minor number, a fix the patch number). [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) records every release, and the app shows its version in Settings → About.
 
-1. Open a PR that bumps `version` in `apps/desktop/crates/repobox/Cargo.toml`, titled `chore(desktop): release X.Y.Z`. Merge it.
+1. Open a PR titled `chore(desktop): release X.Y.Z` that:
+   - bumps `version` in `apps/desktop/crates/repobox/Cargo.toml`, then runs `cargo check` so `Cargo.lock` follows;
+   - renames `## [Unreleased]` in the changelog to `## [X.Y.Z] - YYYY-MM-DD`, adds an empty `## [Unreleased]` above it, and updates the two links at the bottom.
+
+   CI fails if the version has no changelog section. Merge it.
 2. Tag `main` and push the tag:
    ```sh
    git checkout main && git pull
    git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z
    ```
-3. The Release workflow checks the tag matches the version, builds `Repobox.app`, and attaches a zip to a **draft** release whose notes open with the install steps (`apps/desktop/packaging/release-notes.md`). Edit the notes, then publish.
+3. The Release workflow checks that the tag matches the version and that the changelog has a section for it. It builds `Repobox.app`, checks the bundle's version and signature, and attaches a zip to a **draft** release. The draft's notes are the install steps (`apps/desktop/packaging/release-notes.md`) followed by that changelog section. Read it, then publish.
 
 The website has no versions. Every merge to `main` deploys it.
 
