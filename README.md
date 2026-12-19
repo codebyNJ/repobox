@@ -27,7 +27,7 @@ cd apps/desktop
 cargo run -p repobox
 ```
 
-Builds on any Mac with macOS 13 or later. Setup, rules and releases are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Builds on any Mac with macOS 13 or later. Setup, rules and releases are in [CONTRIBUTING.md](CONTRIBUTING.md); what changed in each version is in [CHANGELOG.md](apps/desktop/CHANGELOG.md).
 
 ## License
 

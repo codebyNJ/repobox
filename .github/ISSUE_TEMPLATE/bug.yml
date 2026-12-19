@@ -24,4 +24,4 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Repobox version, macOS version, and which agents you use (Claude Code, Codex, OpenCode) with their versions.
+      description: Repobox version (Settings → About), macOS version, and which agents you use (Claude Code, Codex, OpenCode) with their versions.

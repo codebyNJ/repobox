@@ -110,6 +110,10 @@ jobs:
         with:
           workspaces: apps/desktop
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: CHANGELOG.md has a section for the app version
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/repobox/Cargo.toml | head -1)
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::Add a '## [$v]' section to apps/desktop/CHANGELOG.md"; exit 1; }
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # Only repobox_core has tests, and it has no UI deps, so this skips a second GPUI build.

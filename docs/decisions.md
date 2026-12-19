@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was chosen, why, and what it rules out.
 
+**2026-12-19: Release notes come from a changelog.** `apps/desktop/CHANGELOG.md` (Keep a Changelog, SemVer) is the record of each release. CI and the Release workflow refuse a version without a section, and the section becomes the draft's notes. This replaces GitHub's generated notes, which listed every PR, website ones included.
+
+**2026-12-19: No AI agent's attribution in commits.** A `commit-msg` hook strips it, and a CI job fails PRs whose commits still carry it. Earlier commits on `main` keep theirs; history isn't rewritten.
+
 **2026-12-19: Downloads are Apple silicon only for now.** The release runner is arm64 and a universal binary doubles the release build. The site says so, and Intel Macs build from source (the code compiles for `x86_64-apple-darwin`). Switch to a `lipo` universal build if Intel users ask.
 
 **2026-12-18: The website shows no price.** Pricing is undecided, so the pricing section, the FAQ answer and the JSON-LD offer are gone. The hero says "Open source · macOS 13+" instead.

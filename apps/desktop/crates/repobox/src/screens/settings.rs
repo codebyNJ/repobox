@@ -429,6 +429,14 @@ impl Shell {
             ),
         );
 
+        let about = group("About").child(
+            row(
+                "Version".into(),
+                Some("Mention it when you report a bug.".into()),
+            )
+            .child(mono(env!("CARGO_PKG_VERSION").into())),
+        );
+
         v_flex()
             .w_full()
             .px(px(32.))
@@ -443,6 +451,7 @@ impl Shell {
             .child(folders)
             .child(shortcuts)
             .child(privacy)
+            .child(about)
             .into_any_element()
     }
 }

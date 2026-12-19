@@ -49,10 +49,16 @@ Enable once per clone: `git config core.hooksPath .githooks`.
 
 ## Releases (desktop only)
 
-1. Bump `version` in `apps/desktop/crates/repobox/Cargo.toml` in a PR titled `chore(desktop): release X.Y.Z`, and merge it.
+One version number, in `apps/desktop/crates/repobox/Cargo.toml`. The tag (`desktop-vX.Y.Z`), the bundle's `Info.plist`, the zip's name, Settings → About and the changelog heading all follow it. The other two crates' versions don't matter; they aren't published.
+
+1. In a PR titled `chore(desktop): release X.Y.Z`: bump the version (and `Cargo.lock`, via `cargo check`), and turn `## [Unreleased]` in `apps/desktop/CHANGELOG.md` into `## [X.Y.Z] - date`. The desktop CI job fails while the version has no changelog section. Merge it.
 2. Tag the release and push the tag: `git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z`.
-3. `release.yml` checks that the tag matches the version (the build is Apple silicon only; Intel Macs build from source), runs `packaging/bundle.sh`, zips `Repobox.app` with `ditto`, and creates a **draft** release. Its notes start with the install steps from `packaging/release-notes.md` (keep them in step with the README), then GitHub's generated list of changes.
-4. Edit the draft and publish it. The website's Download button points at `releases/latest`.
+3. `release.yml`:
+   - Fails unless the tag matches the version and the changelog section for it exists and isn't empty.
+   - Runs `packaging/bundle.sh`. The build is Apple silicon only; Intel Macs build from source.
+   - Checks that `Info.plist` carries the version and that `codesign --verify --strict` passes.
+   - Zips `Repobox.app` with `ditto` and creates a **draft** release. Its notes are the install steps from `packaging/release-notes.md` (keep them in step with the README), then the changelog section.
+4. Read the draft and publish it. The website's Download button points at `releases/latest`.
 
 No release exists yet, so the site's Download button currently 404s.
 
@@ -81,4 +87,3 @@ No release exists yet, so the site's Download button currently 404s.
   - Onboarding.
   - Tests for the Codex and OpenCode readers.
   - Codex titles are the first prompt, not a real title.
-  - Project cards can say "now ago".
