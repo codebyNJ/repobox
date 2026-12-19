@@ -3,6 +3,8 @@ name: Release
 # Tag main with desktop-vX.Y.Z (matching crates/repobox/Cargo.toml) to build Repobox.app
 # and attach it to a draft GitHub release. Nothing is published until you publish the draft.
 # ponytail: ad-hoc signed only; add Developer ID signing + notarizing here once the cert exists.
+# ponytail: Apple silicon only (the runner is arm64); for Intel too, build x86_64-apple-darwin
+# as well and `lipo` the two binaries into one before bundling.
 on:
   push:
     tags: ["desktop-v*"]

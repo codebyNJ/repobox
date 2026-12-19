@@ -2,6 +2,8 @@
 
 Newest first. Each entry says what was chosen, why, and what it rules out.
 
+**2026-12-19: Downloads are Apple silicon only for now.** The release runner is arm64 and a universal binary doubles the release build. The site says so, and Intel Macs build from source (the code compiles for `x86_64-apple-darwin`). Switch to a `lipo` universal build if Intel users ask.
+
 **2026-12-18: The website shows no price.** Pricing is undecided, so the pricing section, the FAQ answer and the JSON-LD offer are gone. The hero says "Open source · macOS 13+" instead.
 
 **2026-12-18: Website code in CSS Modules and typed content.** Each component owns its styles; tokens live in `globals.css`; every word lives in `lib/content.ts` and every agent fact in `lib/agents.ts`. No Tailwind: the page is mostly bespoke art direction, where utility classes would only move the CSS into the markup.
