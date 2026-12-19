@@ -4,6 +4,7 @@
   align-items: center;
   min-height: 780px;
   margin-top: var(--section);
+  padding: 72px 0;
   overflow: hidden;
 }
 .backdrop {
