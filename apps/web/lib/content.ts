@@ -102,6 +102,9 @@ export const privacy = {
     { path: "opencode.db", what: "OpenCode chats", agent: "opencode", verb: "reads" },
     { path: "your code folders", what: "git status and stack files", verb: "reads" },
     { path: "Repobox/settings.json", what: "your own preferences", verb: "writes" },
+    { path: "Repobox/cache.json", what: "the projects and chats it found", verb: "writes" },
+    { path: "Repobox/avatars/", what: "the project avatars, once fetched", verb: "writes" },
+    { path: "your temp folder", what: "a one-line script that resumes a chat", verb: "writes" },
     { path: "api.dicebear.com", what: "project names only, to draw avatars", verb: "sends" },
   ] satisfies LedgerRow[],
 };
